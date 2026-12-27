@@ -57,8 +57,9 @@ export class Missions {
     else if (m.cold) { const s = world?.spawns?.[0]; if (s) player?.spawn?.({ ...s, cold: true }); }
     traffic?.script?.setChaos?.(m.chaos ?? .2); if (rules) { rules.enabled = true; rules.reset?.(); }
     if (this.nav.ribbon) this.nav.ribbon.mute = m.ribbon === false; this._route();
+    this._emit('mission:start', { id: m.id, title: m.title, titleVi: m.titleVi, brief: m.brief, length: C.length, total: this.steps.length }); // first: the HUD clears itself on this
     this._emit('mission:brief', { id: m.id, title: m.title, titleVi: m.titleVi, brief: m.brief, teaches: m.teaches, objectives: this.steps.filter((s) => s.type !== 'quiz').map((s) => ({ text: s.text, textVi: s.textVi })) });
-    this._emit('mission:start', { id: m.id, title: m.title, titleVi: m.titleVi, brief: m.brief, length: C.length, total: this.steps.length }); this._next(); return m;
+    this._next(); return m;
   }
   _route() { const T = []; for (const a of this.anchors.values()) if (!this.reached.has(a.id)) T.push({ lane: a.lane, s: a.s, early: a.want === 'spot' ? .2 : 2, id: a.id, onReach: (t) => { this.reached.add(t.id); this.lastReached = t.id; } }); if (T.length) this.nav.setTargets(T); else this.nav.clear(); }
   stop() { if (this.quiz) this._closeQuiz(); this.active = null; this.step = null; this.mode = null; this.dest = null; this.late.length = 0; this.nav.clear(); this.nav.reroutes = 0; if (this.nav.ribbon) this.nav.ribbon.mute = false; if (this.ctx.rules) this.ctx.rules.hold = false; }

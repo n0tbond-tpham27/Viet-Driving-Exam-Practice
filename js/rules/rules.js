@@ -6,6 +6,7 @@
 import { geoOf, laneAt, project, inPoly, polyDist, segCross, wrap, Grid } from './geo.js';
 
 const CRITICAL = new Set(['red_light', 'yellow_light', 'wrong_way', 'no_entry', 'speeding_35', 'collision', 'hit_and_run', 'expressway_stop', 'railway']);
+const EDGE_OK = new Set(['turn_no_signal', 'illegal_uturn', 'solid_line', 'wrong_way', 'lane_change_no_signal', 'illegal_turn']);
 const COOL = { tailgating: 40, no_lights: 60, no_seatbelt: 60, high_beam_urban: 45, horn_night: 12, too_slow: 40, moto_lane: 25, sidewalk: 12, wrong_way: 15, solid_line: 8, no_yield_emergency: 30, blocked_junction: 30, illegal_stop: 45, illegal_park: 45, lane_change_no_signal: 3, turn_no_signal: 3, collision: 5, hard_shoulder: 30 };
 const SOLID = /^(1\.2|1\.3|1\.4|2\.2|2\.3)$/;
 const VEH = { car: 1, taxi: 1, bus: 1, truck: 1, ambulance: 1 };
@@ -72,7 +73,12 @@ export class Rules {
   _praise(title, amount = 10, titleVi = '') { if (!this.enabled || this.t - this.praiseT < 2.5) return; this.praiseT = this.t; this.session.praise.push(title); this.session.praiseTotal += amount; this.ctx.bus?.emit('praise', { title, titleVi, amount }); }
 
   // ---------- violations ----------
+  _atMapEdge() {
+    const b = this.ctx.world?.map?.bounds, p = this.ctx.player?.state; if (this.lane?.edge) return true;
+    return !!(b && p && (p.x < b[0] + 30 || p.z < b[1] + 30 || p.x > b[2] - 30 || p.z > b[3] - 30));
+  }
   report(code, explain, extra = {}) {
+    if (EDGE_OK.has(code) && this._atMapEdge()) return false; // the turn-back loop at the map border is the game's, not the road's
     if (!this.enabled || (this.cool.get(code) ?? -1e9) > this.t) return null;
     this.cool.set(code, this.t + (extra.cool ?? COOL[code] ?? 6));
     const L = this.law?.violations?.[code] || {}, p = this.ctx.player?.state || {}, sure = L.verified === true;

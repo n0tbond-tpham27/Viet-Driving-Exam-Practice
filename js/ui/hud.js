@@ -23,7 +23,7 @@ export class HUD {
     this.lightEl = h('div.box.light', this.lamp, this.count, h('div.sm.dim', 'seconds'));
     this.objText = h('div'); this.obj = h('div.box', this.objText);
     this.scoreNum = h('span.num'); this.scoreLabel = h('span.dim.sm'); this.scoreEl = h('div.box.score', this.scoreNum, this.scoreLabel);
-    this.side = h('div.side'); this.toasts = h('div.side', { style: 'top:auto;bottom:calc(30vh + 1em)' });
+    this.side = h('div.side'); this.toasts = h('div.side.toasts');
     this.sub = h('div.box.sub'); this.praise = h('div.praise');
     this.canvas = h('canvas.map', { width: 300, height: 300 });
     this.quiz = h('div.box.quiz'); this.brief = h('div.box.brief');
@@ -72,8 +72,11 @@ export class HUD {
     on('exam:step', (d = {}) => {
       if (d.status === 'done') return;
       const n = d.index ?? d.n;
-      this.objective([d.kind !== 'road' && n != null ? `Bài ${n}.` : '', d.title || d.titleVi || '', d.hint ? `\n${d.hint}` : ''].join(' ').trim());
+      this.stepHead = [d.kind !== 'road' && n != null ? `Bài ${n}.` : '', d.title || d.titleVi || ''].join(' ').trim();
+      this.stepHint(d.hint);
     });
+    on('exam:hint', (d) => this.stepHint(d));
+    on('exam:parked', () => this.stepHint(this.ctx.exam?.state?.hint));
     on('exam:penalty', (d = {}) => {
       const p = this.ctx.player?.state, lost = Math.abs(d.points ?? 5);
       this.penalties.push({ ...d, points: lost, disqualified: !!d.disqualified, x: d.x ?? p?.x, z: d.z ?? p?.z });
@@ -113,6 +116,11 @@ export class HUD {
     return s;
   }
   enter(p) { if (p?.reset) this.reset(); this.c.clear(); this.mapT = this.slowT = 0; this.paint(); }
+  // hints are plain text (road test) or {en, vi} (yard)
+  stepHint(q) {
+    const t = q && typeof q === 'object' ? (this.ctx.settings?.get('hints') === 'vi' ? q.vi || q.en : q.en || q.vi) : q;
+    this.objective((this.stepHead || '') + (t ? `\n${t}` : ''));
+  }
   objective(text) { this.objText.textContent = text || ''; this.obj.hidden = !text; }
   after(key, sec, fn) { this.timers = this.timers.filter((t) => t.key !== key); this.timers.push({ key, left: sec, fn }); }
 

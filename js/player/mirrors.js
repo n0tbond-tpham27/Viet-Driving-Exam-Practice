@@ -5,7 +5,7 @@ import {L_COCKPIT,L_REAR,occlusion} from './cockpit.js';
 const LW=0,L_EXT=3;
 export class Mirrors{
 constructor(ctx,cockpit){this.ctx=ctx;this.ck=cockpit;this.i=0;this.n=0;this.tilt=0;this.tiltMode='auto';this.eye=V();const R=cockpit.group,M=cockpit.M;R.updateMatrixWorld(true);
- this.list=[{id:'int',p:V(-.005,1.300,-.425),w:.228,h:.058,r:.022,k:.80,view:V(.0,-.035,1),px:[640,164]},{id:'left',p:V(-.962,1.005,-.62),w:.170,h:.112,r:.03,k:.44,view:V(-.085,-.05,1),px:[384,256]},{id:'right',p:V(.962,1.005,-.62),w:.170,h:.112,r:.03,k:.40,view:V(.095,-.05,1),px:[384,256]}];
+ this.list=[{id:'int',p:V(-.005,1.300,-.425),w:.228,h:.058,r:.022,k:.80,view:V(.0,.004,1),px:[640,164]},{id:'left',p:V(-.962,1.005,-.62),w:.170,h:.112,r:.03,k:.44,view:V(-.085,-.05,1),px:[384,256]},{id:'right',p:V(.962,1.005,-.62),w:.170,h:.112,r:.03,k:.40,view:V(.095,-.05,1),px:[384,256]}];
  for(const m of this.list){m.g=new THREE.Group();m.g.position.copy(m.p);R.add(m.g);m.cam=new THREE.PerspectiveCamera();m.cam.matrixAutoUpdate=false;m.cam.layers.set(LW);m.cam.layers.enable(m.id==='int'?L_REAR:L_EXT);m.cam.far=m.id==='int'?260:180;
   const geo=rrect(m.w,m.h,m.r,8),uv=geo.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));m.mat=new THREE.MeshBasicMaterial({color:0xffffff});m.mesh=new THREE.Mesh(geo,m.mat);m.mesh.layers.set(L_COCKPIT);m.g.add(m.mesh);m.rt=null;m.view0=m.view.clone();
   const b=new Bag();m.g.updateMatrixWorld(true);if(m.id==='int'){b.add('gloss',at(rbox(m.w+.016,m.h+.016,.022,.0109,5),0,0,-.0122));b.build(M,m.g,{layer:L_COCKPIT,occ:occlusion})}else{b.add('blk',at(frame(m.w+.004,m.h+.004,m.r,.003,.006,.001),0,0,-.007));b.build(M,m.g,{layer:L_COCKPIT})}

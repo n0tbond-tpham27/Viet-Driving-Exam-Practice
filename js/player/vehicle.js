@@ -131,7 +131,7 @@ sub(h){const S=SPEC,s=this.state,W=this.ctx.world,p=this.p;this.time+=h;this.tic
 // ---------- collisions ----------
 worldVel(px,pz,out){const y=this.p.yaw,sy=Math.sin(y),cy=Math.cos(y),rx=px-this.cx,rz=pz-this.cz;out.x=-sy*this.u+cy*this.v+this.r*rz;out.z=-cy*this.u-sy*this.v-this.r*rx;return out}
 applyImpulse(jx,jz,px=this.cx,pz=this.cz){const y=this.p.yaw,sy=Math.sin(y),cy=Math.cos(y),m=SPEC.mass;this.u+=(-sy*jx-cy*jz)/m;this.v+=(cy*jx-sy*jz)/m;const rx=px-this.cx,rz=pz-this.cz;this.r+=clamp((rz*jx-rx*jz)/SPEC.Iz,-3,3)}
-resolve(nx,nz,depth,px,pz,vox,voz,mo,kind,key){const p=this.p,m=SPEC.mass,share=mo?mo/(mo+m):1;const push=Math.min(depth,.5)*Math.max(share,.5);p.x+=nx*push;p.z+=nz*push;this.cgFromOrigin();
+resolve(nx,nz,depth,px,pz,vox,voz,mo,kind,key){const p=this.p,m=SPEC.mass,share=mo?mo/(mo+m):1;const push=Math.min(depth,mo?.05:.5)*Math.max(share,.5);p.x+=nx*push;p.z+=nz*push;this.cgFromOrigin();
  const t=this._wv||(this._wv={x:0,z:0});this.worldVel(px,pz,t);const rvx=t.x-vox,rvz=t.z-voz,vn=rvx*nx+rvz*nz;if(vn<0){const rx=px-this.cx,rz=pz-this.cz,rn=rz*nx-rx*nz,inv=1/m+rn*rn/SPEC.Iz+(mo?1/mo:0),e=.12,j=-(1+e)*vn/inv;const tx=rvx-vn*nx,tz=rvz-vn*nz,tl=Math.hypot(tx,tz)||1,jt=Math.min(.3*j,tl/inv);this.applyImpulse(nx*j-tx/tl*jt,nz*j-tz/tl*jt,px,pz);
   this.kick=clamp(this.kick+Math.min(-vn*.18,.9),0,1);this.b.vp+=clamp(vn*.05,-.4,.4)*(nx*-Math.sin(p.yaw)+nz*-Math.cos(p.yaw)<0?1:-1);
   if(-vn>.12&&(this.cool.get(key)??-9)<this.time-1.2)this.emit('collision',{with:kind,speed:-vn,x:px,z:pz,id:key});if(-vn>.12)this.cool.set(key,this.time)}return vn}
