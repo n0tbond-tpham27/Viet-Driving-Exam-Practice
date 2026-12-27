@@ -1,0 +1,1165 @@
+{
+ "asOf": "2026-12-27",
+ "licence": "B",
+ "formatDates": {
+  "2027": "TT 108/2026 (in force 01/07/2026) theory, yard and road content applies from 01/03/2027",
+  "current": "TT 12/2025 content, used until 28/02/2027"
+ },
+ "simulationTest": {
+  "removedFrom": "2026-07-01",
+  "note": "The computer hazard-perception (mô phỏng) test was dropped for cars."
+ },
+ "theory": {
+  "2027": {
+   "from": "2027-03-01",
+   "questions": 50,
+   "minutes": 33,
+   "pass": 45,
+   "critical": 0,
+   "composition": null,
+   "newContent": [
+    "criminal and administrative law on traffic",
+    "accident prevention",
+    "vehicle basics, fire and rescue",
+    "video scenario questions"
+   ],
+   "verified": true,
+   "compositionVerified": false,
+   "source": "tt108"
+  },
+  "current": {
+   "from": "2025-06-01",
+   "to": "2027-02-28",
+   "questions": 30,
+   "minutes": 20,
+   "pass": 27,
+   "critical": 1,
+   "composition": {
+    "rules": 8,
+    "critical": 1,
+    "culture": 1,
+    "technique_repair": 2,
+    "signs": 9,
+    "situations": 9
+   },
+   "verified": true,
+   "source": "theory"
+  }
+ },
+ "yard": {
+  "startScore": 100,
+  "passMark": 80,
+  "minutes": 18,
+  "maxKmh": 24,
+  "maxRpm": 4000,
+  "examinerInCar": false,
+  "order": "1 first, 11 last; 2-10 follow the centre layout (listed in the standard order)",
+  "commonPenalties": [
+   {
+    "id": "seatbelt",
+    "title": "Seatbelt not fastened",
+    "titleVi": "Không thắt dây đai an toàn",
+    "points": 5
+   },
+   {
+    "id": "stall",
+    "title": "Engine stalled (each time)",
+    "titleVi": "Xe bị chết máy",
+    "points": 5
+   },
+   {
+    "id": "rpm4000",
+    "title": "Engine over 4000 rpm (each time)",
+    "titleVi": "Vòng tua quá 4000 vòng/phút",
+    "points": 5
+   },
+   {
+    "id": "overspeed",
+    "title": "Over 24 km/h (per 3 s)",
+    "titleVi": "Quá tốc độ quy định (mỗi 3 giây)",
+    "points": 1
+   },
+   {
+    "id": "totaltime",
+    "title": "Over total time (per 3 s)",
+    "titleVi": "Quá tổng thời gian (mỗi 3 giây)",
+    "points": 1
+   },
+   {
+    "id": "signal",
+    "title": "Missed or wrong turn signal",
+    "titleVi": "Không bật/tắt xi nhan đúng quy định",
+    "points": 5
+   },
+   {
+    "id": "emg_brake",
+    "title": "Emergency: not stopped within 3 s",
+    "titleVi": "Không phanh dừng trong 3 giây khi có tình huống khẩn cấp",
+    "points": 10
+   },
+   {
+    "id": "emg_hazard",
+    "title": "Emergency: hazards not on within 5 s",
+    "titleVi": "Không bật đèn khẩn cấp trong 5 giây",
+    "points": 10
+   },
+   {
+    "id": "emg_off",
+    "title": "Emergency: hazards not off before moving",
+    "titleVi": "Không tắt đèn khẩn cấp trước khi đi tiếp",
+    "points": 10
+   },
+   {
+    "id": "curb",
+    "title": "Wheel onto kerb/sidewalk",
+    "titleVi": "Xe lên vỉa hè",
+    "points": "fail"
+   },
+   {
+    "id": "crash",
+    "title": "Causing an accident",
+    "titleVi": "Gây tai nạn",
+    "points": "fail"
+   },
+   {
+    "id": "order",
+    "title": "Exercises out of order",
+    "titleVi": "Đi sai thứ tự bài thi",
+    "points": "fail"
+   },
+   {
+    "id": "below80",
+    "title": "Score below 80",
+    "titleVi": "Điểm dưới 80",
+    "points": "fail"
+   }
+  ],
+  "steps": [
+   {
+    "id": 1,
+    "name": "Start",
+    "nameVi": "Xuất phát",
+    "instructions": "Buckle up, wait at the start line, signal left, move off, cancel the signal after about 5 m.",
+    "instructionsVi": "Thắt dây an toàn, bật xi nhan trái, xuất phát; tắt xi nhan sau khoảng 5 m.",
+    "requirements": [
+     "seatbelt fastened",
+     "left signal on at start, off about 5 m past the line",
+     "cross line within 20 s of the start command"
+    ],
+    "timeLimit": 20,
+    "penalties": [
+     {
+      "id": "belt",
+      "title": "No seatbelt",
+      "titleVi": "Không thắt dây an toàn",
+      "points": 5
+     },
+     {
+      "id": "sig_on",
+      "title": "No left signal",
+      "titleVi": "Không bật xi nhan trái",
+      "points": 5
+     },
+     {
+      "id": "sig_off",
+      "title": "Signal not cancelled",
+      "titleVi": "Không tắt xi nhan",
+      "points": 5
+     },
+     {
+      "id": "late20",
+      "title": "Over 20 s to start",
+      "titleVi": "Quá 20 giây chưa qua vạch",
+      "points": 5
+     },
+     {
+      "id": "late30",
+      "title": "Over 30 s to start",
+      "titleVi": "Quá 30 giây",
+      "points": "fail"
+     }
+    ]
+   },
+   {
+    "id": 2,
+    "name": "Stop for pedestrians",
+    "nameVi": "Dừng xe nhường đường cho người đi bộ",
+    "instructions": "Stop with the front bumper just behind the stop line (within 0.5 m), then continue.",
+    "instructionsVi": "Dừng xe trước vạch dừng không quá 500 mm.",
+    "requirements": [
+     "stop within 500 mm before the line"
+    ],
+    "timeLimit": null,
+    "penalties": [
+     {
+      "id": "short",
+      "title": "Stopped short of the line",
+      "titleVi": "Dừng chưa đến vạch",
+      "points": 5
+     },
+     {
+      "id": "over",
+      "title": "Stopped past the line",
+      "titleVi": "Dừng quá vạch",
+      "points": 5
+     },
+     {
+      "id": "nostop",
+      "title": "Did not stop",
+      "titleVi": "Không dừng xe",
+      "points": 5
+     }
+    ]
+   },
+   {
+    "id": 3,
+    "name": "Stop and start on a hill",
+    "nameVi": "Dừng và khởi hành xe ngang dốc",
+    "instructions": "Drive up, stop just before the hill stop line, apply brake, move off without rolling back.",
+    "instructionsVi": "Dừng đúng vạch trên dốc, khởi hành không tụt dốc.",
+    "requirements": [
+     "stop within 500 mm before the line",
+     "roll back no more than 500 mm",
+     "clear the stop point within 30 s"
+    ],
+    "timeLimit": 30,
+    "penalties": [
+     {
+      "id": "short",
+      "title": "Stopped short of the line",
+      "titleVi": "Dừng chưa đến vạch",
+      "points": 5
+     },
+     {
+      "id": "over",
+      "title": "Did not stop or passed the line",
+      "titleVi": "Không dừng hoặc dừng quá vạch",
+      "points": "fail"
+     },
+     {
+      "id": "rollback",
+      "title": "Rolled back over 500 mm",
+      "titleVi": "Tụt dốc quá 500 mm",
+      "points": "fail"
+     },
+     {
+      "id": "late",
+      "title": "Over 30 s to move off",
+      "titleVi": "Quá 30 giây",
+      "points": "fail"
+     }
+    ]
+   },
+   {
+    "id": 4,
+    "name": "Wheel track and right-angle bends",
+    "nameVi": "Qua vệt bánh xe và đường vòng vuông góc",
+    "instructions": "Put the right-hand wheels through the narrow strip, then take the right-angle bends without touching lines.",
+    "instructionsVi": "Đưa bánh xe bên phụ qua vệt bánh xe, đi qua đường vuông góc không đè vạch.",
+    "requirements": [
+     "right-side wheels (front and rear) through the strip",
+     "no wheel on boundary lines",
+     "within 2 minutes"
+    ],
+    "timeLimit": 120,
+    "penalties": [
+     {
+      "id": "miss",
+      "title": "Missed the wheel-track strip",
+      "titleVi": "Bánh xe không qua vệt",
+      "points": "fail"
+     },
+     {
+      "id": "outline",
+      "title": "Left the course shape / wrong car outline",
+      "titleVi": "Đi không đúng hình",
+      "points": "fail"
+     },
+     {
+      "id": "line",
+      "title": "Wheel on boundary line (each; +5 per further 5 s)",
+      "titleVi": "Bánh xe đè vạch",
+      "points": 5
+     },
+     {
+      "id": "time",
+      "title": "Over 2 minutes (each 2 min)",
+      "titleVi": "Quá thời gian 2 phút",
+      "points": 5
+     }
+    ]
+   },
+   {
+    "id": 5,
+    "name": "Signalised crossroads",
+    "nameVi": "Qua ngã tư có tín hiệu điều khiển giao thông",
+    "instructions": "Obey the lamp; stop just before the line on red; signal when turning.",
+    "instructionsVi": "Chấp hành đèn tín hiệu, dừng đúng vạch, bật xi nhan khi rẽ.",
+    "requirements": [
+     "no entry on red",
+     "stop within 500 mm before the line",
+     "signal when turning",
+     "clear within 20 s of green"
+    ],
+    "timeLimit": 20,
+    "penalties": [
+     {
+      "id": "red",
+      "title": "Ran a red light",
+      "titleVi": "Vượt đèn đỏ",
+      "points": 10
+     },
+     {
+      "id": "short",
+      "title": "Stopped short of the line",
+      "titleVi": "Dừng chưa đến vạch",
+      "points": 5
+     },
+     {
+      "id": "over",
+      "title": "Stopped past the line",
+      "titleVi": "Dừng quá vạch",
+      "points": 5
+     },
+     {
+      "id": "nostop",
+      "title": "Did not stop",
+      "titleVi": "Không dừng xe",
+      "points": 5
+     },
+     {
+      "id": "sig",
+      "title": "No turn signal",
+      "titleVi": "Không bật xi nhan khi rẽ",
+      "points": 5
+     },
+     {
+      "id": "late20",
+      "title": "Over 20 s after green",
+      "titleVi": "Quá 20 giây",
+      "points": 5
+     },
+     {
+      "id": "late30",
+      "title": "Over 30 s",
+      "titleVi": "Quá 30 giây",
+      "points": "fail"
+     }
+    ]
+   },
+   {
+    "id": 6,
+    "name": "Winding S-road",
+    "nameVi": "Qua đường vòng quanh co",
+    "instructions": "Drive the S-curve slowly without any wheel touching the lines.",
+    "instructionsVi": "Đi qua đường chữ S, bánh xe không đè vạch.",
+    "requirements": [
+     "no wheel on lines",
+     "within 2 minutes"
+    ],
+    "timeLimit": 120,
+    "penalties": [
+     {
+      "id": "outline",
+      "title": "Left the course shape / wrong car outline",
+      "titleVi": "Đi không đúng hình",
+      "points": "fail"
+     },
+     {
+      "id": "line",
+      "title": "Wheel on boundary line (each; +5 per further 5 s)",
+      "titleVi": "Bánh xe đè vạch",
+      "points": 5
+     },
+     {
+      "id": "time",
+      "title": "Over 2 minutes (each 2 min)",
+      "titleVi": "Quá thời gian 2 phút",
+      "points": 5
+     }
+    ]
+   },
+   {
+    "id": 7,
+    "name": "Reverse bay parking (ghép dọc)",
+    "nameVi": "Ghép xe dọc vào nơi đỗ",
+    "instructions": "Reverse into the perpendicular garage bay (lùi chuồng) until the end signal, then drive out.",
+    "instructionsVi": "Lùi xe vào nơi đỗ dọc (lùi chuồng) cho đến khi có tín hiệu kết thúc, rồi tiến ra.",
+    "requirements": [
+     "whole car inside bay",
+     "no wheel on lines",
+     "within 2 minutes"
+    ],
+    "timeLimit": 120,
+    "penalties": [
+     {
+      "id": "line",
+      "title": "Wheel on boundary line",
+      "titleVi": "Bánh xe đè vạch",
+      "points": 5
+     },
+     {
+      "id": "endsignal",
+      "title": "Inside bay but no end signal",
+      "titleVi": "Không có tín hiệu kết thúc bài",
+      "points": 5
+     },
+     {
+      "id": "outside",
+      "title": "Part of car outside bay at finish",
+      "titleVi": "Xe chưa vào hết chuồng",
+      "points": "fail"
+     },
+     {
+      "id": "time",
+      "title": "Over 2 minutes",
+      "titleVi": "Quá thời gian 2 phút",
+      "points": 5
+     }
+    ]
+   },
+   {
+    "id": 8,
+    "name": "Parallel parking (ghép ngang)",
+    "nameVi": "Ghép xe ngang vào nơi đỗ",
+    "instructions": "Reverse into the kerbside parallel bay until the end signal, then drive out.",
+    "instructionsVi": "Lùi ghép xe ngang (đỗ song song) cho đến khi có tín hiệu kết thúc, rồi tiến ra.",
+    "requirements": [
+     "whole car inside bay",
+     "no wheel on lines",
+     "within 2 minutes"
+    ],
+    "timeLimit": 120,
+    "penalties": [
+     {
+      "id": "line",
+      "title": "Wheel on boundary line",
+      "titleVi": "Bánh xe đè vạch",
+      "points": 5
+     },
+     {
+      "id": "endsignal",
+      "title": "Inside bay but no end signal",
+      "titleVi": "Không có tín hiệu kết thúc bài",
+      "points": 5
+     },
+     {
+      "id": "outside",
+      "title": "Part of car outside bay at finish",
+      "titleVi": "Xe chưa vào hết chuồng",
+      "points": "fail"
+     },
+     {
+      "id": "time",
+      "title": "Over 2 minutes",
+      "titleVi": "Quá thời gian 2 phút",
+      "points": 5
+     }
+    ]
+   },
+   {
+    "id": 9,
+    "name": "Stop at railway crossing",
+    "nameVi": "Tạm dừng ở chỗ có đường sắt chạy qua",
+    "instructions": "Stop just before the line, look, then cross.",
+    "instructionsVi": "Dừng xe trước vạch dừng không quá 500 mm rồi đi qua.",
+    "requirements": [
+     "stop within 500 mm before the line"
+    ],
+    "timeLimit": null,
+    "penalties": [
+     {
+      "id": "short",
+      "title": "Stopped short of the line",
+      "titleVi": "Dừng chưa đến vạch",
+      "points": 5
+     },
+     {
+      "id": "over",
+      "title": "Stopped past the line",
+      "titleVi": "Dừng quá vạch",
+      "points": 5
+     },
+     {
+      "id": "nostop",
+      "title": "Did not stop",
+      "titleVi": "Không dừng xe",
+      "points": 5
+     }
+    ]
+   },
+   {
+    "id": 10,
+    "name": "Gear change on straight road",
+    "nameVi": "Thay đổi số trên đường bằng",
+    "instructions": "Within the first 25 m shift 1 to 2 and exceed 24 km/h; in the last 25 m slow below it and shift back to 1.",
+    "instructionsVi": "Tăng số và tốc độ trên 24 km/h, sau đó giảm số và tốc độ.",
+    "requirements": [
+     "shift up and pass 24 km/h in the first 25 m",
+     "shift down and drop below 24 km/h in the last 25 m",
+     "automatic cars: meet the speed changes",
+     "within 2 minutes"
+    ],
+    "timeLimit": 120,
+    "penalties": [
+     {
+      "id": "gear",
+      "title": "Gear not changed correctly",
+      "titleVi": "Không đổi đúng số",
+      "points": 5
+     },
+     {
+      "id": "speed",
+      "title": "Speed not reached/reduced",
+      "titleVi": "Không đúng tốc độ",
+      "points": 5
+     },
+     {
+      "id": "time",
+      "title": "Over 2 minutes",
+      "titleVi": "Quá thời gian",
+      "points": 5
+     }
+    ]
+   },
+   {
+    "id": 11,
+    "name": "Finish",
+    "nameVi": "Kết thúc",
+    "instructions": "Signal right, drive over the finish line and stop.",
+    "instructionsVi": "Bật xi nhan phải, lái xe qua vạch kết thúc.",
+    "requirements": [
+     "right signal before the line",
+     "cross the finish line"
+    ],
+    "timeLimit": null,
+    "penalties": [
+     {
+      "id": "sig",
+      "title": "No right signal",
+      "titleVi": "Không bật xi nhan phải",
+      "points": 5
+     },
+     {
+      "id": "noline",
+      "title": "Did not cross the finish line",
+      "titleVi": "Không qua vạch kết thúc",
+      "points": "fail"
+     }
+    ]
+   }
+  ],
+  "emergency": {
+   "nameVi": "Tình huống nguy hiểm",
+   "procedure": [
+    "Alarm sounds with a red lamp at a random point",
+    "Brake to a full stop within 3 s",
+    "Press the hazard button within 5 s",
+    "Turn hazards off, then continue"
+   ],
+   "brakeWithinS": 3,
+   "hazardWithinS": 5,
+   "penaltyEach": 10,
+   "verified": true
+  },
+  "differences": {
+   "2027": "Same 11 exercises, 18 min, 80 pass in TT 108. For signalised crossroads the text conflicts between 500 mm and 1000 mm stop tolerance. New emphasis on emergency, signals and stop position.",
+   "current": "Red light -10, rail/pedestrian line errors -5, etc. (secondary source)"
+  },
+  "verified": true,
+  "note": "Penalty values from TT 108 summary and TT 12 secondary list."
+ },
+ "yardGeometry": {
+  "source": "qcvn40",
+  "verified": true,
+  "unit": "m",
+  "symbols": {
+   "a": "vehicle overall length",
+   "b": "vehicle overall width",
+   "B1": "rear tyre-track width on the passenger side (interpretation: single tyre width)",
+   "Rqv": "vehicle minimum turning radius"
+  },
+  "exampleCar": {
+   "a": 4.4,
+   "b": 1.75,
+   "B1": 0.2,
+   "Rqv": 5.2,
+   "note": "illustrative, not official"
+  },
+  "laneMinWidth": 3.5,
+  "hill": {
+   "gradePct": 10,
+   "upRampLength": 15,
+   "stopLineFromFoot": ">= 6"
+  },
+  "wheelTrack": {
+   "width": "B1 + 0.2",
+   "length": "a"
+  },
+  "rightAngle": {
+   "depth": "1.5*a",
+   "length": "2.0*a",
+   "laneWidth": "2.2*b"
+  },
+  "sCurve": {
+   "laneWidth": "2.2*b",
+   "outerRadius": "Rqv + 1.2",
+   "innerRadius": "outerRadius - laneWidth",
+   "centreDistance": "outerRadius + innerRadius"
+  },
+  "parallelBay": {
+   "exercise": 8,
+   "nameVi": "ghép xe ngang (song song)",
+   "length": "1.5*a",
+   "width": "1.25*b"
+  },
+  "garageBay": {
+   "exercise": 7,
+   "nameVi": "ghép xe dọc (lùi chuồng)",
+   "length": "a + 1.0",
+   "width": "b + 0.6",
+   "entry": "1.2*a"
+  },
+  "railway": {
+   "stopLineFromOuterRail": ">= 5.0"
+  },
+  "gearShift": {
+   "minLength": 100,
+   "firstSignFromStart": ">= 20",
+   "signSpacing": 25
+  },
+  "notSpecified": [
+   "start/finish, pedestrian and signal stop line sizes"
+  ],
+  "newerStandard": {
+   "id": "QCVN 15:2026/BCA (TT 107/2026/TT-BCA)",
+   "note": "Newer test-centre standard; class B parking bay sizes match. Effective date and replacement of QCVN 40 not confirmed.",
+   "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/1.-qcvn-15-2026.pdf"
+  }
+ },
+ "roadTest": {
+  "2027": {
+   "from": "2027-03-01",
+   "startScore": 100,
+   "passMark": 80,
+   "minKm": 5,
+   "mustInclude": [
+    "junctions",
+    "roundabout",
+    "traffic lights",
+    "pedestrian crossings"
+   ],
+   "examinerInCar": true,
+   "order": "1 first, 12 last; others any order, may repeat",
+   "source": "tt108",
+   "verified": true,
+   "steps": [
+    {
+     "id": "safety_start",
+     "n": 1,
+     "name": "Safety check and start",
+     "nameVi": "Kiểm tra an toàn và xuất phát"
+    },
+    {
+     "id": "overtake",
+     "n": 2,
+     "name": "Overtaking",
+     "nameVi": "Vượt xe"
+    },
+    {
+     "id": "accel_lane",
+     "n": 3,
+     "name": "Accelerate and change lane",
+     "nameVi": "Tăng tốc, chuyển làn"
+    },
+    {
+     "id": "left",
+     "n": 4,
+     "name": "Left turn",
+     "nameVi": "Rẽ trái"
+    },
+    {
+     "id": "right",
+     "n": 5,
+     "name": "Right turn",
+     "nameVi": "Rẽ phải"
+    },
+    {
+     "id": "uturn",
+     "n": 6,
+     "name": "U-turn",
+     "nameVi": "Quay đầu xe"
+    },
+    {
+     "id": "oncoming",
+     "n": 7,
+     "name": "Passing oncoming traffic",
+     "nameVi": "Tránh xe ngược chiều"
+    },
+    {
+     "id": "peds",
+     "n": 8,
+     "name": "Yield to pedestrians",
+     "nameVi": "Nhường đường cho người đi bộ"
+    },
+    {
+     "id": "hazard_stop",
+     "n": 9,
+     "name": "Stop for a hazard",
+     "nameVi": "Dừng xe khi gặp tình huống nguy hiểm"
+    },
+    {
+     "id": "merge",
+     "n": 10,
+     "name": "Join main road from side road",
+     "nameVi": "Từ đường nhánh ra đường chính"
+    },
+    {
+     "id": "lights",
+     "n": 11,
+     "name": "Traffic lights",
+     "nameVi": "Chấp hành đèn tín hiệu"
+    },
+    {
+     "id": "finish",
+     "n": 12,
+     "name": "Open door and finish",
+     "nameVi": "Mở cửa xe và kết thúc"
+    }
+   ],
+   "penalties": [
+    {
+     "id": "walkaround",
+     "title": "No walk-around / vehicle checks (each)",
+     "titleVi": "Không kiểm tra an toàn",
+     "points": 5
+    },
+    {
+     "id": "nocheck",
+     "title": "Skipped safety check entirely",
+     "titleVi": "Không thực hiện kiểm tra an toàn",
+     "points": "fail"
+    },
+    {
+     "id": "posture",
+     "title": "Poor seating position",
+     "titleVi": "Tư thế ngồi không đúng",
+     "points": 5
+    },
+    {
+     "id": "belt",
+     "title": "No seatbelt",
+     "titleVi": "Không thắt dây an toàn",
+     "points": 10
+    },
+    {
+     "id": "signal",
+     "title": "Missing turn/start signal",
+     "titleVi": "Không bật xi nhan",
+     "points": 10
+    },
+    {
+     "id": "hb",
+     "title": "Handbrake not fully released/applied",
+     "titleVi": "Phanh tay không đúng",
+     "points": 5
+    },
+    {
+     "id": "start30",
+     "title": "Not moved off within 30 s",
+     "titleVi": "Quá 30 giây không xuất phát",
+     "points": "fail"
+    },
+    {
+     "id": "stall",
+     "title": "Stall",
+     "titleVi": "Chết máy",
+     "points": 5
+    },
+    {
+     "id": "rpm",
+     "title": "Over 4000 rpm",
+     "titleVi": "Vòng tua quá 4000",
+     "points": 5
+    },
+    {
+     "id": "gear",
+     "title": "Wrong gear",
+     "titleVi": "Sai số",
+     "points": 5
+    },
+    {
+     "id": "jerk",
+     "title": "Jerky driving",
+     "titleVi": "Xe rung giật",
+     "points": 5
+    },
+    {
+     "id": "slow",
+     "title": "Not slowing enough",
+     "titleVi": "Không giảm tốc độ phù hợp",
+     "points": 5
+    },
+    {
+     "id": "flash",
+     "title": "Overtake without flash/horn",
+     "titleVi": "Vượt không báo hiệu đèn, còi",
+     "points": 5
+    },
+    {
+     "id": "distance",
+     "title": "Unsafe following distance",
+     "titleVi": "Không giữ khoảng cách an toàn",
+     "points": 10
+    },
+    {
+     "id": "mirrors",
+     "title": "Not observing before turn",
+     "titleVi": "Không quan sát",
+     "points": 10
+    },
+    {
+     "id": "turnlane",
+     "title": "Not moving to the turning lane",
+     "titleVi": "Không chuyển vào làn rẽ",
+     "points": 10
+    },
+    {
+     "id": "twolanes",
+     "title": "Changing two lanes at once",
+     "titleVi": "Chuyển hai làn liên tiếp",
+     "points": 10
+    },
+    {
+     "id": "banlane",
+     "title": "Lane change where banned",
+     "titleVi": "Chuyển làn nơi cấm",
+     "points": 10
+    },
+    {
+     "id": "peds",
+     "title": "Not yielding to pedestrians",
+     "titleVi": "Không nhường người đi bộ",
+     "points": 10
+    },
+    {
+     "id": "oncoming",
+     "title": "Not yielding to oncoming traffic",
+     "titleVi": "Không nhường xe ngược chiều",
+     "points": 10
+    },
+    {
+     "id": "encroach",
+     "title": "Entering oncoming lane",
+     "titleVi": "Lấn làn ngược chiều",
+     "points": 10
+    },
+    {
+     "id": "straighten",
+     "title": "Wheel not straightened after turn",
+     "titleVi": "Không trả lái",
+     "points": 10
+    },
+    {
+     "id": "priority",
+     "title": "Not yielding when joining main road",
+     "titleVi": "Không nhường đường ưu tiên",
+     "points": 10
+    },
+    {
+     "id": "stopline",
+     "title": "Stopping past stop line",
+     "titleVi": "Dừng quá vạch",
+     "points": 10
+    },
+    {
+     "id": "curbgap",
+     "title": "Final stop over 0.25 m from kerb",
+     "titleVi": "Dừng cách lề quá 0,25 m",
+     "points": 10
+    },
+    {
+     "id": "redlight",
+     "title": "Running a red light",
+     "titleVi": "Vượt đèn đỏ",
+     "points": "fail"
+    },
+    {
+     "id": "hazard",
+     "title": "Not stopping for a hazard",
+     "titleVi": "Không dừng khi gặp nguy hiểm",
+     "points": "fail"
+    },
+    {
+     "id": "crash",
+     "title": "Causing a crash",
+     "titleVi": "Gây tai nạn",
+     "points": "fail"
+    },
+    {
+     "id": "swerve",
+     "title": "Swerving out of lane",
+     "titleVi": "Choạng lái quá làn",
+     "points": "fail"
+    },
+    {
+     "id": "cmd",
+     "title": "Ignoring examiner command",
+     "titleVi": "Không chấp hành hiệu lệnh",
+     "points": "fail"
+    }
+   ]
+  },
+  "current": {
+   "from": "2025-06-01",
+   "to": "2027-02-28",
+   "startScore": 100,
+   "passMark": 80,
+   "minKm": 2,
+   "examinerInCar": true,
+   "steps": [
+    {
+     "id": "start",
+     "nameVi": "Xuất phát",
+     "requirements": [
+      "seatbelt",
+      "left signal",
+      "release handbrake",
+      "reach 3rd gear within 15 m",
+      "move within 30 s"
+     ]
+    },
+    {
+     "id": "gear_up",
+     "nameVi": "Tăng số, tăng tốc độ",
+     "requirements": [
+      "one gear up and at least +5 km/h within 100 m"
+     ]
+    },
+    {
+     "id": "gear_down",
+     "nameVi": "Giảm số, giảm tốc độ",
+     "requirements": [
+      "one gear down and at least -5 km/h within 100 m"
+     ]
+    },
+    {
+     "id": "finish",
+     "nameVi": "Kết thúc",
+     "requirements": [
+      "right signal within 5 m of command",
+      "stop at right edge",
+      "N or P",
+      "handbrake"
+     ]
+    }
+   ],
+   "penalties": [
+    {
+     "id": "belt",
+     "title": "No seatbelt",
+     "titleVi": "Không thắt dây an toàn",
+     "points": 5
+    },
+    {
+     "id": "sig_start",
+     "title": "No left signal at start",
+     "titleVi": "Không bật xi nhan trái",
+     "points": 5
+    },
+    {
+     "id": "hb",
+     "title": "Handbrake not released",
+     "titleVi": "Không nhả phanh tay",
+     "points": 5
+    },
+    {
+     "id": "gear3",
+     "title": "Not in 3rd within 15 m",
+     "titleVi": "Không lên số 3 trong 15 m",
+     "points": 5
+    },
+    {
+     "id": "start30",
+     "title": "Not moved off within 30 s",
+     "titleVi": "Quá 30 giây không xuất phát",
+     "points": "fail"
+    },
+    {
+     "id": "shift",
+     "title": "Gear/speed not changed within 100 m",
+     "titleVi": "Không đổi số, tốc độ trong 100 m",
+     "points": 5
+    },
+    {
+     "id": "end_sig",
+     "title": "No right signal at finish",
+     "titleVi": "Không bật xi nhan phải",
+     "points": 5
+    },
+    {
+     "id": "neutral",
+     "title": "Not back to N/P",
+     "titleVi": "Không về số N/P",
+     "points": 5
+    },
+    {
+     "id": "end_hb",
+     "title": "Handbrake not applied",
+     "titleVi": "Không kéo phanh tay",
+     "points": 5
+    },
+    {
+     "id": "jerk",
+     "title": "Jerky driving or stall",
+     "titleVi": "Xe rung giật, chết máy",
+     "points": 5
+    },
+    {
+     "id": "rpm",
+     "title": "Over 4000 rpm",
+     "titleVi": "Vòng tua quá 4000",
+     "points": 5
+    },
+    {
+     "id": "lug",
+     "title": "3rd gear or higher below 20 km/h (per 3 s)",
+     "titleVi": "Đi số 3 trở lên dưới 20 km/h",
+     "points": 2
+    },
+    {
+     "id": "law",
+     "title": "Traffic law violation",
+     "titleVi": "Vi phạm quy tắc giao thông",
+     "points": 10
+    },
+    {
+     "id": "cmd",
+     "title": "Ignored examiner command",
+     "titleVi": "Không chấp hành hiệu lệnh sát hạch viên",
+     "points": "fail"
+    },
+    {
+     "id": "crash",
+     "title": "Caused a crash by poor handling",
+     "titleVi": "Xử lý không hợp lý gây tai nạn",
+     "points": "fail"
+    },
+    {
+     "id": "swerve",
+     "title": "Left the lane while changing gear",
+     "titleVi": "Choạng lái quá làn",
+     "points": "fail"
+    }
+   ],
+   "source": "tt12road",
+   "verified": true
+  },
+  "commands": {
+   "note": "Practice phrasings; official wording not verified. Commands come by voice, screen or buttons.",
+   "verified": false,
+   "list": [
+    {
+     "vi": "Xuất phát",
+     "en": "Start"
+    },
+    {
+     "vi": "Tăng số, tăng tốc độ",
+     "en": "Shift up and speed up"
+    },
+    {
+     "vi": "Giảm số, giảm tốc độ",
+     "en": "Shift down and slow down"
+    },
+    {
+     "vi": "Vượt xe",
+     "en": "Overtake"
+    },
+    {
+     "vi": "Chuyển làn sang trái",
+     "en": "Change to the left lane"
+    },
+    {
+     "vi": "Chuyển làn sang phải",
+     "en": "Change to the right lane"
+    },
+    {
+     "vi": "Rẽ trái",
+     "en": "Turn left"
+    },
+    {
+     "vi": "Rẽ phải",
+     "en": "Turn right"
+    },
+    {
+     "vi": "Quay đầu xe",
+     "en": "Make a U-turn"
+    },
+    {
+     "vi": "Dừng xe khẩn cấp",
+     "en": "Emergency stop"
+    },
+    {
+     "vi": "Đi thẳng",
+     "en": "Go straight"
+    },
+    {
+     "vi": "Kết thúc",
+     "en": "Finish"
+    }
+   ]
+  }
+ },
+ "sources": [
+  {
+   "id": "tt38",
+   "title": "Circular 38/2024/TT-BGTVT speed & distance (consolidated 74/2026/VBHN)",
+   "url": "https://lawplayer.com/vn/act/vn-congbao-470578"
+  },
+  {
+   "id": "tt38speed",
+   "title": "Speed table summary (TVPL)",
+   "url": "https://thuvienphapluat.vn/phap-luat/toc-do-toi-da-cho-phep-trong-khu-vuc-dong-dan-cu-toc-do-toi-da-ngoai-khu-dan-cu-bien-bao-khu-dan-cu-729542-203093.html"
+  },
+  {
+   "id": "tt38draft",
+   "title": "Draft amendment to Circular 38 (NOT in force)",
+   "url": "https://thanhnien.vn/bo-xay-dung-sua-quy-dinh-toc-do-khoang-cach-an-toan-tren-cao-toc-185261118121339485.htm"
+  },
+  {
+   "id": "tt108",
+   "title": "Circular 108/2026/TT-BCA driver testing",
+   "url": "https://luatvietnam.vn/giao-thong/thong-tu-108-2026-tt-bca-quy-dinh-sat-hach-cap-giay-phep-lai-xe-va-giay-phep-lai-xe-quoc-te-438989-d1.html"
+  },
+  {
+   "id": "tt12",
+   "title": "Testing procedure under Circular 12/2025/TT-BCA (training centre summary)",
+   "url": "https://cddl.edu.vn/content-f/trung-tam-dao-tao-lai-xe/quy-trinh-sat-hach-lai-xe-hang-b-c1-c-d1-d2-va-d-thuc-hien-theo-thong-tu-so-12-2025-tt-bca-ngay-28-thang-02-nam-2025-cua-bo-cong-an.html"
+  },
+  {
+   "id": "tt12yard",
+   "title": "Yard penalty list under TT 12/2025 (secondary)",
+   "url": "https://thilaixe.com/blog/loi-bi-tru-diem-sa-hinh/"
+  },
+  {
+   "id": "tt12road",
+   "title": "Road test under TT 12/2025 (secondary)",
+   "url": "https://thilaixe.com/blog/thi-duong-truong-o-to/"
+  },
+  {
+   "id": "theory",
+   "title": "Class B theory composition from 01/06/2025 (secondary)",
+   "url": "https://quantrimang.com/cong-nghe/cau-truc-de-thi-bang-lai-xe-cac-loai-moi-nhat-209406"
+  },
+  {
+   "id": "theory27",
+   "title": "Theory changes from 01/03/2027 (Tuổi Trẻ)",
+   "url": "https://tuoitre.vn/bo-cau-hoi-diem-liet-hoc-vien-het-hoc-meo-trong-sat-hach-lai-xe-tu-2027-100261221162048311.htm"
+  },
+  {
+   "id": "qcvn40",
+   "title": "QCVN 40:2024/BGTVT test centres",
+   "url": "https://cdn.thuvienphapluat.vn/phap-luat/2022-2/NTMH/21122024/QCVN-40-2024.pdf"
+  }
+ ]
+}

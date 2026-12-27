@@ -1,0 +1,30 @@
+{
+ "day": {
+  "file": "day.hdr",
+  "sunAzimuth": 0.5967,
+  "sunElevation": 0.836,
+  "credit": "Poly Haven, \"Kloofendal 48d Partly Cloudy (Pure Sky)\", CC0 1.0 - https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "resolution": "2048x1024"
+ },
+ "overcast": {
+  "file": "overcast.hdr",
+  "sunAzimuth": 0.5123,
+  "sunElevation": 0.4019,
+  "credit": "Poly Haven, \"Kloofendal Overcast (Pure Sky)\", CC0 1.0 - https://polyhaven.com/a/kloofendal_overcast_puresky",
+  "resolution": "1024x512"
+ },
+ "dusk": {
+  "file": "dusk.hdr",
+  "sunAzimuth": 0.6596,
+  "sunElevation": 0.0337,
+  "credit": "Poly Haven, \"Belfast Sunset (Pure Sky)\", CC0 1.0 - https://polyhaven.com/a/belfast_sunset_puresky",
+  "resolution": "1024x512"
+ },
+ "night": {
+  "file": "night.hdr",
+  "sunAzimuth": -2.0831,
+  "sunElevation": 0.0706,
+  "credit": "Poly Haven, \"Modern Buildings Night\", CC0 1.0 - https://polyhaven.com/a/modern_buildings_night",
+  "resolution": "1024x512"
+ }
+}

@@ -1,0 +1,752 @@
+{
+"yard.ready": {
+"file": "yard_ready.mp3",
+"text": "Thí sinh chuẩn bị. Thắt dây an toàn và chờ hiệu lệnh xuất phát.",
+"lang": "vi",
+"en": "Get ready. Fasten your seat belt and wait for the start signal."
+},
+"yard.start": {
+"file": "yard_start.mp3",
+"text": "Đã có hiệu lệnh, xuất phát.",
+"lang": "vi",
+"en": "Start signal given, move off."
+},
+"yard.b01": {
+"file": "yard_b01.mp3",
+"text": "Bài thi số 1: Xuất phát.",
+"lang": "vi",
+"en": "Exercise 1: Moving off."
+},
+"yard.b02": {
+"file": "yard_b02.mp3",
+"text": "Bài thi số 2: Dừng xe nhường đường cho người đi bộ.",
+"lang": "vi",
+"en": "Exercise 2: Stop and yield to pedestrians."
+},
+"yard.b03": {
+"file": "yard_b03.mp3",
+"text": "Bài thi số 3: Dừng và khởi hành xe ngang dốc.",
+"lang": "vi",
+"en": "Exercise 3: Hill stop and start."
+},
+"yard.b04": {
+"file": "yard_b04.mp3",
+"text": "Bài thi số 4: Qua vệt bánh xe và đường hẹp vuông góc.",
+"lang": "vi",
+"en": "Exercise 4: Wheel tracks and narrow right-angle road."
+},
+"yard.b05": {
+"file": "yard_b05.mp3",
+"text": "Bài thi số 5: Qua ngã tư có đèn tín hiệu giao thông.",
+"lang": "vi",
+"en": "Exercise 5: Signalled intersection."
+},
+"yard.b06": {
+"file": "yard_b06.mp3",
+"text": "Bài thi số 6: Qua đường vòng quanh co.",
+"lang": "vi",
+"en": "Exercise 6: S-bend."
+},
+"yard.b07": {
+"file": "yard_b07.mp3",
+"text": "Bài thi số 7: Ghép xe dọc vào nơi đỗ.",
+"lang": "vi",
+"en": "Exercise 7: Reverse bay parking."
+},
+"yard.b08": {
+"file": "yard_b08.mp3",
+"text": "Bài thi số 8: Tạm dừng ở chỗ có đường sắt chạy qua.",
+"lang": "vi",
+"en": "Exercise 8: Stop at a railway crossing."
+},
+"yard.b09": {
+"file": "yard_b09.mp3",
+"text": "Bài thi số 9: Thay đổi số trên đường bằng.",
+"lang": "vi",
+"en": "Exercise 9: Gear change on the flat."
+},
+"yard.b10": {
+"file": "yard_b10.mp3",
+"text": "Bài thi số 10: Ghép xe ngang vào nơi đỗ.",
+"lang": "vi",
+"en": "Exercise 10: Parallel parking."
+},
+"yard.b11": {
+"file": "yard_b11.mp3",
+"text": "Bài thi số 11: Kết thúc.",
+"lang": "vi",
+"en": "Exercise 11: Finish."
+},
+"yard.done": {
+"file": "yard_done.mp3",
+"text": "Hoàn thành bài thi.",
+"lang": "vi",
+"en": "Exercise complete."
+},
+"yard.pen.line": {
+"file": "yard_pen_line.mp3",
+"text": "Xe chạm vạch.",
+"lang": "vi",
+"en": "Wheel on the line."
+},
+"yard.pen.curb": {
+"file": "yard_pen_curb.mp3",
+"text": "Bánh xe đè lên vỉa.",
+"lang": "vi",
+"en": "Wheel on the kerb."
+},
+"yard.pen.stall": {
+"file": "yard_pen_stall.mp3",
+"text": "Xe chết máy.",
+"lang": "vi",
+"en": "Engine stalled."
+},
+"yard.pen.overtime": {
+"file": "yard_pen_overtime.mp3",
+"text": "Quá thời gian.",
+"lang": "vi",
+"en": "Time exceeded."
+},
+"yard.pen.total_time": {
+"file": "yard_pen_total_time.mp3",
+"text": "Quá tổng thời gian thi.",
+"lang": "vi",
+"en": "Total exam time exceeded."
+},
+"yard.pen.danger": {
+"file": "yard_pen_danger.mp3",
+"text": "Tình huống nguy hiểm.",
+"lang": "vi",
+"en": "Emergency situation."
+},
+"yard.pen.seatbelt": {
+"file": "yard_pen_seatbelt.mp3",
+"text": "Không thắt dây an toàn.",
+"lang": "vi",
+"en": "Seat belt not fastened."
+},
+"yard.pen.signal_on": {
+"file": "yard_pen_signal_on.mp3",
+"text": "Không bật xi nhan.",
+"lang": "vi",
+"en": "Indicator not switched on."
+},
+"yard.pen.signal_off": {
+"file": "yard_pen_signal_off.mp3",
+"text": "Không tắt xi nhan.",
+"lang": "vi",
+"en": "Indicator not cancelled."
+},
+"yard.pen.stop_pos": {
+"file": "yard_pen_stop_pos.mp3",
+"text": "Dừng xe không đúng vị trí quy định.",
+"lang": "vi",
+"en": "Stopped in the wrong position."
+},
+"yard.pen.no_stop": {
+"file": "yard_pen_no_stop.mp3",
+"text": "Không dừng xe theo quy định.",
+"lang": "vi",
+"en": "Failed to stop."
+},
+"yard.pen.rollback": {
+"file": "yard_pen_rollback.mp3",
+"text": "Xe bị tụt dốc.",
+"lang": "vi",
+"en": "Rolled back on the slope."
+},
+"yard.pen.hill_late": {
+"file": "yard_pen_hill_late.mp3",
+"text": "Không khởi hành xe trong thời gian quy định.",
+"lang": "vi",
+"en": "Did not move off in time."
+},
+"yard.pen.red": {
+"file": "yard_pen_red.mp3",
+"text": "Vi phạm tín hiệu đèn giao thông.",
+"lang": "vi",
+"en": "Traffic light violation."
+},
+"yard.pen.rpm": {
+"file": "yard_pen_rpm.mp3",
+"text": "Động cơ quá số vòng quay quy định.",
+"lang": "vi",
+"en": "Engine over-revving."
+},
+"yard.pen.speed": {
+"file": "yard_pen_speed.mp3",
+"text": "Quá tốc độ quy định.",
+"lang": "vi",
+"en": "Speed limit exceeded."
+},
+"yard.pen.collision": {
+"file": "yard_pen_collision.mp3",
+"text": "Xe va chạm chướng ngại vật.",
+"lang": "vi",
+"en": "Collision with an obstacle."
+},
+"yard.pen.off_course": {
+"file": "yard_pen_off_course.mp3",
+"text": "Đi không đúng hình thi.",
+"lang": "vi",
+"en": "Wrong course."
+},
+"yard.pen.gear": {
+"file": "yard_pen_gear.mp3",
+"text": "Không đạt yêu cầu về số và tốc độ.",
+"lang": "vi",
+"en": "Gear and speed requirement not met."
+},
+"yard.pen.handbrake": {
+"file": "yard_pen_handbrake.mp3",
+"text": "Không nhả phanh tay.",
+"lang": "vi",
+"en": "Handbrake not released."
+},
+"yard.pen.accident": {
+"file": "yard_pen_accident.mp3",
+"text": "Gây tai nạn.",
+"lang": "vi",
+"en": "Caused an accident."
+},
+"yard.minus5": {
+"file": "yard_minus5.mp3",
+"text": "Trừ 5 điểm.",
+"lang": "vi",
+"en": "Minus 5 points."
+},
+"yard.minus10": {
+"file": "yard_minus10.mp3",
+"text": "Trừ 10 điểm.",
+"lang": "vi",
+"en": "Minus 10 points."
+},
+"yard.minus25": {
+"file": "yard_minus25.mp3",
+"text": "Trừ 25 điểm.",
+"lang": "vi",
+"en": "Minus 25 points."
+},
+"yard.line5": {
+"file": "yard_line5.mp3",
+"text": "Chạm vạch, trừ 5 điểm.",
+"lang": "vi",
+"en": "Touched a line, minus 5 points."
+},
+"yard.disqualified": {
+"file": "yard_disqualified.mp3",
+"text": "Truất quyền thi.",
+"lang": "vi",
+"en": "Disqualified."
+},
+"yard.pass": {
+"file": "yard_pass.mp3",
+"text": "Chúc mừng, bạn đã đạt.",
+"lang": "vi",
+"en": "Congratulations, you passed."
+},
+"yard.fail": {
+"file": "yard_fail.mp3",
+"text": "Rất tiếc, bạn không đạt.",
+"lang": "vi",
+"en": "Sorry, you did not pass."
+},
+"road.start": {
+"file": "road_start.mp3",
+"text": "Thắt dây an toàn, bắt đầu xuất phát.",
+"lang": "vi",
+"en": "Fasten your seat belt and move off."
+},
+"road.upshift": {
+"file": "road_upshift.mp3",
+"text": "Tăng số, tăng tốc.",
+"lang": "vi",
+"en": "Change up and speed up."
+},
+"road.downshift": {
+"file": "road_downshift.mp3",
+"text": "Giảm số, giảm tốc độ.",
+"lang": "vi",
+"en": "Change down and slow down."
+},
+"road.right_next": {
+"file": "road_right_next.mp3",
+"text": "Rẽ phải ở ngã tư tiếp theo.",
+"lang": "vi",
+"en": "Turn right at the next junction."
+},
+"road.left_next": {
+"file": "road_left_next.mp3",
+"text": "Rẽ trái ở ngã tư tiếp theo.",
+"lang": "vi",
+"en": "Turn left at the next junction."
+},
+"road.straight": {
+"file": "road_straight.mp3",
+"text": "Đi thẳng qua ngã tư.",
+"lang": "vi",
+"en": "Go straight over the junction."
+},
+"road.stop_right": {
+"file": "road_stop_right.mp3",
+"text": "Dừng xe bên phải.",
+"lang": "vi",
+"en": "Pull over on the right."
+},
+"road.uturn": {
+"file": "road_uturn.mp3",
+"text": "Quay đầu xe ở nơi được phép.",
+"lang": "vi",
+"en": "Make a U-turn where permitted."
+},
+"road.lane_left": {
+"file": "road_lane_left.mp3",
+"text": "Chuyển làn sang trái.",
+"lang": "vi",
+"en": "Change to the left lane."
+},
+"road.lane_right": {
+"file": "road_lane_right.mp3",
+"text": "Chuyển làn sang phải.",
+"lang": "vi",
+"en": "Change to the right lane."
+},
+"road.move_off": {
+"file": "road_move_off.mp3",
+"text": "Khởi hành.",
+"lang": "vi",
+"en": "Move off."
+},
+"road.end": {
+"file": "road_end.mp3",
+"text": "Kết thúc bài thi đường trường.",
+"lang": "vi",
+"en": "End of the road test."
+},
+"nav.vi.left": {
+"file": "nav_vi_left.mp3",
+"text": "Rẽ trái.",
+"lang": "vi",
+"en": "Turn left."
+},
+"nav.en.left": {
+"file": "nav_en_left.mp3",
+"text": "Turn left.",
+"lang": "en"
+},
+"nav.vi.right": {
+"file": "nav_vi_right.mp3",
+"text": "Rẽ phải.",
+"lang": "vi",
+"en": "Turn right."
+},
+"nav.en.right": {
+"file": "nav_en_right.mp3",
+"text": "Turn right.",
+"lang": "en"
+},
+"nav.vi.straight": {
+"file": "nav_vi_straight.mp3",
+"text": "Đi thẳng.",
+"lang": "vi",
+"en": "Go straight ahead."
+},
+"nav.en.straight": {
+"file": "nav_en_straight.mp3",
+"text": "Go straight ahead.",
+"lang": "en"
+},
+"nav.vi.uturn": {
+"file": "nav_vi_uturn.mp3",
+"text": "Quay đầu xe.",
+"lang": "vi",
+"en": "Make a U-turn."
+},
+"nav.en.uturn": {
+"file": "nav_en_uturn.mp3",
+"text": "Make a U-turn.",
+"lang": "en"
+},
+"nav.vi.keep_left": {
+"file": "nav_vi_keep_left.mp3",
+"text": "Đi về bên trái.",
+"lang": "vi",
+"en": "Keep left."
+},
+"nav.en.keep_left": {
+"file": "nav_en_keep_left.mp3",
+"text": "Keep left.",
+"lang": "en"
+},
+"nav.vi.keep_right": {
+"file": "nav_vi_keep_right.mp3",
+"text": "Đi về bên phải.",
+"lang": "vi",
+"en": "Keep right."
+},
+"nav.en.keep_right": {
+"file": "nav_en_keep_right.mp3",
+"text": "Keep right.",
+"lang": "en"
+},
+"nav.vi.rb1": {
+"file": "nav_vi_rb1.mp3",
+"text": "Tại vòng xuyến, đi theo lối ra thứ nhất.",
+"lang": "vi",
+"en": "At the roundabout, take the first exit."
+},
+"nav.en.rb1": {
+"file": "nav_en_rb1.mp3",
+"text": "At the roundabout, take the first exit.",
+"lang": "en"
+},
+"nav.vi.rb2": {
+"file": "nav_vi_rb2.mp3",
+"text": "Tại vòng xuyến, đi theo lối ra thứ hai.",
+"lang": "vi",
+"en": "At the roundabout, take the second exit."
+},
+"nav.en.rb2": {
+"file": "nav_en_rb2.mp3",
+"text": "At the roundabout, take the second exit.",
+"lang": "en"
+},
+"nav.vi.rb3": {
+"file": "nav_vi_rb3.mp3",
+"text": "Tại vòng xuyến, đi theo lối ra thứ ba.",
+"lang": "vi",
+"en": "At the roundabout, take the third exit."
+},
+"nav.en.rb3": {
+"file": "nav_en_rb3.mp3",
+"text": "At the roundabout, take the third exit.",
+"lang": "en"
+},
+"nav.vi.rb4": {
+"file": "nav_vi_rb4.mp3",
+"text": "Tại vòng xuyến, đi theo lối ra thứ tư.",
+"lang": "vi",
+"en": "At the roundabout, take the fourth exit."
+},
+"nav.en.rb4": {
+"file": "nav_en_rb4.mp3",
+"text": "At the roundabout, take the fourth exit.",
+"lang": "en"
+},
+"nav.vi.in50": {
+"file": "nav_vi_in50.mp3",
+"text": "Còn năm mươi mét.",
+"lang": "vi",
+"en": "In fifty metres."
+},
+"nav.en.in50": {
+"file": "nav_en_in50.mp3",
+"text": "In fifty metres.",
+"lang": "en"
+},
+"nav.vi.in100": {
+"file": "nav_vi_in100.mp3",
+"text": "Còn một trăm mét.",
+"lang": "vi",
+"en": "In one hundred metres."
+},
+"nav.en.in100": {
+"file": "nav_en_in100.mp3",
+"text": "In one hundred metres.",
+"lang": "en"
+},
+"nav.vi.in200": {
+"file": "nav_vi_in200.mp3",
+"text": "Còn hai trăm mét.",
+"lang": "vi",
+"en": "In two hundred metres."
+},
+"nav.en.in200": {
+"file": "nav_en_in200.mp3",
+"text": "In two hundred metres.",
+"lang": "en"
+},
+"nav.vi.in500": {
+"file": "nav_vi_in500.mp3",
+"text": "Còn năm trăm mét.",
+"lang": "vi",
+"en": "In five hundred metres."
+},
+"nav.en.in500": {
+"file": "nav_en_in500.mp3",
+"text": "In five hundred metres.",
+"lang": "en"
+},
+"nav.vi.arrived": {
+"file": "nav_vi_arrived.mp3",
+"text": "Bạn đã đến nơi.",
+"lang": "vi",
+"en": "You have arrived."
+},
+"nav.en.arrived": {
+"file": "nav_en_arrived.mp3",
+"text": "You have arrived.",
+"lang": "en"
+},
+"nav.vi.recalc": {
+"file": "nav_vi_recalc.mp3",
+"text": "Đang tính lại đường đi.",
+"lang": "vi",
+"en": "Recalculating."
+},
+"nav.en.recalc": {
+"file": "nav_en_recalc.mp3",
+"text": "Recalculating.",
+"lang": "en"
+},
+"coach.mirror": {
+"file": "coach_mirror.mp3",
+"text": "Mirror, signal, shoulder check. In that order, ideally before the turn.",
+"lang": "en"
+},
+"coach.signal": {
+"file": "coach_signal.mp3",
+"text": "The indicator is the stalk. It works much better when used.",
+"lang": "en"
+},
+"coach.signal_cancel": {
+"file": "coach_signal_cancel.mp3",
+"text": "Your indicator is still on. You are not turning forever.",
+"lang": "en"
+},
+"coach.shoulder": {
+"file": "coach_shoulder.mp3",
+"text": "Check your blind spot. There is a scooter in it. There is always a scooter in it.",
+"lang": "en"
+},
+"coach.speed": {
+"file": "coach_speed.mp3",
+"text": "Speed limit. It is a limit, not a starting bid.",
+"lang": "en"
+},
+"coach.slow": {
+"file": "coach_slow.mp3",
+"text": "A bit slow. The scooters are starting to form opinions.",
+"lang": "en"
+},
+"coach.ped": {
+"file": "coach_ped.mp3",
+"text": "Pedestrian crossing. They go first. Yes, even that one.",
+"lang": "en"
+},
+"coach.right_rule": {
+"file": "coach_right_rule.mp3",
+"text": "No signs, no lights: give way to the vehicle from your right.",
+"lang": "en"
+},
+"coach.priority": {
+"file": "coach_priority.mp3",
+"text": "You are joining a priority road. Wait your turn.",
+"lang": "en"
+},
+"coach.roundabout": {
+"file": "coach_roundabout.mp3",
+"text": "Roundabout. Give way to vehicles coming from your left.",
+"lang": "en"
+},
+"coach.ambulance": {
+"file": "coach_ambulance.mp3",
+"text": "Ambulance behind you. Move right and let it through.",
+"lang": "en"
+},
+"coach.red": {
+"file": "coach_red.mp3",
+"text": "That light was red. It is rarely a suggestion.",
+"lang": "en"
+},
+"coach.yellow": {
+"file": "coach_yellow.mp3",
+"text": "Yellow means stop, unless stopping is no longer safe.",
+"lang": "en"
+},
+"coach.stop_line": {
+"file": "coach_stop_line.mp3",
+"text": "Stop behind the line, not on it, and certainly not past it.",
+"lang": "en"
+},
+"coach.yellow_line": {
+"file": "coach_yellow_line.mp3",
+"text": "Yellow lines separate opposite directions. Stay on your side.",
+"lang": "en"
+},
+"coach.solid_line": {
+"file": "coach_solid_line.mp3",
+"text": "Solid line. No crossing it, however tempting the other lane looks.",
+"lang": "en"
+},
+"coach.wrong_way": {
+"file": "coach_wrong_way.mp3",
+"text": "Wrong way. The oncoming traffic would like a word.",
+"lang": "en"
+},
+"coach.moto_lane": {
+"file": "coach_moto_lane.mp3",
+"text": "That is the motorbike lane. You are not a motorbike.",
+"lang": "en"
+},
+"coach.sidewalk": {
+"file": "coach_sidewalk.mp3",
+"text": "That is the pavement. The car goes on the other bit.",
+"lang": "en"
+},
+"coach.tailgate": {
+"file": "coach_tailgate.mp3",
+"text": "Too close. Leave a gap big enough for your reaction time.",
+"lang": "en"
+},
+"coach.seatbelt": {
+"file": "coach_seatbelt.mp3",
+"text": "Seat belt. Before anything else.",
+"lang": "en"
+},
+"coach.handbrake": {
+"file": "coach_handbrake.mp3",
+"text": "Handbrake is still on.",
+"lang": "en"
+},
+"coach.stall": {
+"file": "coach_stall.mp3",
+"text": "Stalled. Clutch down, restart, and pretend that did not happen.",
+"lang": "en"
+},
+"coach.clutch": {
+"file": "coach_clutch.mp3",
+"text": "Ease the clutch up to the biting point. Slowly. Slower than that.",
+"lang": "en"
+},
+"coach.gear_up": {
+"file": "coach_gear_up.mp3",
+"text": "Time to change up. The engine is complaining.",
+"lang": "en"
+},
+"coach.gear_down": {
+"file": "coach_gear_down.mp3",
+"text": "Change down before the engine gives up.",
+"lang": "en"
+},
+"coach.neutral": {
+"file": "coach_neutral.mp3",
+"text": "Select neutral and apply the handbrake while you wait.",
+"lang": "en"
+},
+"coach.phone": {
+"file": "coach_phone.mp3",
+"text": "Leave the phone alone. It can wait.",
+"lang": "en"
+},
+"coach.horn": {
+"file": "coach_horn.mp3",
+"text": "Horn used. Vietnam has noticed. So has nobody.",
+"lang": "en"
+},
+"coach.horn_night": {
+"file": "coach_horn_night.mp3",
+"text": "No horn in built-up areas between ten at night and five in the morning.",
+"lang": "en"
+},
+"coach.high_beam": {
+"file": "coach_high_beam.mp3",
+"text": "Dip your headlights. You are blinding everyone.",
+"lang": "en"
+},
+"coach.lights": {
+"file": "coach_lights.mp3",
+"text": "It is dark. Headlights would be a nice touch.",
+"lang": "en"
+},
+"coach.rain": {
+"file": "coach_rain.mp3",
+"text": "Wet road. Longer braking distance. Plan accordingly.",
+"lang": "en"
+},
+"coach.rail": {
+"file": "coach_rail.mp3",
+"text": "Railway crossing. Stop, look, listen. Trains do not swerve.",
+"lang": "en"
+},
+"coach.no_stop": {
+"file": "coach_no_stop.mp3",
+"text": "No stopping here. The sign was fairly clear about it.",
+"lang": "en"
+},
+"coach.no_uturn": {
+"file": "coach_no_uturn.mp3",
+"text": "No U-turn here. Find a legal one.",
+"lang": "en"
+},
+"coach.no_entry": {
+"file": "coach_no_entry.mp3",
+"text": "No entry. That red circle meant it.",
+"lang": "en"
+},
+"coach.junction_block": {
+"file": "coach_junction_block.mp3",
+"text": "Do not enter the junction unless you can leave it.",
+"lang": "en"
+},
+"coach.overtake": {
+"file": "coach_overtake.mp3",
+"text": "Overtake on the left, and only when it is actually clear.",
+"lang": "en"
+},
+"coach.crash": {
+"file": "coach_crash.mp3",
+"text": "That was a collision. In real life, stop and stay at the scene.",
+"lang": "en"
+},
+"coach.curb": {
+"file": "coach_curb.mp3",
+"text": "You found the kerb. The wheel would like you not to.",
+"lang": "en"
+},
+"coach.blinker_first": {
+"file": "coach_blinker_first.mp3",
+"text": "Signal early. Surprises are for birthdays.",
+"lang": "en"
+},
+"coach.look_both": {
+"file": "coach_look_both.mp3",
+"text": "Look left, look right, then left again.",
+"lang": "en"
+},
+"coach.nice": {
+"file": "coach_nice.mp3",
+"text": "Nicely done.",
+"lang": "en"
+},
+"coach.clean": {
+"file": "coach_clean.mp3",
+"text": "Clean. The examiner would have had nothing to write.",
+"lang": "en"
+},
+"coach.praise_yield": {
+"file": "coach_praise_yield.mp3",
+"text": "Good yield. Courtesy points, not official ones.",
+"lang": "en"
+},
+"coach.praise_smooth": {
+"file": "coach_praise_smooth.mp3",
+"text": "Smooth. Your passengers kept their coffee.",
+"lang": "en"
+},
+"coach.welcome": {
+"file": "coach_welcome.mp3",
+"text": "Seat, mirrors, belt. Then we drive.",
+"lang": "en"
+},
+"coach.pause": {
+"file": "coach_pause.mp3",
+"text": "Take a breath. The road will wait.",
+"lang": "en"
+},
+"coach.retry": {
+"file": "coach_retry.mp3",
+"text": "Again. You are closer than you think.",
+"lang": "en"
+}
+}

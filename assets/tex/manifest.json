@@ -1,0 +1,155 @@
+{
+ "asphalt": {
+  "tile": 2.1,
+  "color": "asphalt/color.webp",
+  "normal": "asphalt/normal.webp",
+  "orm": "asphalt/orm.webp",
+  "credit": "Poly Haven, \"Clean Asphalt\", CC0 1.0 - https://polyhaven.com/a/clean_asphalt"
+ },
+ "asphalt_worn": {
+  "tile": 2.5,
+  "color": "asphalt_worn/color.webp",
+  "normal": "asphalt_worn/normal.webp",
+  "orm": "asphalt_worn/orm.webp",
+  "credit": "Poly Haven, \"Asphalt 07\", CC0 1.0 - https://polyhaven.com/a/asphalt_07"
+ },
+ "brick": {
+  "tile": 2.01,
+  "color": "brick/color.webp",
+  "normal": "brick/normal.webp",
+  "orm": "brick/orm.webp",
+  "credit": "Poly Haven, \"Brick Wall 09\", CC0 1.0 - https://polyhaven.com/a/brick_wall_09"
+ },
+ "concrete": {
+  "tile": 2.5,
+  "color": "concrete/color.webp",
+  "normal": "concrete/normal.webp",
+  "orm": "concrete/orm.webp",
+  "credit": "Poly Haven, \"Concrete Floor 03\", CC0 1.0 - https://polyhaven.com/a/concrete_floor_03"
+ },
+ "curb": {
+  "tile": 2.2,
+  "color": "curb/color.webp",
+  "normal": "curb/normal.webp",
+  "orm": "curb/orm.webp",
+  "credit": "Poly Haven, \"Grey Tiles\", CC0 1.0 - https://polyhaven.com/a/grey_tiles"
+ },
+ "dirt": {
+  "tile": 2.0,
+  "color": "dirt/color.webp",
+  "normal": "dirt/normal.webp",
+  "orm": "dirt/orm.webp",
+  "credit": "Poly Haven, \"Dirt\", CC0 1.0 - https://polyhaven.com/a/dirt"
+ },
+ "fabric": {
+  "tile": 0.254,
+  "color": "fabric/color.webp",
+  "normal": "fabric/normal.webp",
+  "orm": "fabric/orm.webp",
+  "credit": "Poly Haven, \"Denim Fabric 06\", CC0 1.0 - https://polyhaven.com/a/denim_fabric_06"
+ },
+ "grass": {
+  "tile": 2.0,
+  "color": "grass/color.webp",
+  "normal": "grass/normal.webp",
+  "orm": "grass/orm.webp",
+  "credit": "Poly Haven, \"Leafy Grass\", CC0 1.0 - https://polyhaven.com/a/leafy_grass"
+ },
+ "leather": {
+  "tile": 0.4,
+  "color": "leather/color.webp",
+  "normal": "leather/normal.webp",
+  "orm": "leather/orm.webp",
+  "credit": "Poly Haven, \"Brown Leather\", CC0 1.0 - https://polyhaven.com/a/brown_leather"
+ },
+ "metal": {
+  "tile": 2.0,
+  "color": "metal/color.webp",
+  "normal": "metal/normal.webp",
+  "orm": "metal/orm.webp",
+  "credit": "Poly Haven, \"Box Profile Metal Sheet\", CC0 1.0 - https://polyhaven.com/a/box_profile_metal_sheet"
+ },
+ "noise": {
+  "tile": 2.0,
+  "rgba": "noise.webp",
+  "credit": "Generated (procedural), this project"
+ },
+ "plaster": {
+  "tile": 2.23,
+  "color": "plaster/color.webp",
+  "normal": "plaster/normal.webp",
+  "orm": "plaster/orm.webp",
+  "credit": "Poly Haven, \"Plastered Wall 02\", CC0 1.0 - https://polyhaven.com/a/plastered_wall_02"
+ },
+ "plaster_yellow": {
+  "tile": 3.0,
+  "color": "plaster_yellow/color.webp",
+  "normal": "plaster_yellow/normal.webp",
+  "orm": "plaster_yellow/orm.webp",
+  "credit": "Poly Haven, \"Concrete Wall 003\", CC0 1.0 - https://polyhaven.com/a/concrete_wall_003"
+ },
+ "plastic_dark": {
+  "tile": 0.5,
+  "color": "plastic_dark/color.webp",
+  "normal": "plastic_dark/normal.webp",
+  "orm": "plastic_dark/orm.webp",
+  "credit": "ambientCG, \"Plastic010\", CC0 1.0 - https://ambientcg.com/view?id=Plastic010"
+ },
+ "puddle": {
+  "tile": 6.0,
+  "mask": "puddle.webp",
+  "credit": "Generated (procedural, numpy FFT noise), CC0 - this project"
+ },
+ "raindrops_normal": {
+  "tile": 0.15,
+  "normal": "raindrops_normal.webp",
+  "credit": "Generated (procedural droplets), this project"
+ },
+ "roof_metal": {
+  "tile": 2.7,
+  "color": "roof_metal/color.webp",
+  "normal": "roof_metal/normal.webp",
+  "orm": "roof_metal/orm.webp",
+  "credit": "Poly Haven, \"Corrugated Iron 02\", CC0 1.0 - https://polyhaven.com/a/corrugated_iron_02"
+ },
+ "roof_tile": {
+  "tile": 2.5,
+  "color": "roof_tile/color.webp",
+  "normal": "roof_tile/normal.webp",
+  "orm": "roof_tile/orm.webp",
+  "credit": "Poly Haven, \"Clay Roof Tiles 02\", CC0 1.0 - https://polyhaven.com/a/clay_roof_tiles_02"
+ },
+ "shutter": {
+  "tile": 2.0,
+  "color": "shutter/color.webp",
+  "normal": "shutter/normal.webp",
+  "orm": "shutter/orm.webp",
+  "credit": "Poly Haven, \"Painted Metal Shutter\", CC0 1.0 - https://polyhaven.com/a/painted_metal_shutter"
+ },
+ "sidewalk": {
+  "tile": 2.0,
+  "color": "sidewalk/color.webp",
+  "normal": "sidewalk/normal.webp",
+  "orm": "sidewalk/orm.webp",
+  "credit": "Poly Haven, \"Concrete Pavers 02\", CC0 1.0 - https://polyhaven.com/a/concrete_pavers_02"
+ },
+ "tile_wall": {
+  "tile": 2.0,
+  "color": "tile_wall/color.webp",
+  "normal": "tile_wall/normal.webp",
+  "orm": "tile_wall/orm.webp",
+  "credit": "Poly Haven, \"Rectangular Facade Tiles\", CC0 1.0 - https://polyhaven.com/a/rectangular_facade_tiles"
+ },
+ "water_normal": {
+  "tile": 4.0,
+  "normal": "water_normal.webp",
+  "credit": "Generated (procedural ripples), this project"
+ },
+ "wood_dark": {
+  "tile": 2.0,
+  "color": "wood_dark/color.webp",
+  "normal": "wood_dark/normal.webp",
+  "orm": "wood_dark/orm.webp",
+  "credit": "Poly Haven, \"Dark Wood\", CC0 1.0 - https://polyhaven.com/a/dark_wood"
+ }
+}

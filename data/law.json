@@ -1,0 +1,874 @@
+{
+ "asOf": "2026-12-27",
+ "vehicle": "private car (licence class B)",
+ "sources": [
+  {
+   "id": "nd168",
+   "title": "Decree 168/2024/NĐ-CP (road penalties, licence points)",
+   "url": "https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Decree-168-2024-ND-CP-penalties-of-administrative-violations-against-regulations-on-road-traffic-safety-643863.aspx?tab=1"
+  },
+  {
+   "id": "nd238",
+   "title": "Decree 238/2026/NĐ-CP amending 168 (in force 15/08/2026)",
+   "url": "https://xaydungchinhsach.chinhphu.vn/nghi-dinh-so-238-2026-nd-cp-sua-doi-quy-dinh-xu-phat-vi-pham-giao-thong-duong-bo-tru-diem-phuc-hoi-diem-giay-phep-lai-xe-119260630142033452.htm"
+  },
+  {
+   "id": "law36",
+   "title": "Law 36/2024/QH15 Road Traffic Order and Safety",
+   "url": "https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Luat-trat-tu-an-toan-giao-thong-duong-bo-2024-so-36-2024-QH15-444251.aspx"
+  },
+  {
+   "id": "tt38",
+   "title": "Circular 38/2024/TT-BGTVT speed & distance (consolidated 74/2026/VBHN)",
+   "url": "https://lawplayer.com/vn/act/vn-congbao-470578"
+  },
+  {
+   "id": "tt38speed",
+   "title": "Speed table summary (TVPL)",
+   "url": "https://thuvienphapluat.vn/phap-luat/toc-do-toi-da-cho-phep-trong-khu-vuc-dong-dan-cu-toc-do-toi-da-ngoai-khu-dan-cu-bien-bao-khu-dan-cu-729542-203093.html"
+  },
+  {
+   "id": "tt38draft",
+   "title": "Draft amendment to Circular 38 (NOT in force)",
+   "url": "https://thanhnien.vn/bo-xay-dung-sua-quy-dinh-toc-do-khoang-cach-an-toan-tren-cao-toc-185261118121339485.htm"
+  },
+  {
+   "id": "nd81",
+   "title": "Decree 81/2026/NĐ-CP railway penalties (15/05/2026)",
+   "url": "https://tuoitre.vn/tang-manh-muc-phat-voi-loi-vuot-rao-duong-sat-tu-hom-nay-nguoi-di-bo-vi-pham-cung-bi-phat-20260515095426332.htm"
+  },
+  {
+   "id": "tt108",
+   "title": "Circular 108/2026/TT-BCA driver testing",
+   "url": "https://luatvietnam.vn/giao-thong/thong-tu-108-2026-tt-bca-quy-dinh-sat-hach-cap-giay-phep-lai-xe-va-giay-phep-lai-xe-quoc-te-438989-d1.html"
+  },
+  {
+   "id": "tt12",
+   "title": "Testing procedure under Circular 12/2025/TT-BCA (training centre summary)",
+   "url": "https://cddl.edu.vn/content-f/trung-tam-dao-tao-lai-xe/quy-trinh-sat-hach-lai-xe-hang-b-c1-c-d1-d2-va-d-thuc-hien-theo-thong-tu-so-12-2025-tt-bca-ngay-28-thang-02-nam-2025-cua-bo-cong-an.html"
+  },
+  {
+   "id": "tt12yard",
+   "title": "Yard penalty list under TT 12/2025 (secondary)",
+   "url": "https://thilaixe.com/blog/loi-bi-tru-diem-sa-hinh/"
+  },
+  {
+   "id": "tt12road",
+   "title": "Road test under TT 12/2025 (secondary)",
+   "url": "https://thilaixe.com/blog/thi-duong-truong-o-to/"
+  },
+  {
+   "id": "theory",
+   "title": "Class B theory composition from 01/06/2025 (secondary)",
+   "url": "https://quantrimang.com/cong-nghe/cau-truc-de-thi-bang-lai-xe-cac-loai-moi-nhat-209406"
+  },
+  {
+   "id": "theory27",
+   "title": "Theory changes from 01/03/2027 (Tuổi Trẻ)",
+   "url": "https://tuoitre.vn/bo-cau-hoi-diem-liet-hoc-vien-het-hoc-meo-trong-sat-hach-lai-xe-tu-2027-100261221162048311.htm"
+  },
+  {
+   "id": "qcvn40",
+   "title": "QCVN 40:2024/BGTVT test centres",
+   "url": "https://cdn.thuvienphapluat.vn/phap-luat/2022-2/NTMH/21122024/QCVN-40-2024.pdf"
+  }
+ ],
+ "speedRules": {
+  "source": "tt38",
+  "verified": true,
+  "unit": "km/h",
+  "urban": {
+   "dividedOrOneWay2PlusLanes": 60,
+   "twoWayOrOneWay1Lane": 50
+  },
+  "rural": {
+   "dividedOrOneWay2PlusLanes": 90,
+   "twoWayOrOneWay1Lane": 80,
+   "appliesTo": "cars up to 28 seats, trucks up to 3.5 t"
+  },
+  "expressway": {
+   "max": 120,
+   "min": 60,
+   "note": "posted signs prevail"
+  },
+  "followingDistance": {
+   "dry": [
+    {
+     "speedFrom": 60,
+     "speedTo": 60,
+     "metres": 35
+    },
+    {
+     "speedFrom": 60,
+     "speedTo": 80,
+     "metres": 55
+    },
+    {
+     "speedFrom": 80,
+     "speedTo": 100,
+     "metres": 70
+    },
+    {
+     "speedFrom": 100,
+     "speedTo": 120,
+     "metres": 100
+    }
+   ],
+   "below60": "keep a suitable gap for traffic conditions",
+   "wetOrPoorVisibility": "increase the gap",
+   "verified": false,
+   "note": "Table values recalled from TT 38/2024 and matched by the 2026 draft; official table did not render."
+  },
+  "slowDown": "Slow and be ready to stop at warning signs, junctions, crosswalks, schools, hospitals, markets, bus stops, bridges, narrow or winding roads, level crossings, and when controllers direct traffic.",
+  "signsOverride": true,
+  "pending": "A draft amendment to TT 38/2024 exists (Nov 2026); not in force."
+ },
+ "violations": {
+  "speeding_5_10": {
+   "title": "Speeding 5 to under 10 km/h",
+   "titleVi": "Quá tốc độ từ 5 đến dưới 10 km/h",
+   "explain": "Watch the limit sign and the road-type default; ease off early before zones change.",
+   "article": "NĐ 168/2024 Đ6 K3 đa",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true
+  },
+  "speeding_10_20": {
+   "title": "Speeding 10-20 km/h",
+   "titleVi": "Quá tốc độ từ 10 đến 20 km/h",
+   "explain": "Glance at the speedometer often, especially after wide, empty stretches.",
+   "article": "NĐ 168/2024 Đ6 K5 đđ",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "speeding_20_35": {
+   "title": "Speeding over 20 to 35 km/h",
+   "titleVi": "Quá tốc độ trên 20 đến 35 km/h",
+   "explain": "Keep to the posted limit; in town it is usually 50 or 60.",
+   "article": "NĐ 168/2024 Đ6 K6 đa",
+   "fineMin": 6000000,
+   "fineMax": 8000000,
+   "points": 4,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "speeding_35": {
+   "title": "Speeding over 35 km/h",
+   "titleVi": "Quá tốc độ trên 35 km/h",
+   "explain": "Extreme speed. Slow down and match the limit.",
+   "article": "NĐ 168/2024 Đ6 K7 đa",
+   "fineMin": 12000000,
+   "fineMax": 14000000,
+   "points": 6,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true
+  },
+  "red_light": {
+   "title": "Running a red light",
+   "titleVi": "Không chấp hành đèn tín hiệu giao thông",
+   "explain": "Red means stop behind the line. Turn right on red only with a green arrow or permitting sign.",
+   "article": "NĐ 168/2024 Đ6 K9 đb",
+   "fineMin": 18000000,
+   "fineMax": 20000000,
+   "points": 4,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true
+  },
+  "yellow_light": {
+   "title": "Running a yellow light",
+   "titleVi": "Vượt đèn vàng",
+   "explain": "Yellow means stop before the line unless you have already passed it. Slow when the countdown runs low.",
+   "article": "NĐ 168/2024 Đ6 K9 đb",
+   "fineMin": 18000000,
+   "fineMax": 20000000,
+   "points": 4,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": false,
+   "note": "Law 36 Đ11 makes yellow a stop signal; penalty applied as disobeying the traffic light."
+  },
+  "stop_line": {
+   "title": "Stopping over the stop line",
+   "titleVi": "Dừng đè/quá vạch dừng",
+   "explain": "Stop with your front bumper fully behind the white stop line.",
+   "article": "NĐ 168/2024 Đ6 K1 đa",
+   "fineMin": 400000,
+   "fineMax": 600000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": false,
+   "note": "Treated as not obeying road markings; if the car carries on through on red it is red_light."
+  },
+  "wrong_way": {
+   "title": "Driving against traffic / one-way",
+   "titleVi": "Đi ngược chiều",
+   "explain": "Check for No Entry and one-way signs before turning into a street.",
+   "article": "NĐ 168/2024 Đ6 K9 đd",
+   "fineMin": 18000000,
+   "fineMax": 20000000,
+   "points": 4,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true
+  },
+  "wrong_lane": {
+   "title": "Wrong lane or wrong part of road",
+   "titleVi": "Đi không đúng phần đường, làn đường",
+   "explain": "Stay right of the centre line, in a car lane matching your direction.",
+   "article": "NĐ 168/2024 Đ6 K5 đb",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "lane_change_no_signal": {
+   "title": "Lane change without signal",
+   "titleVi": "Chuyển làn không có tín hiệu báo trước",
+   "explain": "Mirror, signal, shoulder check, then move one lane only.",
+   "article": "NĐ 168/2024 Đ6 K2 đa",
+   "fineMin": 600000,
+   "fineMax": 800000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true
+  },
+  "turn_no_signal": {
+   "title": "Turning without signal",
+   "titleVi": "Chuyển hướng không có tín hiệu báo hướng rẽ",
+   "explain": "Signal before you slow for the turn and keep it on until the turn is done.",
+   "article": "NĐ 168/2024 Đ6 K3 đc",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true
+  },
+  "no_yield_ped": {
+   "title": "Not yielding to pedestrians",
+   "titleVi": "Không nhường đường cho người đi bộ",
+   "explain": "Slow before every crosswalk and stop for anyone crossing, especially when turning.",
+   "article": "NĐ 168/2024 Đ6 K5 đl",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 0,
+   "severity": "major",
+   "source": "nd168",
+   "verified": false,
+   "note": "K5 đl covers yielding while turning; straight-ahead crosswalk cases have no verified separate point."
+  },
+  "no_yield_priority": {
+   "title": "Not yielding to main road",
+   "titleVi": "Không nhường đường khi từ đường nhánh ra đường chính",
+   "explain": "From a side road or alley, slow or stop and let main-road traffic pass.",
+   "article": "NĐ 168/2024 Đ6 K5 đn",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "no_yield_right": {
+   "title": "Not yielding at junction",
+   "titleVi": "Không nhường đường tại nơi đường giao nhau",
+   "explain": "At junctions with no lights or priority signs, give way to traffic from your right.",
+   "article": "NĐ 168/2024 Đ6 K2 đc",
+   "fineMin": 600000,
+   "fineMax": 800000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true
+  },
+  "no_yield_roundabout": {
+   "title": "Not yielding at roundabout",
+   "titleVi": "Không nhường đường tại vòng xuyến",
+   "explain": "Entering a roundabout, give way to vehicles coming from your left, already circulating.",
+   "article": "NĐ 168/2024 Đ6 K5 đo",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "no_yield_emergency": {
+   "title": "Blocking a priority vehicle",
+   "titleVi": "Không nhường đường cho xe ưu tiên",
+   "explain": "Hear a siren: slow, move right and stop until it passes.",
+   "article": "NĐ 168/2024 Đ6 K6 đb",
+   "fineMin": 6000000,
+   "fineMax": 8000000,
+   "points": 4,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "solid_line": {
+   "title": "Crossing a solid line",
+   "titleVi": "Đè vạch liền",
+   "explain": "Never cross a solid line; wait until it becomes dashed.",
+   "article": "NĐ 168/2024 Đ6 K1 đa",
+   "fineMin": 400000,
+   "fineMax": 600000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": false,
+   "note": "Marking violation; if it amounts to a wrong-lane or illegal lane change, K5 đb or K2 đa may apply instead."
+  },
+  "illegal_uturn": {
+   "title": "U-turn where prohibited",
+   "titleVi": "Quay đầu xe nơi không được phép",
+   "explain": "No U-turns at crosswalks, bridges, level crossings, blind bends, one-way roads or where signed.",
+   "article": "NĐ 168/2024 Đ6 K4 đi",
+   "fineMin": 2000000,
+   "fineMax": 3000000,
+   "points": 0,
+   "severity": "major",
+   "source": "nd168",
+   "verified": false,
+   "note": "Points not confirmed; 10 pts applies only on expressways (K11 đđ)."
+  },
+  "illegal_turn": {
+   "title": "Turn prohibited by sign",
+   "titleVi": "Rẽ tại nơi có biển cấm rẽ",
+   "explain": "Read P.123 and lane arrows well before the junction.",
+   "article": "NĐ 168/2024 Đ6 K4 đk",
+   "fineMin": 2000000,
+   "fineMax": 3000000,
+   "points": 0,
+   "severity": "major",
+   "source": "nd168",
+   "verified": false,
+   "note": "Point deduction not confirmed."
+  },
+  "no_entry": {
+   "title": "Entering against a No Entry sign",
+   "titleVi": "Đi vào đường có biển Cấm đi ngược chiều",
+   "explain": "A P.102 sign means do not enter; take another street.",
+   "article": "NĐ 168/2024 Đ6 K9 đd",
+   "fineMin": 18000000,
+   "fineMax": 20000000,
+   "points": 4,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true,
+   "note": "Roads banned to cars by other signs fall under K5 đi (4-6 million)."
+  },
+  "illegal_stop": {
+   "title": "Illegal stopping",
+   "titleVi": "Dừng xe không đúng quy định",
+   "explain": "Stop at the right kerb, away from junctions, crosswalks, bus stops and bridges.",
+   "article": "NĐ 168/2024 Đ6 K3 đđ",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true
+  },
+  "illegal_park": {
+   "title": "Illegal parking",
+   "titleVi": "Đỗ xe nơi cấm đỗ",
+   "explain": "Obey P.131 signs; keep 5 m from junctions and within 0.25 m of the kerb.",
+   "article": "NĐ 168/2024 Đ6 K4 đb",
+   "fineMin": 2000000,
+   "fineMax": 3000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "no_lights": {
+   "title": "No lights when required",
+   "titleVi": "Không sử dụng đèn chiếu sáng",
+   "explain": "Headlights on from 18:00 to 06:00 and in poor visibility or tunnels.",
+   "article": "NĐ 168/2024 Đ6 K3 đg",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true,
+   "note": "Tunnel: K3 đn."
+  },
+  "high_beam_urban": {
+   "title": "Misusing high beam",
+   "titleVi": "Dùng đèn chiếu xa trong khu đông dân cư",
+   "explain": "Use low beam in lit town streets and for oncoming traffic.",
+   "article": "NĐ 168/2024 Đ6 K3 đb",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true
+  },
+  "horn_night": {
+   "title": "Horn at night in town",
+   "titleVi": "Bấm còi từ 22h đến 5h trong khu đông dân cư",
+   "explain": "No horn 22:00-05:00 in populated areas or near hospitals.",
+   "article": "NĐ 168/2024 Đ6 K1 đđ",
+   "fineMin": 400000,
+   "fineMax": 600000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true
+  },
+  "no_seatbelt": {
+   "title": "No seatbelt",
+   "titleVi": "Không thắt dây đai an toàn",
+   "explain": "Buckle up before moving; make every passenger do so too.",
+   "article": "NĐ 168/2024 Đ6 K3 đk",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true,
+   "note": "Passengers: K3 đl."
+  },
+  "tailgating": {
+   "title": "Following too closely",
+   "titleVi": "Không giữ khoảng cách an toàn",
+   "explain": "Leave at least 35 m at 60 km/h, more when faster or wet.",
+   "article": "NĐ 168/2024 Đ6 K4 đl",
+   "fineMin": 2000000,
+   "fineMax": 3000000,
+   "points": 0,
+   "severity": "major",
+   "source": "nd168",
+   "verified": false,
+   "note": "K4 đl covers causing a collision or ignoring a minimum-distance sign."
+  },
+  "sidewalk": {
+   "title": "Driving on the sidewalk",
+   "titleVi": "Điều khiển xe đi trên vỉa hè",
+   "explain": "Never use the pavement to pass a queue; only cross it to enter a property.",
+   "article": "NĐ 168/2024 Đ6 K6 đd",
+   "fineMin": 6000000,
+   "fineMax": 8000000,
+   "points": 4,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "moto_lane": {
+   "title": "Car in motorcycle lane",
+   "titleVi": "Đi vào làn đường dành cho xe máy",
+   "explain": "Follow overhead lane signs; enter the motorcycle lane only where markings allow turning.",
+   "article": "NĐ 168/2024 Đ6 K5 đb",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "railway": {
+   "title": "Level crossing violation",
+   "titleVi": "Vượt đường ngang khi có tín hiệu cấm",
+   "explain": "Stop behind the line when lights flash, bell rings or barrier moves; look and listen.",
+   "article": "NĐ 81/2026 (đường sắt)",
+   "fineMin": 18000000,
+   "fineMax": 20000000,
+   "points": 0,
+   "severity": "critical",
+   "source": "nd81",
+   "verified": false,
+   "note": "Fine reported by press; article number and licence penalty not confirmed."
+  },
+  "phone": {
+   "title": "Holding a phone while driving",
+   "titleVi": "Dùng tay cầm và sử dụng điện thoại",
+   "explain": "Mount the phone or pull over legally before touching it.",
+   "article": "NĐ 168/2024 Đ6 K5 đh",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 4,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "overtake_right": {
+   "title": "Overtaking on the right",
+   "titleVi": "Vượt bên phải",
+   "explain": "Overtake on the left, unless the vehicle ahead is turning left or is a working special vehicle.",
+   "article": "NĐ 168/2024 Đ6 K5 đa",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "overtake_prohibited": {
+   "title": "Overtaking where banned",
+   "titleVi": "Vượt xe nơi không được vượt",
+   "explain": "No overtaking at junctions, crosswalks, narrow bridges, bends, crests, rail crossings or tunnels.",
+   "article": "NĐ 168/2024 Đ6 K5 đa",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "blocked_junction": {
+   "title": "Blocking a junction",
+   "titleVi": "Dừng xe tại nơi đường giao nhau",
+   "explain": "Do not enter a junction unless your exit is clear.",
+   "article": "NĐ 168/2024 Đ6 K3 đđ",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": false,
+   "note": "Closest provision; if it causes a jam, K5 đk (4-6 million, 2 points)."
+  },
+  "hit_and_run": {
+   "title": "Leaving a crash scene",
+   "titleVi": "Gây tai nạn không dừng lại, không cứu giúp",
+   "explain": "Stop, protect the scene, help the injured and report.",
+   "article": "NĐ 168/2024 Đ6 K8",
+   "fineMin": 16000000,
+   "fineMax": 18000000,
+   "points": 6,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true
+  },
+  "collision": {
+   "title": "Causing a crash",
+   "titleVi": "Vi phạm gây tai nạn giao thông",
+   "explain": "Scan ahead, keep distance and be ready to brake, especially for motorbikes.",
+   "article": "NĐ 168/2024 Đ6 K10",
+   "fineMin": 20000000,
+   "fineMax": 22000000,
+   "points": 10,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true,
+   "note": "Applies when the crash results from a listed violation."
+  },
+  "too_slow": {
+   "title": "Too slow",
+   "titleVi": "Chạy dưới tốc độ tối thiểu",
+   "explain": "Respect minimum speed signs; if slower than traffic, keep to the right.",
+   "article": "NĐ 168/2024 Đ6 K3 đo",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd168",
+   "verified": true,
+   "note": "Slow without keeping right: K3 đp."
+  },
+  "reverse_prohibited": {
+   "title": "Reversing where banned",
+   "titleVi": "Lùi xe nơi không được phép",
+   "explain": "No reversing on one-way roads, junctions, crosswalks, crossings, tunnels or expressways.",
+   "article": "NĐ 168/2024 Đ6 K4 đe",
+   "fineMin": 2000000,
+   "fineMax": 3000000,
+   "points": 0,
+   "severity": "major",
+   "source": "nd168",
+   "verified": false,
+   "note": "Point deduction not confirmed; expressway reversing is K11 đđ (30-40 million, 10 points)."
+  },
+  "expressway_stop": {
+   "title": "Illegal stop on expressway",
+   "titleVi": "Dừng, đỗ trên cao tốc không đúng quy định",
+   "explain": "Exit to a rest area. In a breakdown use hazards and a warning triangle 150 m back.",
+   "article": "NĐ 168/2024 Đ6 K7 đc",
+   "fineMin": 12000000,
+   "fineMax": 14000000,
+   "points": 6,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true
+  },
+  "hard_shoulder": {
+   "title": "Driving on the hard shoulder",
+   "titleVi": "Chạy vào làn dừng khẩn cấp",
+   "explain": "The emergency lane is only for breakdowns and emergencies.",
+   "article": "NĐ 168/2024 Đ6 K5 đd",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
+   "source": "nd168",
+   "verified": true
+  },
+  "child_restraint": {
+   "title": "Child without proper restraint",
+   "titleVi": "Không dùng thiết bị an toàn cho trẻ em",
+   "explain": "Under 10 and under 1.35 m: use a child seat.",
+   "article": "NĐ 168/2024 Đ6 K1a (NĐ 238/2026)",
+   "fineMin": 0,
+   "fineMax": 0,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd238",
+   "verified": true,
+   "note": "Warning only (cảnh cáo). Extra code, not in ARCHITECTURE.md."
+  },
+  "child_front": {
+   "title": "Child in the driver row",
+   "titleVi": "Trẻ em ngồi cùng hàng ghế người lái",
+   "explain": "Seat children under 10 and under 1.35 m in the back.",
+   "article": "NĐ 168/2024 Đ6 K3 đm (amended by NĐ 238/2026)",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
+   "source": "nd238",
+   "verified": true,
+   "note": "Extra code."
+  },
+  "drink_drive": {
+   "title": "Drink driving",
+   "titleVi": "Điều khiển xe có nồng độ cồn",
+   "explain": "Zero alcohol limit: do not drive after any drink.",
+   "article": "NĐ 168/2024 Đ6 K6 đc / K9 đa / K11 đa",
+   "fineMin": 6000000,
+   "fineMax": 40000000,
+   "points": 4,
+   "severity": "critical",
+   "source": "nd168",
+   "verified": true,
+   "note": "Extra code; see law.alcohol for tiers."
+  }
+ },
+ "priorityRules": {
+  "source": "law36",
+  "verified": true,
+  "order": [
+   "1. Signals of the traffic police / controller",
+   "2. Traffic lights",
+   "3. Road signs (temporary signs beat permanent ones)",
+   "4. Road markings"
+  ],
+  "emergencyVehicles": [
+   "Fire trucks (and others on firefighting duty)",
+   "Military, police, procuracy vehicles on urgent duty; police-escorted convoys",
+   "Ambulances on emergency duty",
+   "Dyke, disaster, epidemic and rescue vehicles on duty",
+   "Funeral convoys"
+  ],
+  "junction": [
+   "Non-priority road yields to priority/main road from any direction",
+   "No signs/lights: yield to vehicles from the right",
+   "Roundabout: yield to vehicles from the left",
+   "Turning: yield to pedestrians, cyclists and oncoming traffic"
+  ],
+  "narrowRoad": [
+   "Vehicle nearer a passing bay pulls in",
+   "Downhill yields to uphill",
+   "Vehicle with an obstacle on its side yields"
+  ]
+ },
+ "trafficLightRules": {
+  "source": "law36",
+  "green": "Go, yielding to pedestrians still crossing",
+  "yellow": "Stop before the line; continue only if already past it",
+  "flashingYellow": "Proceed carefully, slow, yield",
+  "red": "Stop before the line",
+  "rightOnRed": "Only with a lit green arrow or a sign/marking permitting it",
+  "countdown": "Countdown is advisory; the lamp colour is what counts",
+  "verified": true,
+  "note": "rightOnRed and countdown follow QCVN 41:2024 practice; text not re-opened."
+ },
+ "parkingRules": {
+  "source": "law36",
+  "verified": true,
+  "kerbMaxGapM": 0.25,
+  "junctionM": 5,
+  "gatewayM": 5,
+  "oppositeParkedCarNarrowUrbanStreetM": 20,
+  "oppositeParkedCarOneLaneEachWayM": 40,
+  "warningTriangleExpresswayM": 150,
+  "forbidden": [
+   "left side of a one-way road",
+   "blind bends and near crests",
+   "bridges and under flyovers (unless signed)",
+   "double parking",
+   "pedestrian crossings",
+   "junctions and within 5 m",
+   "bus stops and pick-up points",
+   "within 5 m of an organisation gate with driveway",
+   "roads fitting only one motor lane",
+   "railway safety zone",
+   "hiding signs or lights",
+   "bus lanes, drain/utility covers, fire hydrant points",
+   "tunnels"
+  ],
+  "stopVsPark": "Stopping is temporary: engine on, driver stays unless opening doors/loading (handbrake on). Parking: apply handbrake; on slopes chock wheels and turn toward the kerb.",
+  "doors": "Open only when stopped and after checking behind."
+ },
+ "lightHornRules": {
+  "source": "law36",
+  "verified": true,
+  "headlights": {
+   "from": "18:00",
+   "to": "06:00",
+   "also": "poor visibility; tunnels (low beam)"
+  },
+  "lowBeam": "lit urban streets, facing oncoming traffic, near pedestrians, turning at junctions",
+  "hornBan": {
+   "from": "22:00",
+   "to": "05:00",
+   "where": "densely populated areas and near medical facilities",
+   "except": "priority vehicles"
+  },
+  "hornUse": "Only for danger or before overtaking; never continuous"
+ },
+ "seatbeltChild": {
+  "source": "law36",
+  "verified": true,
+  "seatbelt": "Driver and all passengers where fitted",
+  "child": "Under 10 and under 1.35 m: not in the driver row (single-row cars excepted); use a child restraint. In force 01/01/2026; penalties per NĐ 238/2026 from 15/08/2026."
+ },
+ "alcohol": {
+  "source": "nd168",
+  "verified": true,
+  "limit": 0,
+  "tiers": [
+   {
+    "maxBloodMg100ml": 50,
+    "maxBreathMgL": 0.25,
+    "fineMin": 6000000,
+    "fineMax": 8000000,
+    "points": 4
+   },
+   {
+    "maxBloodMg100ml": 80,
+    "maxBreathMgL": 0.4,
+    "fineMin": 18000000,
+    "fineMax": 20000000,
+    "points": 10
+   },
+   {
+    "above": 80,
+    "fineMin": 30000000,
+    "fineMax": 40000000,
+    "suspensionMonths": [
+     22,
+     24
+    ]
+   }
+  ],
+  "refusalTest": "same as top tier",
+  "drugs": "same as top tier"
+ },
+ "documents": {
+  "source": "law36",
+  "verified": true,
+  "carry": [
+   "Driving licence (class B or higher)",
+   "Vehicle registration (đăng ký xe), or certified copy plus lender original if mortgaged",
+   "Inspection certificate (đăng kiểm)",
+   "Compulsory third-party liability insurance"
+  ],
+  "digital": "Can be checked via VNeID electronic identity account",
+  "classB": "Cars up to 8 passengers plus driver; gross weight up to 3,500 kg"
+ },
+ "expressway": {
+  "source": "law36",
+  "verified": true,
+  "rules": [
+   "Signal and yield when joining; use the acceleration lane, enter the rightmost lane",
+   "Move to the rightmost lane and use the deceleration lane to exit",
+   "No emergency lane or shoulder driving",
+   "Stop only at designated places; emergency: emergency lane, hazards, else warning sign 150 m behind and report",
+   "No reversing, U-turns or driving against traffic",
+   "No motorbikes, mopeds, non-motor vehicles or pedestrians"
+  ]
+ },
+ "railway": {
+  "source": "law36",
+  "verified": true,
+  "rules": [
+   "Stop before the line when the guard signals, red light flashes, bell rings or barrier is moving/down",
+   "Unguarded: stop, look both ways, cross only if no train",
+   "Stalled on the track: warn trains at once and clear the vehicle",
+   "Never stop or park in the railway safety zone"
+  ]
+ },
+ "overtaking": {
+  "source": "law36",
+  "verified": true,
+  "howTo": "Signal (lights or horn) before; overtake on the left with safe distance; signal when returning",
+  "rightAllowed": [
+   "vehicle ahead signalling and turning left",
+   "special-purpose vehicle working"
+  ],
+  "forbidden": [
+   "narrow bridge with one lane",
+   "blind bends, crests with two-way traffic",
+   "junctions",
+   "level crossings",
+   "poor weather or visibility",
+   "at pedestrian crossings",
+   "tunnels",
+   "when facing priority vehicles on duty"
+  ]
+ },
+ "uturn": {
+  "source": "law36",
+  "verified": true,
+  "howTo": "Slow, signal, move to the nearest lane, yield, turn only when safe",
+  "forbidden": [
+   "pedestrian crossings",
+   "bridges and under flyovers",
+   "level crossings",
+   "narrow or steep roads",
+   "blind bends",
+   "expressways",
+   "tunnels",
+   "one-way roads",
+   "where signs forbid (unless an officer or temporary sign directs)"
+  ]
+ },
+ "reversing": {
+  "source": "law36",
+  "verified": true,
+  "forbidden": [
+   "one-way roads",
+   "no-stopping zones",
+   "pedestrian crossings",
+   "junctions",
+   "level crossings",
+   "blind spots",
+   "tunnels",
+   "expressways"
+  ]
+ },
+ "pointsSystem": {
+  "source": "law36",
+  "verified": true,
+  "total": 12,
+  "restoreAfterMonthsNoDeduction": 12,
+  "atZero": "May not drive; after at least 6 months may take a traffic-law test with traffic police; passing restores 12",
+  "carryOver": "Points carry over when licence is reissued, replaced or upgraded"
+ }
+}

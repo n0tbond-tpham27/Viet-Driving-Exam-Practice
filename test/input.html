@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf-8><title>Input test</title>
+<style>body{font:13px/1.5 system-ui,sans-serif;background:#16181c;color:#ddd;margin:16px}h3{margin:14px 0 4px}button,select{margin:2px;padding:4px 10px}
+.bar{display:flex;gap:8px;align-items:center}.bar span{width:70px}.track{position:relative;width:320px;height:10px;background:#333}.fill{position:absolute;top:0;height:10px;background:#4ac}
+#btns b{display:inline-block;width:28px;text-align:center;margin:1px;background:#333;border-radius:3px}#btns b.on{background:#e83}pre{margin:0}table td{padding:0 10px;border-bottom:1px solid #2a2d33}.cols{display:flex;gap:28px;flex-wrap:wrap}</style>
+<div>Press a wheel button or move the wheel so the browser exposes it.</div>
+<button id=ffbReq>Connect force feedback</button><button id=ffbTest>Test force</button><button id=yes>It pulled LEFT first</button><button id=no>It pulled RIGHT first</button>
+<button id=feel>Hold to feel spring + vibration</button> <span id=ffbStatus></span><br>
+Calibrate <select id=step></select><button id=cal>Start</button><button id=cancel>Cancel</button><button id=reset>Reset map</button> <span id=calMsg></span>
+<div class=cols><div><h3>Processed state</h3><div id=state></div><h3>Raw <span id=padId></span></h3><div id=axes></div><div id=btns></div><h3>Events</h3><pre id=log></pre></div>
+<div><h3>Bindings</h3><table id=binds></table></div></div>
+<script type="module">
+import { Input } from '../js/input/input.js';
+import { LABELS } from '../js/input/bindings.js';
+import { createSettings } from '../js/core/settings.js';
+const $ = id => document.getElementById(id);
+const input = new Input({ settings: createSettings() });
+await input.init();
+const log = [];
+for (const a of [...Object.keys(LABELS), 'selectorUp', 'selectorDown']) input.on(a, down => { log.unshift(a + (down ? '' : ' (released)')); log.length = Math.min(log.length, 10); $('log').textContent = log.join('\n'); });
+for (const s of input.calibrate.steps) $('step').add(new Option(s));
+const HINT = { steerLeft: 'Turn fully LEFT and hold', steerRight: 'Turn fully RIGHT and hold', centre: 'Let the wheel rest at centre', throttle: 'Press the accelerator fully, then release', brake: 'Press the brake as hard as you normally would, then release', clutch: 'Press the clutch fully, then release' };
+const binds = () => { $('binds').innerHTML = input.getBindings().map(b => `<tr><td>${b.label}</td><td>${b.wheel || b.gamepad}</td><td>${b.keyboard}</td></tr>`).join(''); };
+$('cal').onclick = async () => { const s = $('step').value; $('cal').blur(); $('calMsg').textContent = HINT[s] || 'Press the button / gear now'; const r = await input.calibrate.start(s); $('calMsg').textContent = JSON.stringify(r); if (r.ok) $('step').selectedIndex = Math.min($('step').selectedIndex + 1, $('step').length - 1); binds(); };
+$('cancel').onclick = () => input.calibrate.cancel();
+$('reset').onclick = () => { input.calibrate.reset(); binds(); };
+$('ffbReq').onclick = () => input.ffb.request();
+$('ffbTest').onclick = () => input.ffb.testForce();
+$('yes').onclick = () => input.ffb.confirmTest(true);
+$('no').onclick = () => input.ffb.confirmTest(false);
+let feel = false;
+$('feel').onpointerdown = () => { feel = true; }; addEventListener('pointerup', () => { feel = false; });
+const bar = (name, v, signed) => `<div class=bar><span>${name}</span><div class=track><div class=fill style="left:${signed ? 50 + Math.max(-1, Math.min(0, v)) * 50 : 0}%;width:${Math.min(1, Math.abs(v)) * (signed ? 50 : 100)}%"></div></div>${v.toFixed(3)}</div>`;
+let last = performance.now(), had = null;
+(function loop(now = last) {
+  const dt = Math.max(0, (now - last) / 1000); last = now;
+  if (feel) input.setForces({ spring: 0.4, damper: 0.2, vibration: 0.4, vibrationHz: 30 });
+  input.update(dt);
+  const s = input.state, p = input.pad;
+  $('state').innerHTML = bar('steer', s.steer, true) + bar('throttle', s.throttle) + bar('brake', s.brake) + bar('clutch', s.clutch) + `gear ${s.gearReq} · ${s.device}`;
+  $('padId').textContent = p ? `${p.id} mapping="${p.mapping}"` : '(no gamepad)';
+  $('axes').innerHTML = p ? [...p.axes].map((v, i) => bar('axis ' + i, v, true)).join('') : '';
+  $('btns').innerHTML = p ? p.buttons.map((b, i) => `<b class="${b.pressed ? 'on' : ''}">${i}</b>`).join('') : '';
+  $('ffbStatus').textContent = `${input.ffb.status.connected ? 'FFB connected' : 'FFB off'}: ${input.ffb.status.reason}${input.ffb.invert ? ' (inverted)' : ''}`;
+  if ((p?.id ?? '') !== had) { had = p?.id ?? ''; binds(); }
+  requestAnimationFrame(loop);
+})();
+window.READY = true;
+</script>
