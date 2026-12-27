@@ -11,14 +11,16 @@
 // Calibration (wheel only): input.calibrate.steps; await input.calibrate.start(step) -> {ok, step, reason?, axis?, button?, name?};
 //   .status -> null | {step, phase, axis, value}; .cancel(); .reset(). Persisted in settings 'g920map'.
 // Raw device for setup screens: input.pad (Gamepad|null: .id .axes .buttons), input.isWheel. getBindings() -> [{action,label,wheel,gamepad,keyboard}].
+// Keyboard remapping (settings 'keymap'): await input.captureKey() -> code|null (Esc cancels); input.bindKey(action, slot 0|1, code) -> {ok, reason?, swapped?};
+//   input.clearKey(action, slot); input.resetKeys(); input.keyFor(action) -> 'B'. A key already in use trades places, so nothing is left without one by accident.
 // Force feedback: input.ffb.status {supported, connected, reason}; input.ffb.request() (needs a click/keypress);
 //   await input.ffb.testForce() (pushes left then right) then input.ffb.confirmTest(pulledLeftFirst); input.ffb.setInvert(bool).
-import { G920, STANDARD, KEYS, GEAR_KEYS, LABELS, HELD, HAZARD_CHORD, HAT, TOKENS, tokenName, keyName } from './bindings.js';
+import { G920, STANDARD, KEYS, GEAR_OF, FIXED, reservedKey, LABELS, HELD, HAZARD_CHORD, HAT, TOKENS, tokenName, keyName } from './bindings.js';
 import { FFB } from './ffb.js';
 
 const HOLD_S = 0.5, DEBOUNCE_S = 0.04, CHORD_S = 0.15;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const DRIVE_KEYS = new Set([...KEYS.steerLeft, ...KEYS.steerRight, ...KEYS.throttle, ...KEYS.brake, ...KEYS.clutch]);
+const DRIVE = ['steerLeft', 'steerRight', 'throttle', 'brake', 'clutch'];
 const MENU_OK = /^(menu|confirm|back|pause|restart)/;
 const WHEEL_ID = /c262|c261|c29b|c24f|c266|c26d|c26e|g920|g29|g923|racing wheel|driving force/i;
 export const PEDALS = ['throttle', 'brake', 'clutch'];
@@ -53,7 +55,7 @@ export class Input {
       reset: () => { this.settings.set('g920map', null); this._build(); },
       get status() { const c = self._cal; return c && { step: c.step, phase: c.phase, axis: c.axis, value: c.value }; },
     };
-    this._build();
+    this._build(); this._buildKeys();
   }
 
   async init() {
@@ -117,11 +119,57 @@ export class Input {
       else if (action === 'brake') w = wheel ? 'Middle pedal' : 'LT';
       else if (action === 'clutch') w = wheel ? 'Left pedal' : 'Right stick down';
       else if (action === 'hazard' && !w) w = HAZARD_CHORD;
-      return { action, label: LABELS[action], wheel: wheel ? w : '', gamepad: wheel ? '' : w, keyboard: (KEYS[action] ?? []).map(keyName).join(' / ') };
+      else if (action in GEAR_OF && wheel) w = action === 'gearN' ? 'Shifter in neutral' : (this.map.gears[action.slice(4)] ?? []).map(t => tokenName(t, true)).join(' / ');
+      return { action, label: LABELS[action], wheel: wheel ? w : '', gamepad: wheel ? '' : w, keyboard: (this.keys[action] ?? []).filter(Boolean).map(keyName).join(' / '), keys: [0, 1].map(i => { const c = this.keys[action]?.[i]; return c ? keyName(c) : ''; }), fixed: FIXED.has(action) };
     });
   }
 
   // ---- keyboard ----------------------------------------------------------
+  _buildKeys() {
+    const user = this.settings.get('keymap') || {};
+    this.keys = {}; this._gearKey = new Map();
+    for (const a in KEYS) this.keys[a] = !FIXED.has(a) && Array.isArray(user[a]) ? user[a].slice(0, 2) : KEYS[a].slice();
+    this._drive = new Set(DRIVE.flatMap(a => this.keys[a]).filter(Boolean));
+    for (const a in GEAR_OF) for (const c of this.keys[a]) if (c) this._gearKey.set(c, GEAR_OF[a]);
+  }
+  _saveKeys(patch) {
+    this.settings.set('keymap', { ...(this.settings.get('keymap') || {}), ...patch });
+    for (const c of [...this._keys]) this._onKey({ code: c }, false); // nothing stays pressed under its old meaning
+    this._kbGear = null; this._buildKeys();
+  }
+  keyFor(action) { return (this.keys[action] ?? []).filter(Boolean).map(keyName)[0] ?? ''; }
+  bindKey(action, slot, code) {
+    if (!KEYS[action] || FIXED.has(action)) return { ok: false, reason: 'That one is fixed.' };
+    if (reservedKey(code)) return { ok: false, reason: `${keyName(code || '?')} is reserved. Pick another key.` };
+    const menuSafe = (a, c) => !((a === 'pause' || a === 'restart') && /^Arrow/.test(c || '')); // both also work in menus, where arrows move
+    if (!menuSafe(action, code)) return { ok: false, reason: 'Arrow keys move around the menus, so pick another key for this.' };
+    const mine = [this.keys[action][0] ?? null, this.keys[action][1] ?? null], old = mine[slot], patch = {};
+    let swapped = null;
+    if (mine[1 - slot] === code) mine[1 - slot] = old; // same action, other column
+    else for (const a in this.keys) {
+      if (a === action || FIXED.has(a)) continue;
+      const i = this.keys[a].indexOf(code);
+      if (i >= 0) { const k = [this.keys[a][0] ?? null, this.keys[a][1] ?? null]; const give = menuSafe(a, old) ? old : null; k[i] = give; patch[a] = k; swapped = { action: a, label: LABELS[a], key: give ? keyName(give) : '' }; }
+    }
+    mine[slot] = code; patch[action] = mine; this._saveKeys(patch);
+    return { ok: true, swapped };
+  }
+  clearKey(action, slot) { if (!KEYS[action] || FIXED.has(action)) return; const k = [this.keys[action][0] ?? null, this.keys[action][1] ?? null]; k[slot] = null; this._saveKeys({ [action]: k }); }
+  resetKeys() { this.settings.set('keymap', null); this._kbGear = null; this._buildKeys(); }
+  // Next key pressed, kept away from the game and the menus. Resolves null on Esc, on cancelCapture() or after 10 s.
+  captureKey() {
+    this.cancelCapture();
+    return new Promise(resolve => {
+      const w = this.win, seen = new Set();
+      const stop = e => { e.preventDefault?.(); e.stopImmediatePropagation?.(); };
+      const down = e => { stop(e); if (e.repeat || e.isComposing) return; seen.add(e.code); done(e.code === 'Escape' ? null : e.code); };
+      const up = e => { if (seen.delete(e.code)) stop(e); w.removeEventListener('keyup', up, true); };
+      const done = code => { if (!this._cap) return; this._cap = null; clearTimeout(timer); w.removeEventListener('keydown', down, true); resolve(code); };
+      const timer = setTimeout(() => done(null), 10000);
+      this._cap = done; w.addEventListener('keydown', down, true); w.addEventListener('keyup', up, true);
+    });
+  }
+  cancelCapture() { this._cap?.(null); }
   _onKey(e, down) {
     const code = e.code;
     if (down) {
@@ -130,16 +178,16 @@ export class Input {
       if (code === 'Space' || code.startsWith('Arrow') || code === 'Backspace') e.preventDefault?.();
       if (this._cal) { if (code === 'Escape') this._calEnd(false, { reason: 'cancelled' }); return; }
       this._keys.add(code);
-      if (DRIVE_KEYS.has(code) && !this.menuActive) { this._kb = true; this._snap = null; }
-      if (code in GEAR_KEYS) this._kbGear = GEAR_KEYS[code];
+      if (this._drive.has(code) && !this.menuActive) { this._kb = true; this._snap = null; }
+      if (this._gearKey.has(code)) this._kbGear = this._gearKey.get(code);
     } else if (!this._keys.delete(code)) return;
-    for (const a in KEYS) {
-      if (a === 'throttle' || a === 'brake' || a === 'clutch' || a.startsWith('steer') || !KEYS[a].includes(code)) continue;
+    for (const a in this.keys) {
+      if (a === 'throttle' || a === 'brake' || a === 'clutch' || a.startsWith('steer') || a in GEAR_OF || !this.keys[a].includes(code)) continue;
       if (down) { if (HELD.has(a)) this._kbHeld.add(a); this._emit(a, true); }
       else if (this._kbHeld.delete(a)) this._emit(a, false);
     }
   }
-  _key(name) { for (const c of KEYS[name]) if (this._keys.has(c)) return 1; return 0; }
+  _key(name) { for (const c of this.keys[name]) if (this._keys.has(c)) return 1; return 0; }
 
   // ---- polling -----------------------------------------------------------
   _findPad() {
@@ -332,7 +380,7 @@ export class Input {
     this._calEnd(false, { reason: 'cancelled' });
     return new Promise(resolve => {
       this._setPad(this._findPad());
-      const known = CALIBRATION_STEPS.includes(step);
+      const known = CALIBRATION_STEPS.includes(step) || (step in LABELS && !FIXED.has(step));
       if (!known || !this.pad || !this.isWheel) return resolve({ ok: false, step, reason: known ? 'no wheel detected (press a wheel button)' : 'unknown step' });
       this._releaseAll();
       this._readTokens();

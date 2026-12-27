@@ -13,7 +13,7 @@ A driving simulator for passing the Vietnamese Class B car test and for learning
 
 On Mac or Linux: run `npx serve` in this folder and open the address it prints.
 
-No wheel? Keyboard works: arrows or WASD, with every key listed under Settings.
+No wheel? Keyboard works: arrows or WASD, and every key can be changed under **Controls**.
 
 ## What's in it
 

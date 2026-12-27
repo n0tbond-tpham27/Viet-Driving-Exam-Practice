@@ -89,7 +89,7 @@ function home(ui) {
     h('div.right', about, status(ui),
       h('div.grow'),
       h('div.panel.col', h('div', 'Licence points (practice)'), dots(points(ui)), h('div.dim.sm', `${points(ui)} of 12 left`)),
-      h('div.btns', btn('My licence', () => ui.show('licence')), btn('Settings', () => ui.show('settings')), btn('Wheel setup', () => ui.show('wheel')), btn('Credits', () => ui.show('credits')))));
+      h('div.btns', btn('My licence', () => ui.show('licence')), btn('Settings', () => ui.show('settings')), btn('Controls', () => ui.show('controls')), btn('Wheel setup', () => ui.show('wheel')), btn('Credits', () => ui.show('credits')))));
   return { el };
 }
 
@@ -158,6 +158,7 @@ function settings(ui) {
   const vol = (k, l) => S('volume.' + k, l, range(0, 1, .1), pct);
   return ui.page('Settings', 'Cài đặt', [
     h('div.col.grow.scroll',
+      h('div.rows', btn('Change keys and buttons', () => ui.show('controls', { from: ui.screen }))),
       group('Driving', S('transmission', 'Transmission', ['auto', 'manual'], (v) => (v === 'auto' ? 'Automatic' : 'Manual')), S('steeringRange', 'Steering range', range(360, 900, 90), (v) => v + '°'), S('ffbStrength', 'Force feedback', range(0, 1, .1), pct), S('strictness', 'Examiner', ['learner', 'real'], (v) => (v === 'real' ? 'As on the day' : 'Forgiving (learner)'))),
       group('View', S('fov', 'Field of view', range(50, 95, 1), (v) => v + '°'), S('seatY', 'Seat height', range(-.15, .15, .03), (v) => Math.round(v * 100) + ' cm'), S('seatZ', 'Seat distance', range(-.15, .15, .03), (v) => Math.round(v * 100) + ' cm'), S('mirrors', 'Mirrors', [0, 1, 2], (v) => ['Off', 'Low', 'Full'][v]), S('hud', 'HUD', ['full', 'minimal']))),
     h('div.col.grow.scroll',
@@ -252,6 +253,7 @@ function pause(ui, { note } = {}) {
       btn('Resume', resume, 'pri', { 'data-autofocus': '' }),
       btn('Restart', () => { ui.show('hud'); ui.emit('restart'); }),
       btn('Settings', () => ui.show('settings2')),
+      btn('Controls', () => ui.show('controls', { from: 'pause' })),
       btn('Quit to menu', () => { ui.emit('quit'); ui.hud.endSession(); ui.show('home'); }, 'danger')));
   return { el, back: resume };
 }

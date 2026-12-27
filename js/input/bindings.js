@@ -28,10 +28,15 @@ export const KEYS = {
   steerLeft: ['KeyA', 'ArrowLeft'], steerRight: ['KeyD', 'ArrowRight'], throttle: ['KeyW', 'ArrowUp'], brake: ['KeyS', 'ArrowDown'], clutch: ['ShiftLeft'],
   signalLeft: ['KeyQ'], signalRight: ['KeyE'], hazard: ['KeyZ'], shiftUp: ['KeyR'], shiftDown: ['KeyF'],
   handbrake: ['Space'], confirm: ['Enter'], engine: ['KeyI'], seatbelt: ['KeyB'], horn: ['KeyH'], lights: ['KeyL'], highBeam: ['KeyK'], flash: ['KeyJ'],
-  wipers: ['KeyV'], camera: ['KeyC'], lookLeft: ['Comma'], lookRight: ['Period'], lookBack: ['KeyX'], pause: ['Escape', 'KeyP'], restart: ['Backspace'],
+  wipers: ['KeyV'], camera: ['KeyC'], lookLeft: ['Comma'], lookRight: ['Period'], lookBack: ['KeyX'], pause: ['KeyP'], restart: ['Backspace'],
   menuUp: ['ArrowUp'], menuDown: ['ArrowDown'], menuLeft: ['ArrowLeft'], menuRight: ['ArrowRight'],
 };
-export const GEAR_KEYS = { Digit1: 1, Digit2: 2, Digit3: 3, Digit4: 4, Digit5: 5, Digit6: 6, Digit0: 0, Backquote: -1 };
+Object.assign(KEYS, { mirrorTilt: ['KeyM'], gear1: ['Digit1'], gear2: ['Digit2'], gear3: ['Digit3'], gear4: ['Digit4'], gear5: ['Digit5'], gear6: ['Digit6'], gearN: ['Digit0'], gearR: ['Backquote'] });
+export const GEAR_OF = { gear1: 1, gear2: 2, gear3: 3, gear4: 4, gear5: 5, gear6: 6, gearN: 0, gearR: -1 };
+// Menus always answer to the arrows, Enter and Esc, so no remapping can lock you out of the screen that undoes it.
+export const FIXED = new Set(['confirm', 'back', 'menuUp', 'menuDown', 'menuLeft', 'menuRight']);
+export const RESERVED = new Set(['Escape', 'Enter', 'NumpadEnter', 'Tab', 'CapsLock', 'ContextMenu', 'MetaLeft', 'MetaRight', 'ControlLeft', 'ControlRight', 'AltLeft', 'AltRight', 'PrintScreen']);
+export const reservedKey = (c) => !c || RESERVED.has(c) || /^F\d+$/.test(c);
 
 export const LABELS = {
   steerLeft: 'Steer left', steerRight: 'Steer right', throttle: 'Accelerator (chân ga)', brake: 'Brake (chân phanh)', clutch: 'Clutch (chân côn)',
@@ -39,7 +44,8 @@ export const LABELS = {
   shiftUp: 'Shift up / selector toward D', shiftDown: 'Shift down / selector toward P', handbrake: 'Handbrake (phanh tay)', confirm: 'Confirm', back: 'Back (menus)',
   engine: 'Engine start/stop', seatbelt: 'Seatbelt (dây an toàn)', horn: 'Horn (còi)', lights: 'Headlights', highBeam: 'High beam (đèn pha)',
   flash: 'Flash high beam', wipers: 'Wipers (gạt mưa)', camera: 'Change camera', lookLeft: 'Look left', lookRight: 'Look right', lookBack: 'Look back',
-  pause: 'Pause / menu', restart: 'Restart', menuUp: 'Menu up', menuDown: 'Menu down', menuLeft: 'Menu left', menuRight: 'Menu right',
+  pause: 'Pause / menu', restart: 'Restart', mirrorTilt: 'Tilt mirrors down (parking)',
+  gear1: '1st gear', gear2: '2nd gear', gear3: '3rd gear', gear4: '4th gear', gear5: '5th gear', gear6: '6th gear', gearN: 'Neutral', gearR: 'Reverse gear', menuUp: 'Menu up', menuDown: 'Menu down', menuLeft: 'Menu left', menuRight: 'Menu right',
 };
 export const HELD = new Set(['horn', 'flash', 'lookLeft', 'lookRight', 'lookBack']);
 export const HAZARD_CHORD = 'Press both indicator buttons together';
@@ -50,6 +56,6 @@ export function tokenName(t, wheel) {
   if (t >= HAT) return ['D-pad up', 'D-pad right', 'D-pad down', 'D-pad left'][t - HAT];
   return (wheel ? WHEEL_NAMES : PAD_NAMES)[t] ?? `Button ${t}`;
 }
-export function keyName(code) {
-  return code.replace(/^Key|^Digit/, '').replace('Arrow', '').replace('ShiftLeft', 'Left Shift').replace('Comma', ',').replace('Period', '.').replace('Backquote', '`');
-}
+const NICE = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', Space: 'Space', Comma: ',', Period: '.', Slash: '/', Backslash: '\\', Semicolon: ';', Quote: "'",
+  BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`', PageUp: 'Page Up', PageDown: 'Page Down', NumpadAdd: 'Num +', NumpadSubtract: 'Num -', NumpadMultiply: 'Num *', NumpadDivide: 'Num /', NumpadDecimal: 'Num .', Escape: 'Esc' };
+export function keyName(code) { return NICE[code] ?? code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num '); }

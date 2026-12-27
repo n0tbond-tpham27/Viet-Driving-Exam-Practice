@@ -9,7 +9,7 @@ export class HUD {
   constructor(ui) {
     this.ui = ui; this.ctx = ui.ctx; this.c = new Map(); this.timers = []; this.t = 0; this.mapT = 0; this.slowT = 0; this.sampleT = 0;
     this.exam = null; this.score = null; this.violations = []; this.penalties = []; this.path = []; this.street = null; this.limit = null; this.light = null; this.last = null; this.hint = null;
-    const tell = (label, cls = '') => h('span.tell', { class: cls }, label);
+    const tell = (label, cls = '') => h('span.tell', { class: cls }, label, h('kbd'));
     this.tells = {
       left: h('span.tell.arr.pos.blink', icon('left')), right: h('span.tell.arr.pos.blink', icon('right')),
       belt: tell('BELT', 'neg'), hand: tell('P-BRAKE', 'neg'), engine: tell('ENGINE OFF', 'neg'),
@@ -188,6 +188,7 @@ export class HUD {
       this.text('gsub', this.gearSub, p.trans === 'manual' ? 'manual' : 'auto');
       const s = p.signal;
       this.flag('left', s === 'left' || s === 'hazard'); this.flag('right', s === 'right' || s === 'hazard');
+      this.set('kbd', this.ctx.input?.state.device, () => this.tagKeys());
       this.flag('belt', !p.seatbelt); this.flag('hand', p.handbrake); this.flag('engine', !p.engineOn);
       this.flag('low', p.lowBeam); this.flag('high', p.highBeam); this.flag('wipers', p.wipers > 0);
     }
@@ -212,6 +213,12 @@ export class HUD {
         this.text('lrem', this.count, String(Math.ceil(st.remaining ?? 0)));
       }
     }
+  }
+  // the key or wheel button that clears each warning, for whatever is being used to drive
+  tagKeys() {
+    const I = this.ctx.input; if (!I?.getBindings) return;
+    const kb = I.state.device === 'keyboard', m = new Map(I.getBindings().map((b) => [b.action, b]));
+    for (const [t, a] of [['belt', 'seatbelt'], ['hand', 'handbrake'], ['engine', 'engine']]) { const b = m.get(a); this.tells[t].lastChild.textContent = (kb ? b.keys[0] || b.keys[1] : (b.wheel || b.gamepad).split(' / ')[0]) || ''; }
   }
   flag(k, v) { this.set('f' + k, !!v, (on) => this.tells[k].classList.toggle('on', on)); }
 

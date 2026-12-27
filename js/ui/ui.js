@@ -1,6 +1,6 @@
 // UI: all DOM over the 3D canvas.
 //   new UI(ctx); await ui.init(); ui.show(screen, params); ui.update(dt)
-// screens: home campaign yard road theory quiz theoryResult signs free licence settings wheel onboard pause why loading hud
+// screens: home campaign yard road theory quiz theoryResult signs free licence settings controls wheel onboard pause why loading hud
 //          suspended result examResult roadResult
 // Emits bus 'ui:action' {type: startMission{id} | startYard{step} | startRoadTest | freeDrive{map,time,weather,density}
 //                        | pause | resume | restart | quit}
@@ -10,9 +10,10 @@ import { menus } from './screens.js';
 import { theoryScreens } from './theory.js';
 import { resultScreens } from './results.js';
 import { wheelScreen } from './wheel.js';
+import { controlsScreen } from './controls.js';
 import { HUD } from './hud.js';
 
-const SCREENS = { ...menus, ...theoryScreens, ...resultScreens, wheel: wheelScreen };
+const SCREENS = { ...menus, ...theoryScreens, ...resultScreens, wheel: wheelScreen, controls: controlsScreen };
 const KEYS = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Enter: 'confirm', NumpadEnter: 'confirm', ' ': 'confirm', Escape: 'back', Backspace: 'back' };
 
 export class UI {
@@ -40,7 +41,7 @@ export class UI {
     for (const [ev, a] of Object.entries(map)) ctx.input?.on?.(ev, (v) => { if (v !== false) this.nav(a, 'in'); });
     const b = ctx.bus;
     if (b) {
-      this.off.push(b.on('env:change', () => {}), b.on('input:connected', () => (this.screen === 'wheel' || (this.screen === 'onboard' && !this.params?.step)) && this.show(this.screen, this.params)));
+      this.off.push(b.on('env:change', () => {}), b.on('input:connected', () => (this.screen === 'wheel' || this.screen === 'controls' || (this.screen === 'onboard' && !this.params?.step)) && this.show(this.screen, this.params)));
       this.off.push(b.on('mission:end', (d) => this.autoResult('result', d)), b.on('exam:end', (d) => { if (d?.kind === 'yard' && d.mode === 'full' && d.reason !== 'Stopped') ctx.save?.set('lastYard', { score: d.score, passed: d.passed }); }), b.on('exam:end', (d) => this.autoResult(d?.kind === 'road' || d?.mode === 'road' ? 'roadResult' : 'examResult', d)));
       this.hud.listen(b);
       this.off.push(b.on('licence:empty', () => { this.emit('pause'); this.show('suspended'); }));

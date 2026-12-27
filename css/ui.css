@@ -140,7 +140,7 @@
 #lx .brief,#lx .quiz{position:absolute;left:50%;top:24vh;transform:translateX(-50%);width:min(34em,44vw);display:flex;flex-direction:column;gap:.5em}
 #lx .quiz{pointer-events:auto}#lx .brief{top:30vh}#lx .quiz .fig{width:3.6em;height:3.6em}
 #lx .obj .box{white-space:pre-line}
-#lx .danger{position:absolute;left:50%;top:40vh;transform:translateX(-50%);background:var(--red);border:3px solid var(--white);text-align:center}
+#lx .box.danger{position:absolute;left:50%;top:40vh;transform:translateX(-50%);background:var(--red);border:3px solid var(--white);text-align:center}
 #lx .stat{width:100%;align-items:flex-start;padding:.45em 1em}#lx .stat>span{width:11em;flex:none;font-size:.85em}
 #lx canvas.pick{flex:1;min-height:0;width:100%;object-fit:contain;cursor:pointer}
 #lx .inset .map{display:none}#lx .toasts{top:auto;bottom:calc(30vh + 1em)}#lx .inset .toasts{bottom:calc(40vh + 3em)}
@@ -151,3 +151,12 @@
 #lx .note:empty{visibility:hidden}
 #lx .panel[data-nav].f{background:var(--road);color:var(--white);border-color:var(--yellow)!important;box-shadow:none}
 #lx .panel[data-nav].f .dim,#lx .panel[data-nav].f .vi{color:var(--dim)}
+
+/* controls table */
+#lx .ctl{display:grid;grid-template-columns:minmax(12em,1.5fr) repeat(3,minmax(6em,1fr));gap:.5em;align-items:center}
+#lx .ctl.th{color:var(--dim);font-weight:600;padding:0 1.1em 0 4px}
+#lx .key{justify-content:center;padding:.34em .5em;text-align:center;font-weight:600}
+#lx .key.unset{color:var(--dim);font-weight:400;border-style:dashed}
+#lx .key.wait,#lx .key.wait.f{background:var(--blue);border-color:var(--white);color:var(--white)}
+#lx .tell kbd{font:inherit;border:1px solid currentColor;border-radius:3px;padding:0 .35em;margin-left:.45em}
+#lx .tell kbd:empty{display:none}
