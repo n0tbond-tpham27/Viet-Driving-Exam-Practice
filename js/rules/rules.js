@@ -303,6 +303,7 @@ export class Rules {
       if ((isY || isP) && Math.abs(p.speed) < 1.2 && k.v > 2 && D < 22) J.waited = true; // we stand, they pass: that is yielding
       const hook = !isY && dy < -.12 && k.f0 < 2 && k.f0 > -14 && k.r0 > .6 && k.r0 < 5 && k.hf > .3 && D < 7; // right turn across bikes on our inside
       if (!(isY || isP || hook) || k.wait0 || D > 16) continue;
+      if (J.rb && !hook && this.t - J.t > 6) continue; // giving way is about the entry; by now we are part of the circle
       if (isP) { const q = this.laneObj(a.lane), c = this.colours(q); if (c && c !== 'green') continue; if (a.s != null && geoOf(q).len - a.s > 18) continue; }
       if (k.hf > .8 && !hook) continue; // same direction as us now
       const ax = -Math.sin(a.yaw), az = -Math.cos(a.yaw), pf = (p.x - a.x) * ax + (p.z - a.z) * az, pl = Math.abs((p.x - a.x) * -az + (p.z - a.z) * ax);
@@ -495,7 +496,7 @@ export class Rules {
     if (Math.abs(p.speed) > .15) { this.tm.still = 0; this.stopSaid = 0; return; }
     if (this.hold || this.sinceSpawn < 6 || this.crashAt) return;
     const col = this.app ? this.appCol : null, stopD = this.app ? this.toStop : Math.max(0, this._walk(1) - p.hl); let wait = false; // (roundabout and side-road entries have no painted stop line)
-    for (const k of this.near) if ((k.a.kind === 'ped' && k.f > 0 && k.f < 12 && Math.abs(k.r) < 4) || (k.f > 0 && k.f < 25 && Math.abs(k.hf) < .7 && k.v > 1.5 && (this.inJ || stopD < 15))) { wait = true; break; }
+    for (const k of this.near) if ((k.a.kind === 'ped' && k.f > 0 && k.f < 12 && Math.abs(k.r) < 4) || (k.f > 0 && k.f < 25 && Math.abs(k.hf) < .8 && k.v > .4 && (this.inJ || stopD < 15)) || (k.f > 0 && k.f < p.hl + 5 && Math.abs(k.r) < p.hw + .9)) /* crossing traffic, or something standing right in front of us */ { wait = true; break; }
     if (wait || (this.leader && this.leadGap < 12) || col === 'red' || col === 'yellow' || (stopD < 12 && !col && (this.tm.still || 0) < 25 && p.engineOn) || this.t - this.emergT < 4 || this.J?.blocked || (this.express && p.signal === 'hazard' && this.lane.kind === 'shoulder')) { this.tm.still = Math.max(0, (this.tm.still || 0) - dt); return; }
     const s = this.tm.still = (this.tm.still || 0) + dt, parked = s > 60 || (!p.engineOn && !p.stalled && s > 4) || (p.handbrake && s > 20);
     if (s < (this.express ? 5 : this.inJ ? 8 : 12) || this.stopSaid >= (parked ? 2 : 1)) return;

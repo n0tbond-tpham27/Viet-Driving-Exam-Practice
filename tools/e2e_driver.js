@@ -37,7 +37,7 @@ let I=0,lastV=null;
 E.speed=(want,dt,stopHard)=>{const p=LX.player.state,rev=want<0||(want===0&&p.speed<-.05),v=rev?-p.speed:p.speed,w=Math.abs(want);
  let e=w-v;if(w<.02){D.t=0;D.b=clamp(D.b+dt*1.5,0,Math.abs(v)<.4?.42:clamp(.22+.05*v,.2,stopHard?1:.6));I=0;return}
  I=clamp(I+e*dt*.12,-.15,.35);const u=e*(w<1.5?.5:.16)+I+(w>2?.05+w*.008:0);
- if(u>=0){D.b=Math.max(0,D.b-dt*4);D.t=clamp(u,0,.75)}else{D.t=0;D.b=clamp(-u*(w<1.5?1.1:1.6),0,stopHard?1:.65)}};
+ if(u>=0){D.b=Math.max(0,D.b-dt*4);D.t=clamp(u,0,E.opt.maxT||.75)}else{D.t=0;D.b=clamp(-u*(w<1.5?1.1:1.6),0,stopHard?1:.65)}};
 // drive selector towards q with the paddles, brake held
 E.select=q=>{const o=['P','R','N','D'];for(let i=0;i<8&&LX.player.state.selector!==q;i++)E.tap(o.indexOf(q)>o.indexOf(LX.player.state.selector)?'up':'down')};
 E.go=(sel='D')=>{const p=LX.player.state;D.t=0;D.b=.6;if(p.trans==='manual'){D.c=1;E.shift(0);mg.g=null;mg.c=1}E.step(10);if(!p.seatbelt)E.tap('belt');if(!p.engineOn){if(p.trans==='auto'&&!/[PN]/.test(p.selector))E.select('N');E.tap('X');E.until(()=>p.engineOn,3)}if(p.trans==='auto')E.select(sel);if(p.handbrake)E.tap('A');return{belt:p.seatbelt,engine:p.engineOn,sel:p.selector,hb:p.handbrake}};
@@ -151,7 +151,7 @@ E.start=async a=>{E.bot=null;E.presses.length=0;for(const k in B)E.up(B[k]);E.pa
 /** drive the current yard session with the module's autopilot until it ends or `secs` pass */
 E.exam=async(over={},secs=600)=>{if(Array.isArray(over.skip))over.skip=new Set(over.skip);if(!E.bot){const bot=await E.yard(over);E.go('D');if(over.noBelt&&LX.player.state.seatbelt)E.tap('belt');E.bot=bot}const n=E.ends.length;for(let i=0;i<secs*4&&E.ends.length===n;i++)E.step(15);const end=E.ends[n];if(end){E.bot=null;D.t=0;D.b=.6;await new Promise(r=>setTimeout(r,20));E.step(2)}return{end,scr:LX.ui.screen,st:LX.exam?.state?.step}};
 /** road test: follow the route, obey the examiner's gear and lane commands, stop at the kerb */
-E.road=async(secs=900)=>{const RT=LX.roadtest,R=LX.rules,p=LX.player.state;let sig=null,off=0,v=null;const city=E.city({calm:true,offset:()=>off,sig:s=>sig??s});let t0=E.t,phase=0;E.go('D');const n=E.ends.length;
+E.road=async(secs=900)=>{const RT=LX.roadtest,R=LX.rules,p=LX.player.state;let sig=null,off=0,v=null;const city=E.city({calm:true,maxT:.5,offset:()=>off,sig:s=>sig??s});let t0=E.t,phase=0;E.go('D');const n=E.ends.length;
  E.bot=dt=>{if(RT.phase==='start'){sig='left';if(E.t-t0<3.5){D.t=0;D.b=.5;E.sig('left');return}city(dt);return}sig=null;E.opt.speed=null;E.opt.end=null;E.opt.vmax=null;const k=RT.task;
   if(k?.id==='gear_up')E.opt.vmax=(k.v+9)/3.6;else if(k?.id==='gear_down')E.opt.vmax=Math.max(3,(k.v-8)/3.6);
   if(RT.phase==='finish'){sig='right';const g=R.kerbGap(p);if(!E.beside(1)&&g!=null&&g<3.5)off+=clamp(g-.17,-.6,.6)*dt*Math.min(1.2,p.kmh/6);if((g!=null&&g<.4)||RT.odo-RT.finAt.o>60||E.stopNow){E.stopNow=true;E.precise(0,dt);if(Math.abs(p.speed)<.05){D.b=.6;if(!E.presses.length){if(!p.handbrake)E.press('A');else if(p.selector!=='P')E.press('down')}}return}E.opt.vmax=3}

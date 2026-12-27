@@ -98,7 +98,7 @@ sub(h){const S=SPEC,s=this.state,W=this.ctx.world,p=this.p;this.time+=h;this.tic
  let k=0,cap=0,Ie=S.Ie;const eff=s.trans==='auto'?.84:S.eff;
  if(s.trans==='manual'){k=this.k(s.gear);cap=s.gear?clutchCap(clutch):0}
  else if(s.selector==='D'||s.selector==='R'){const fw=s.selector==='D';let G=S.cvtMax;
-  if(fw){const tr=(1250+(s.brake>.1?200:0)+4600*Math.pow(thr,1.25))/RPM;const want=clamp(tr*S.rw/Math.max(u,.5),S.cvtMin,S.cvtMax);const lg=Math.log(want/this.G);this.G*=Math.exp(clamp(lg,-1.1*h,2.4*h));G=this.G}else G=S.cvtMax*.95;
+  if(fw){const tr=(1250+(s.brake>.1?200:0)+3700*Math.pow(thr,1.25))/RPM;const want=clamp(tr*S.rw/Math.max(u,.5),S.cvtMin,S.cvtMax);const lg=Math.log(want/this.G);this.G*=Math.exp(clamp(lg,-1.1*h,2.4*h));G=this.G}else G=S.cvtMax*.95;
   k=(fw?1:-1)*G/S.rw;const wt=k*u,we=Math.max(this.we,1);let tp,tt;const sr=wt/we;if(sr<=1){const q=Math.max(sr,-.5);tp=S.convK*we*we*(1-(q>0?q*q*q:0));tt=tp*Math.max(1,2-q/.85)}else{tp=-S.convK*wt*wt*(1-1/(sr*sr*sr))*.6;tt=tp}
   if(!s.engineOn){tp*=.2;tt*=.2}const lim=gripF*S.rw/(G*eff);tt=clamp(tt,-lim,lim);Te-=tp;Fext+=tt*k*eff;
   const on=s.engineOn&&fw&&u>4.2&&this.we>105,off=u<3.1||this.we<95;this.lock=off?Math.max(0,this.lock-h*6):on||this.lock>0?Math.min(1,this.lock+h*1.6):0;cap=this.lock*230}

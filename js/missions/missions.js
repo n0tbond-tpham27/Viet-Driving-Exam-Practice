@@ -163,8 +163,11 @@ export class Missions {
     let poi = null, b = 90; for (const q of ix.map.pois || []) { if (!q.name || /bus/.test(q.kind || '')) continue; const e = Math.hypot(q.x - d.x, q.z - d.z); if (e < b) { b = e; poi = q.name; } } const road = ix.roads.get(d.lane.road)?.name;
     this.dest = { x: d.x, z: d.z, name: [poi, road].filter(Boolean).join(', ') || 'somewhere without a name' }; this.freeViol = 0; this.nav.goTo({ lane: d.lane, s: d.s, onReach: () => this._arrived() }); return this.dest;
   }
-  _arrived() { this.trips++; const clean = !this.freeViol, x = this._addXp(clean ? 30 : 10); this._emit('praise', { title: clean ? 'Arrived, spotless' : 'Arrived, with paperwork', amount: x.xp }); if (x.rankUp) this._emit('toast', { text: `New rank: ${x.rankVi} (${x.rank})`, kind: 'good' }); this._later(4, () => { if (this.nextDestination()) this._emit('mission:objective', { index: this.trips, total: 0, text: `Next stop: ${this.dest.name}`, textVi: 'Điểm đến tiếp theo', type: 'free' }); }); }
+  _newDest() { if (this.nextDestination()) this._emit('mission:objective', { index: this.trips, total: 0, text: `Next stop: ${this.dest.name}`, textVi: 'Điểm đến tiếp theo', type: 'free' }); }
+  _arrived() { this.trips++; const clean = !this.freeViol, x = this._addXp(clean ? 30 : 10); this._emit('praise', { title: clean ? 'Arrived, spotless' : 'Arrived, with paperwork', amount: x.xp }); if (x.rankUp) this._emit('toast', { text: `New rank: ${x.rankVi} (${x.rank})`, kind: 'good' }); this._later(4, () => this._newDest()); }
   _free(dt, p) {
+    // some dead ends offer no destination: ask again from further along instead of leaving the driver without one
+    if (this.nav.plan || this.late.length || !this.ctx.world?.graph) this.destT = 6; else if ((this.destT = (this.destT ?? 6) - dt) <= 0) { this.destT = 6; this._newDest(); }
     if ((this.evT -= dt) > 0 || p.speed < 6 || this.ctx.rules?.inJ) return; this.evT = 50 + Math.random() * 70; const T = this.ctx.traffic?.script; if (!T) return;
     const L = [['cutIn', { side: 'right' }], ['cutIn', { side: 'right' }], ['brakeAhead', { ahead: 24 }], ['pedDart', { ahead: 30, speed: 1.8 }], ['carDoor', { ahead: 40 }], ['busPull', { ahead: 46 }], ['reverseOut', { ahead: 36 }], ['wrongWay', { ahead: 85 }], ['ambulance', { behind: 95 }]], [f, q] = L[Math.floor(Math.random() * L.length)];
     if (typeof T[f] === 'function') try { T[f](q); } catch (e) { console.warn('free event', f, e?.message); }
