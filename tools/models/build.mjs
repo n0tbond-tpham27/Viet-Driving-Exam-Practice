@@ -4,6 +4,7 @@ import fs from 'fs';
 import sharp from 'sharp';
 import * as L from './lib.mjs';
 import * as P from './prims.mjs';
+import * as H from './people.mjs';
 
 const ROOT = new URL('../..', import.meta.url).pathname, OUT = ROOT + 'assets/models/', RAW = '/home/claude/raw_models/';
 fs.mkdirSync(OUT, { recursive: true });
@@ -148,23 +149,23 @@ async function moto(id, key, variant, kind = 'moto') {
   const b = BIKES[key], cred = credit(b.uid, variant ? 'with original procedural rider' : null);
   for (const lod of [false, true]) {
     let rider = [];
-    if (variant && !variant.box) rider = P.rider(b, P.PEOPLE[variant.person], { lod, jacketPaint: true, passenger: variant.passenger });
-    if (variant?.box) rider = P.rider(b, { ...P.PEOPLE[2], jacket: variant.box, helmet: variant.box }, { lod }).concat(P.deliveryBox(b.seat, variant.box, lod));
+    if (variant && !variant.box) rider = H.rider(b, H.PEOPLE[variant.person], { lod, passenger: variant.passenger, second: H.PEOPLE[variant.second ?? 1] });
+    if (variant?.box) rider = H.rider(b, { ...H.PEOPLE[0], helmetStyle: 'threeq' }, { lod, jacket: variant.box, helmet: variant.box }).concat(P.deliveryBox(b.seat, variant.box, lod));
     const budget = (lod ? 880 : 5900);
-    let parts = (await bike(key, Math.max(lod ? 380 : 2600, budget - L.triCount(rider)))).concat(rider);
+    if (rider.length) rider = L.simplify(L.merge(rider), lod ? 510 : 2150);
+    let parts = (await bike(key, Math.max(lod ? 380 : 3700, budget - L.triCount(rider)))).concat(rider);
     if (lod) {
-      const paint = parts.filter(p => p.mat.name === 'paint');
-      parts = L.bake(parts.filter(p => p.mat.name !== 'paint'), P.VC).concat(paint);
-      parts = L.simplify(L.merge(parts), 890, { sloppy: true });
+      const soft = rider.filter(p => p.mat.name !== 'vc'), hard = parts.filter(p => !soft.includes(p));
+      parts = L.simplify(L.merge(L.bake(hard, P.VC)), Math.max(380, 890 - L.triCount(soft)), { sloppy: true }).concat(L.merge(soft));
     }
     await emit(lod ? id + '_lod' : id, kind, parts, cred, { meta: { ...(variant ? { rider: true, seats: variant.passenger ? 2 : 1 } : {}) } });
   }
 }
 await moto('moto_wave', 'wave', { person: 0 });
-await moto('moto_wave_passenger', 'wave', { person: 2, passenger: true });
+await moto('moto_wave_passenger', 'wave', { person: 2, passenger: true, second: 1 });
 await moto('moto_cub', 'cub', { person: 3 });
 await moto('moto_vespa', 'vespa', { person: 1 });
-await moto('moto_classic', 'classic', { person: 4, passenger: true });
+await moto('moto_classic', 'classic', { person: 4, passenger: true, second: 3 });
 await moto('moto_scooter', 'scooter', { person: 1 });
 await moto('moto_delivery_green', 'wave', { box: 0x17a34a });
 await moto('moto_delivery_orange', 'scooter', { box: 0xf2720c });
@@ -176,7 +177,7 @@ if (!only || only.test('bicycle')) {
   let parts = L.normalise(await L.load(`${RAW}glb/197dd882.glb`, { texSize: 256 }), { yaw: 90, length: 1.75 });
   parts = L.bake(parts, P.VC);
   const s = { seat: [0.82, 0.22], grip: [1.02, -0.4, 0.24], peg: [0.26, -0.02, 0.13] };
-  await emit('bicycle', 'bicycle', L.simplify(L.merge(parts), 3800, { sloppy: true }).concat(P.rider(s, P.PEOPLE[3], {})), credit('197dd882', 'with original procedural rider'), { meta: { rider: true } });
+  await emit('bicycle', 'bicycle', L.simplify(L.merge(parts), 3800, { sloppy: true }).concat(L.simplify(L.merge(H.rider(s, H.PEOPLE[3], {})), 2400)), credit('197dd882', 'with original procedural rider'), { meta: { rider: true } });
 }
 
 /* ---------- pedestrians (original) ---------- */
@@ -186,8 +187,8 @@ const PEDS = [
 ];
 for (const [id, who, o] of PEDS) {
   if (only && !only.test(id)) continue;
-  const w = P.walker(P.PEOPLE[who], o);
-  await emit(id, 'ped', w.parts, OWN, { nodes: w.pivots, tree: P.walkTree(w.pivots, w.parent), meta: { clip: 'walk', walkSpeed: 1.3 } });
+  const w = H.walker(H.PEOPLE[who], o);
+  for (const lod of [false, true]) await emit(lod ? id + '_lod' : id, 'ped', L.simplify(L.merge(w.parts), lod ? 700 : 2400), OWN, { nodes: w.pivots, tree: P.walkTree(w.pivots, w.parent), meta: { clip: 'walk', walkSpeed: 1.3 } });
 }
 
 /* ---------- props & trees ---------- */

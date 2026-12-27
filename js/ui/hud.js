@@ -143,10 +143,10 @@ export class HUD {
     if (this.exam) return; // the exam shows its own -5 chip
     this.last = v;
     if (this.ctx.settings?.get('lawPopups') === false) { this.toast(v.title || v.code, 'bad'); return; }
-    const money = fineText(v.fineMin, v.fineMax);
+    const money = fineText(v.fineMin || null, v.fineMax), unsure = v.verified === false;
     this.card(h('div.box.viol', violationFig(this.ctx, v),
       h('div', h('h3', this.ui.tx(v.title || v.code, v.titleVi)), v.article ? h('div.dim.sm', v.article) : null,
-        h('div.fine', money ? h('span.neg', money) : null, v.points ? h('span', `−${v.points} licence points`) : null),
+        h('div.fine', money ? h('span.neg', money) : null, v.points ? h('span', `−${v.points} licence points`) : null, unsure && (money || v.points) ? h('span.dim', '(unconfirmed)') : null),
         v.explain ? h('button.btn.sm', { type: 'button', style: 'margin-top:.5em;pointer-events:auto', onclick: () => this.why() }, 'Why? (A / Enter)') : null)), 9);
   }
   why() {
@@ -167,6 +167,7 @@ export class HUD {
   }
 
   paint() {
+    this.set('inset', !!this.ctx.exam?.state?.inset, (on) => this.el.classList.toggle('inset', on)); // the overhead view takes the bottom right
     this.show('danger', this.danger, this.exam && this.ctx.exam?.state?.danger);
     const p = this.ctx.player?.state;
     if (p) {

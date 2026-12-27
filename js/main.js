@@ -1,6 +1,6 @@
 // Boot, session switching and the frame loop. Every optional module may fail to load without stopping the game.
 import * as THREE from 'three';
-import {Bus} from './core/bus.js';import {createSettings,createSave} from './core/settings.js';import {Assets} from './core/assets.js';
+import {Bus} from './core/bus.js';import {createSettings,createSave} from './core/settings.js';import {Assets} from './core/assets.js';import {Inset} from './core/inset.js';
 const Q=new URLSearchParams(location.search),canvas=document.getElementById('view');
 const opt=async(p,name)=>{try{const m=await import(p);return name?m[name]:m}catch(e){console.error('module '+p,e);return null}};
 const ctx={THREE,mode:'menu',time:{now:0,dt:0,scale:1}};window.LX=ctx;
@@ -8,7 +8,8 @@ ctx.bus=new Bus();ctx.settings=createSettings();ctx.save=createSave();
 for(const k of ['quality','time','weather','transmission'])if(Q.has(k))ctx.settings.d[k]=Q.get(k); // URL overrides are not persisted
 ctx.renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance',stencil:false});
 ctx.scene=new THREE.Scene();ctx.camera=new THREE.PerspectiveCamera(ctx.settings.get('fov'),innerWidth/innerHeight,.05,2500);ctx.scene.add(ctx.camera);
-ctx.assets=new Assets(ctx);
+ctx.assets=new Assets(ctx);const inset=new Inset(ctx);
+if(Q.has('hold'))window.HOLD=true; // tests step and draw by hand
 const M={};const mapCache=new Map();let session=null,switching=false,last=0;const upd=(o,...a)=>{if(o?.update)try{o.update(...a)}catch(e){once(e)}};const seen=new Set();const once=e=>{const k=String(e?.stack||e).slice(0,200);if(!seen.has(k)){seen.add(k);console.error(e)}};
 const progress=(f,label)=>{ctx.ui?.progress?.(f,label);ctx.bus.emit('loading',{f,label})};
 const breathe=()=>new Promise(r=>setTimeout(r,0));
@@ -61,7 +62,7 @@ async function act(a){
  else if(a.type==='startRoadTest'){ctx.roadtest=new M.RoadTest(ctx);await ctx.roadtest.init?.();ctx.roadtest.start?.()}
  else ctx.missions?.startFree?.(a);
  progress(.97,'Warming up shaders');await warm();progress(1,'');switching=false;ctx.mode='drive';ctx.ui?.show?.('hud',{session});last=performance.now()}
-async function warm(){upd(ctx.player,1/60);upd(ctx.world,1/60,ctx.player?.state);try{if(ctx.pipeline?.warmup)await ctx.pipeline.warmup();else await ctx.renderer.compileAsync(ctx.scene,ctx.camera)}catch(e){once(e)}}
+async function warm(){const D=Q.has('hold')?l=>console.log('warm '+l+' '+Math.round(performance.now())):()=>{};D('player');upd(ctx.player,1/60);D('world');upd(ctx.world,1/60,ctx.player?.state);D('compile');try{if(ctx.pipeline?.warmup)await ctx.pipeline.warmup();else await ctx.renderer.compileAsync(ctx.scene,ctx.camera)}catch(e){once(e)}D('done')}
 const ORDER=['signals','traffic','player','rules'];
 function step(dt){
  const T=ctx.time;T.dt=dt;T.now+=dt;
@@ -69,6 +70,6 @@ function step(dt){
  if(ctx.mode==='drive'&&!ctx.ui?.blocking){for(const k of ORDER)upd(ctx[k],dt);upd(ctx.exam,dt);upd(ctx.roadtest,dt);upd(ctx.missions,dt)}
  if(ctx.world)upd(ctx.world,dt,ctx.player?.state);upd(ctx.env,dt);upd(ctx.audio,dt);upd(ctx.ui,dt)}
 function frame(t){requestAnimationFrame(frame);if(window.HOLD)return;const dt=Math.min(.05,Math.max(.001,(t-last)/1000));last=t;step(dt*ctx.time.scale);draw(dt)}
-function draw(dt){if(ctx.mode==='loading'||(ctx.mode==='menu'&&!ctx.world))return;try{ctx.pipeline?ctx.pipeline.render(dt):ctx.renderer.render(ctx.scene,ctx.camera)}catch(e){once(e)}}
+function draw(dt){if(ctx.mode==='loading'||(ctx.mode==='menu'&&!ctx.world))return;try{inset.prepare();ctx.pipeline?ctx.pipeline.render(dt):ctx.renderer.render(ctx.scene,ctx.camera);inset.draw()}catch(e){once(e)}}
 window.LXstep=(n=1,dt=1/60)=>{for(let i=0;i<n;i++)step(dt)};window.LXdraw=()=>draw(1/60);window.LXact=act;
 boot();

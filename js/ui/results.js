@@ -1,10 +1,10 @@
 // Mission, yard exam and road test result screens.
-import { h, btn, stars, violationFig, fineText } from './dom.js';
+import { h, btn, stars, violationFig, penalty } from './dom.js';
 import { yardSteps } from './screens.js';
 
 const violRow = (ui, v) => h('div.panel', { style: 'display:flex;gap:1em;flex:none' }, violationFig(ui.ctx, v),
   h('div', h('h3', ui.tx(v.title || v.code, v.titleVi)), v.explain ? h('p', v.explain) : null,
-    h('p.sm', [v.article, fineText(v.fineMin, v.fineMax), v.points ? `${v.points} licence points` : null].filter(Boolean).join('. '))));
+    h('p.sm', [v.article, penalty(v)].filter(Boolean).join('. '))));
 
 const again = (ui, fallback) => btn('Drive again', () => { const l = ui.lastStart || fallback; ui.show('hud'); const { type, ...d } = l; ui.emit(type, d); }, 'pri', { 'data-autofocus': '' });
 const toMenu = (ui) => btn('Main menu', () => { ui.emit('quit'); ui.show('home'); });
@@ -12,12 +12,13 @@ const mins = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).pad
 
 function result(ui, r = {}) {
   const passed = r.passed ?? (r.stars ?? 0) > 0, v = r.violations || [];
+  const leave = () => { ui.emit('quit'); ui.show('home'); };
   return ui.page(passed ? 'Mission complete' : 'Mission failed', r.title || '', [
     h('div.col', { style: 'width:32%' }, stars(r.stars || 0), h('h2', passed ? (v.length ? 'Passed, with notes.' : 'Clean run.') : 'Not this time.'),
       r.reason ? h('p', r.reason) : null, mins(r.time) ? h('p.dim', `Time ${mins(r.time)}`) : null,
       r.xp ? h('p', `+${r.xp} XP`) : null, r.rankUp ? h('p.pos', `New rank: ${r.rank?.title || r.rank?.name || r.rank}`) : null, h('div.grow'), h('div.btns', again(ui, { type: 'startMission', id: r.id }), toMenu(ui))),
     h('div.col.grow.scroll', v.length ? v.map((x) => violRow(ui, x)) : h('p', 'No violations. The traffic police have nothing to do with you today.')),
-  ]);
+  ], { back: leave });
 }
 
 // score sheet rows grouped by bài, from whatever shape the exam hands over
@@ -28,7 +29,7 @@ function sheet(ui, r) {
   return h('table.tbl', h('tr', h('th', 'Test'), h('th', 'What happened'), h('th', 'Points')), steps.map((s) => h('tr',
     h('td', s.n != null ? `Bài ${s.n}. ` : '', ui.tx(s.title, s.titleVi)),
     h('td', s.pens.length ? s.pens.map((p) => h('div', p.titleVi || p.title || p.text || p.code, p.titleVi && p.title ? h('div.dim.sm', p.title) : null)) : h('span.dim', s.done === false ? 'Not reached' : 'Clean')),
-    h('td', s.pens.length ? h('span.neg', s.pens.some((p) => p.disqualified) ? 'LOẠI' : '−' + s.pens.reduce((a, p) => a + Math.abs(p.points ?? 5), 0)) : h('span.dim', '0')))));
+    h('td', s.pens.length ? h('span.neg', s.pens.some((p) => p.disqualified) ? 'LOẠI' : '−' + (s.points ?? s.pens.reduce((a, p) => a + Math.abs(p.points ?? 5), 0))) : h('span.dim', '0')))));
 }
 
 function replay(path, pens, anim) {
@@ -71,7 +72,7 @@ function examResult(ui, r = {}) {
       r.disqualified ? h('p.neg', 'Disqualified (loại).') : null, r.reason ? h('p', r.reason) : null, h('div.grow.scroll', sheet(ui, { ...r, penalties: pens })),
       h('div.btns', again(ui, r.kind === 'road' ? { type: 'startRoadTest' } : { type: 'startYard', step: r.step ?? 'full' }), btn('Replay path', () => anim.play?.()), toMenu(ui))),
     h('div.col.grow', map, h('p.dim.sm', 'Numbers mark where points were lost, in order.')),
-  ]);
+  ], { back: () => { ui.emit('quit'); ui.show('home'); } });
   view.update = (dt) => anim.update?.(dt);
   return view;
 }

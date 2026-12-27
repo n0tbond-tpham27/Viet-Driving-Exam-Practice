@@ -11,7 +11,7 @@ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,innerWidth/i
 const ctx=window.ctx={THREE,renderer,scene,camera,bus:new Bus(),settings:{get:k=>S[k],onChange(){},set(){}}};ctx.assets=new Assets(ctx,'../');
 const id=g('map','synth'),map=id==='synth'?synthMap():await ctx.assets.json(`data/maps/${id}.json`);
 if(P.has('mini')){const c=buildMinimap(map,{px:1600});c.style.height='100vh';c.style.width='auto';document.body.replaceChildren(c);window.READY=true}
-else{const M=new Materials(ctx),E=new Env(ctx);await M.init();const pl=window.pl=new Pipeline(ctx);
+else{const M=new Materials(ctx),E=new Env(ctx);await M.init();const pl=window.pl=ctx.pipeline=new Pipeline(ctx);
 try{const m=await import('../js/signs/signs.js');if(m.SignLibrary){ctx.signs=new m.SignLibrary(ctx);await ctx.signs.init?.()}}catch(e){console.warn('no signs',e.message)}
 try{const m=await import('../js/traffic/signals.js');window.Sig=m}catch{}
 const w=ctx.world=window.w=new City(ctx,map);await w.init({onProgress:()=>{}});scene.add(w.group);
@@ -19,5 +19,8 @@ const pose=v=>{let s=w.spawns.find(q=>q.id===v||q.name===v),x,z,yaw,y=1.25,p=-.0
 await E.init();pl.resize(innerWidth,innerHeight);pl.dynamic=false;const frame=dt=>{w.update(dt,camera.position);E.update(dt);M.update(dt);pl.render(dt)};
 window.INFO=()=>({...pl.stats,...w.stats,pool:w.pool.drawn,lamps:w.lamps.length,colliders:w.col.o.length});
 window.SHOT=async v=>{pose(v);frame(.02);frame(.02)};await window.SHOT(g('view',''));
-if(g('live','0')==='1'){let l=performance.now();const f=t=>{frame(Math.min(.1,(t-l)/1000)||.016);l=t;requestAnimationFrame(f)};requestAnimationFrame(f)}window.READY=true}
+// passes(): draw calls / triangles per pass and per owner for one frame of the current view
+window.passes=()=>{const R=renderer,o={},orig=R.renderBufferDirect,rc=pl.reflection.cam;R.renderBufferDirect=function(cam,s,ge,m,ob){const c0=R.info.render.calls,t0=R.info.render.triangles,rt=orig.apply(this,arguments);const pass=cam===camera?'main':cam===rc?'refl':(m.isMeshDepthMaterial||m.isMeshDistanceMaterial||!s)?'shadow':cam.isOrthographicCamera||cam.type==='Camera'?'fs':'other';const n=ob.name||ob.parent?.name||ob.type,own=/^b:|^d:(det|sign)/.test(n)?'BLD':/^(pool|g:|d:|floor)/.test(n)?'WORLD':'misc:'+n.slice(0,12);for(const k of[pass+' '+own,'#'+pass+' '+n]){const e=o[k]||(o[k]=[0,0]);e[0]+=R.info.render.calls-c0;e[1]+=R.info.render.triangles-t0}return rt};frame(.02);R.renderBufferDirect=orig;const E=Object.entries(o),f=(q,i,n)=>E.filter(e=>(e[0][0]==='#')===q&&e[1][0]).sort((a,b)=>b[1][i]-a[1][i]).slice(0,n).map(e=>e[0]+' '+e[1][0]+' '+(e[1][1]|0)).join('|');return{sum:f(false,0,30),calls:f(true,0,22),tris:f(true,1,10)}};
+if(P.has('sheet')){const vs=g('sheet').split(';'),N=vs.length,cols=N>1?2:1,W=innerWidth,H=innerHeight,c=document.createElement('canvas');c.width=W*cols;c.height=H*Math.ceil(N/cols);const x=c.getContext('2d');window.STAT=[];for(let i=0;i<N;i++){const v=vs[i],[t,q]=v.includes('@')?v.split('@'):['',v];if(t){const[a,b]=t.split('+');S.time=a;S.weather=b||'clear';await E.set({time:S.time,weather:S.weather});for(let k=0;k<4;k++)E.update(2);w._night()}pose(q);frame(.02);frame(.02);if(P.has('stat'))STAT.push([q,window.passes()]);frame(.02);x.drawImage(renderer.domElement,(i%cols)*W,Math.floor(i/cols)*H,W,H)}c.style.cssText='width:100vw;height:100vh;object-fit:contain';document.body.replaceChildren(c)}
+else if(g('live','0')==='1'){let l=performance.now();const f=t=>{frame(Math.min(.1,(t-l)/1000)||.016);l=t;requestAnimationFrame(f)};requestAnimationFrame(f)}window.READY=true}
 </script>

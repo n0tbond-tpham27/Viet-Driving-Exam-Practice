@@ -24,5 +24,7 @@ for(const st of [1,-1]){const c=mk('auto');go(c);c.i.steer=st;c.run(3);let x0=1e
 {const kerb=flat({groundHeight:(x,z)=>z<-8?.15:0});const c=mk('auto',kerb);go(c);c.run(8);ok('creep cannot mount kerb',c.s.y<.05,`z ${f(c.s.z)} y ${f(c.s.y,3)}`);c.i.throttle=.35;c.run(4);ok('throttle mounts kerb',c.s.y>.12&&c.ev.some(e=>e[1]?.with==='curb'),f(c.s.y,3))}
 {const c=mk('auto');go(c);c.v.toggle('signalLeft');c.i.steer=-.4;c.run(1);const a=c.s.signal;c.i.steer=0;c.run(1);ok('signal auto-cancel',a==='left'&&c.s.signal==='off',a+'>'+c.s.signal)}
 {const c=mk('auto');c.i.brake=1;c.run(.2);c.v.setSelector('R');c.v.toggle('handbrake');c.i.brake=0;c.i.steer=.8;c.run(3);ok('reverse, right lock: tail swings right (yaw +)',c.s.speed<-.8&&c.s.yaw>0,`v ${f(c.s.speed)} yaw ${f(c.s.yaw)}`)}
+for(const wet of [0,1])for(const kmh of [40,60,80]){const c=mk('auto',flat(),{env:{wetness:wet}});go(c);c.i.device='keyboard';c.i.throttle=.8;c.run(30,()=>c.s.kmh>=kmh);let slip=0,ay=0;const w=()=>{slip=Math.max(slip,c.s.slip);ay=Math.max(ay,Math.abs(c.s.ay))};c.i.throttle=.25;
+ for(const d of [1,-1,1,-1]){c.i.steer=d;c.run(.8,w)}c.i.steer=0;c.run(2.5,w);let tail=0;c.run(1,()=>{tail=Math.max(tail,Math.abs(c.s.yawRate))});ok(`keyboard slalom ${kmh} km/h wet=${wet}`,slip<.16&&tail<.02,`ay ${f(ay)} slip ${f(slip,3)} residual yaw ${f(tail,4)}`)}
 {const c=mk('manual');const t=process.hrtime.bigint();c.run(60);console.log('perf: 60 s sim in',Number(process.hrtime.bigint()-t)/1e6,'ms')}
 console.log(fail?fail+' FAILED':'ALL OK');process.exit(fail?1:0);

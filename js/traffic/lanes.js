@@ -6,7 +6,7 @@ constructor(map,graph){
  const roads=new Map((map?.roads||[]).map(r=>[r.id,r]));
  for(const l of src){const pts=l.pts;if(!pts||pts.length<2)continue;const o=this._mk(pts,2);o.id=l.id;o.i=this.L.length;this._src=o;
   o.road=l.road??null;o.junction=l.junction??null;o.w=l.width||3.2;o.speed=(l.speed||40)/3.6;o.kind=l.kind||'mixed';o.idx=l.idx||0;o.nl=l.n||1;o.turn=l.turn||null;o.group=l.group??null;o.raw=l;
-  const r=roads.get(o.road);o.dir=l.dir||1;o.roadW=r?.width||o.w*2*o.nl;o.divided=!!r?.divided;o.oneway=!!r?.oneway;
+  const r=roads.get(o.road);o.dir=l.dir||1;o.noBike=/^motorway|expressway/.test(r?.cls||'');o.roadW=r?.width||o.w*2*o.nl;o.divided=!!r?.divided;o.oneway=!!r?.oneway;
   const sw=r?.sidewalk;o.side=sw?(o.dir>0?sw[1]:sw[0])||0:2;o.sideL=sw?(o.dir>0?sw[0]:sw[1])||0:2;
   this.idx.set(l.id,o.i);this.L.push(o)}
  const ix=v=>v==null?-1:this.idx.has(v)?this.idx.get(v):-1;

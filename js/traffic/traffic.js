@@ -15,7 +15,7 @@ _view(){const c=this.ctx.camera,V=this.sim.view;if(c?.matrixWorld){const e=c.mat
 _player(){const p=this.ctx.player?.state;const S=this.sim;if(!p){if(!S.alive[0]&&this.focus){S.x[0]=this.focus.x;S.z[0]=this.focus.z;return this.focus}return null}
  if(this._lx!=null&&Math.hypot(p.x-this._lx,p.z-this._lz)>70)this.dirty=true;this._lx=p.x;this._lz=p.z;S.setPlayer(p);return p}
 update(dt){const S=this.sim;if(!S)return;if(S.sig!==this.ctx.signals&&this.ctx.signals)S.sig=this.ctx.signals;const p=this._player();if(!p)return;this._view();
- if(this.dirty){this.dirty=false;S.density=this.density;S.clear(1e9);S.sx=1e9;S._active();S._hash();if(this.density>0)S.prewarm()}
+ if(this.dirty){this.dirty=false;S.density=this.density;S.clear(1e9);S.sx=1e9;S._active();S._hash();if(this.density>0)S.prewarm();S._playerLane();S._hash()}
  if(!this.paused){this.acc+=Math.min(dt,.12);const t0=typeof performance!=='undefined'?performance.now():0;let n=0;while(this.acc>=S.dt&&n<4){S.step();if(this.script.ev.length)this.script.step(S.dt);this.acc-=S.dt;n++}if(n){this.msSim+=(((typeof performance!=='undefined'?performance.now():0)-t0)-this.msSim)*.05}if(this.acc>=S.dt)this.acc=0}
  this.alpha=this.acc/S.dt;this._sync();this._events();this.render?.update(dt)}
 _bind(i){let a=this._objs[i];const S=this.sim;if(!a||a.id!==S.id[i]){if(a)this._ids.delete(a.id);a=this._objs[i]={id:S.id[i],kind:KN[S.kind[i]],slot:i,x:0,z:0,yaw:0,speed:0,hw:0,hl:0,lane:null,s:0,signal:'off',brake:false,siren:false,crashed:false,wrongWay:false,variant:S.kind[i]===7?'taxi':KN[S.kind[i]],vx:0,vz:0};this._ids.set(a.id,i);this._w(i,a,1)}return a}

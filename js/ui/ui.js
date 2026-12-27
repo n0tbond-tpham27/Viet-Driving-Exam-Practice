@@ -41,7 +41,7 @@ export class UI {
     const b = ctx.bus;
     if (b) {
       this.off.push(b.on('env:change', () => {}), b.on('input:connected', () => this.screen === 'wheel' && this.show('wheel', this.params)));
-      this.off.push(b.on('mission:end', (d) => this.autoResult('result', d)), b.on('exam:end', (d) => this.autoResult(d?.kind === 'road' || d?.mode === 'road' ? 'roadResult' : 'examResult', d)));
+      this.off.push(b.on('mission:end', (d) => this.autoResult('result', d)), b.on('exam:end', (d) => { if (d?.kind === 'yard' && d.mode === 'full' && d.reason !== 'Stopped') ctx.save?.set('lastYard', { score: d.score, passed: d.passed }); }), b.on('exam:end', (d) => this.autoResult(d?.kind === 'road' || d?.mode === 'road' ? 'roadResult' : 'examResult', d)));
       this.hud.listen(b);
       this.off.push(b.on('licence:empty', () => { this.emit('pause'); this.show('suspended'); }));
     }

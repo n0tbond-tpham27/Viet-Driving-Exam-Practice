@@ -88,6 +88,9 @@ for name, (src, sid, px) in SETS.items():
         orm = Image.merge('RGB', (ao, rough, metal))
         tile = 0.5  # ambientCG tile size not reported in the zip; estimate for fine-grain plastic
         credit = f'ambientCG, "{sid}", CC0 1.0 - https://ambientcg.com/view?id={sid}'
+    if name == 'grass':  # per-channel grade to a greener wet-tropics turf (requested by yard)
+        r, g, b = color.split()
+        color = Image.merge('RGB', (r.point(lambda v: int(v * 0.563)), g.point(lambda v: int(v * 0.84)), b.point(lambda v: int(v * 0.618))))
     if name == 'plastic_dark':  # ambientCG Plastic010 is light grey; darken to a dark plastic
         color = color.point(lambda v: int(v * 0.4))
     save_webp(color, f'{out}/color.webp', 85)

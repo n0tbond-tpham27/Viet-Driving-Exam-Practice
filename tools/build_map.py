@@ -23,12 +23,12 @@ MAPS = {
             drop={703653231, 1028234842}, drop_suffix=('824210', '182041', '182042')),
  # d1 / hx / ct: geometry, one-ways, signals, turn bans from Overture (OSM); lane counts are NOT in that source, so they are
  # class defaults plus the per-street estimates below and every road is flagged lanesInferred.
- 'd1': dict(name='Bến Thành – Nguyễn Huệ', nameVi='Bến Thành – Nguyễn Huệ, Quận 1', src='d1', inferred=True, ground=True,
+ 'd1': dict(name='Bến Thành – Nguyễn Huệ', nameVi='Bến Thành – Nguyễn Huệ, Quận 1', src='d1', inferred=True, ground=True, drop_openings=True,
             origin=(10.7745, 106.7015), bounds=(-900, -900, 900, 900), infill=True, drop=set(),
             tags={'Nam Kỳ Khởi Nghĩa': {'lanes': '4'}, 'Pasteur': {'lanes': '3'}, 'Hai Bà Trưng': {'lanes': '4'}, 'Đồng Khởi': {'lanes': '2'}, 'Lý Tự Trọng': {'lanes': '3'},
                   'Lê Thánh Tôn': {'lanes': '3'}, 'Nguyễn Du': {'lanes': '2'}, 'Nguyễn Huệ': {'lanes': '2'}, 'Lê Lợi': {'lanes': '2'}, 'Hàm Nghi': {'lanes': '2'}, 'Lê Duẩn': {'lanes': '3'},
                   'Tôn Đức Thắng': {'lanes': '3'}, 'Võ Văn Kiệt': {'lanes': '3', 'lanes:motorcycle': '1', 'motorcycle': 'yes'}}),
- 'hx': dict(name='Hàng Xanh', nameVi='Ngã tư Hàng Xanh, Bình Thạnh', src='hx', inferred=True, ground=True,
+ 'hx': dict(name='Hàng Xanh', nameVi='Ngã tư Hàng Xanh, Bình Thạnh', src='hx', inferred=True, ground=True, drop_openings=True,
             origin=(10.8015, 106.7112), bounds=(-900, -900, 900, 900), infill=True, drop=set(), tags={'Điện Biên Phủ': {'lanes': '4'}}),
  'ct': dict(name='Cao tốc Long Thành', nameVi='Cao tốc TP.HCM – Long Thành – Dầu Giây', src='ct', inferred=True, minrank=3.5,
             origin=(10.793, 106.768), bounds=(-2400, -900, 3000, 700), infill=False, drop=set(), expressway=True, atgrade=[(-2400, -200, -1450, 700), (2500, 0, 3000, 700)],
@@ -144,7 +144,40 @@ def lane_path(p, c):
         d = np.diff(a, axis=0); h = np.arctan2(d[:, 1], d[:, 0]); k = np.abs((np.diff(h) + np.pi) % (2 * np.pi) - np.pi)
         if not len(k) or k.max() < math.radians(14): break
         a = adapt(Path(fillet(a, 9)))
-    return Path(a)
+    return Path(smooth(a))
+def turns(a):
+    d = np.diff(a, axis=0); h = np.arctan2(d[:, 1], d[:, 0]); return np.abs((np.diff(h) + np.pi) % (2 * np.pi) - np.pi)
+def dedupe(a, m=.3):
+    keep = [0]
+    for i in range(1, len(a) - 1):
+        if math.hypot(*(a[i] - a[keep[-1]])) > m and math.hypot(*(a[-1] - a[i])) > m: keep.append(i)
+    return a[keep + [len(a) - 1]]
+def smooth(a):
+    """remove folds / kinks from a lane polyline, ends fixed"""
+    a = dedupe(np.asarray(a, float))
+    for m in (2.5, 4, 6, 9):
+        if len(a) < 3: break
+        k = turns(a)
+        if k.max() < math.radians(20): break
+        bad = [a[i + 1] for i in np.where(k >= math.radians(20))[0]]; c = [np.mean([q for q in bad if math.hypot(*(q - p)) < m], 0) for p in bad]
+        out = [a[0]]; done = []
+        for p in a[1:-1]:
+            j = next((j for j, q in enumerate(c) if math.hypot(*(q - p)) < m), None)
+            if j is None: out.append(p)
+            elif min(math.hypot(*(c[j] - a[0])), math.hypot(*(c[j] - a[-1]))) < 1.5: continue
+            elif not any(math.hypot(*(c[j] - q)) < m for q in done): done.append(c[j]); out.append(c[j])
+        a = dedupe(np.array(fillet(np.array(out + [a[-1]]), 7)))
+    return a
+def best_curve(p0, d0, p1, d1, k=None):
+    """connector whose worst heading step (ends included) is smallest; the regular curve wins when it is good enough"""
+    D = math.hypot(*(p1 - p0)); lat = abs(d0[0] * (p1 - p0)[1] - d0[1] * (p1 - p0)[0])
+    def cost(a):
+        q = np.vstack([p0 - d0, a, p1 + d1]); t = turns(q); L = np.hypot(*np.diff(a, axis=0).T); return t.max() if len(t) else 9
+    c = [connect(p0, d0, p1, d1)]
+    if float(d0 @ d1) < -.75 and lat < 7.5: al = float((p1 - p0) @ d0); q0, q1 = p0 + d0 * max(al, 0), p1 + d0 * max(-al, 0); c.insert(0, np.vstack([p0[None], teardrop(q0, d0, q1, d1, 4.2), p1[None]]))
+    c = [dedupe(x, .12) for x in c]
+    if cost(c[0]) > math.radians(13): c += [dedupe(bez(p0, p0 + d0 * D * u, p1 - d1 * D * v, p1, 4), .12) for u in (.2, .35, .5, .7, 1.) for v in (.2, .35, .5, .7, 1.)]; return min(c, key=cost)
+    return c[0]
 def polys(g):
     if g.is_empty: return []
     if g.geom_type == 'Polygon': return [g]
@@ -328,6 +361,13 @@ class Compiler:
                     if (e['a'] not in self.bnd and all(q['ow'] and q['a'] == e['a'] for q in ia)) or (e['b'] not in self.bnd and all(q['ow'] and q['b'] == e['b'] for q in ib)):
                         self.kill(e, 'source/sink'); ch = 1
             if ch: continue
+            if self.cfg.get('drop_openings'):   # median openings right next to a signalised junction: u-turns are made at the junction
+                sg = [self.N[n] for n, t in self.NT.items() if t.get('highway') == 'traffic_signals']
+                for e in self.edges:
+                    if e['L'] > 32 or e['ring'] or len(self.inc[e['a']]) != 3 or len(self.inc[e['b']]) != 3: continue
+                    A = [q for q in self.inc[e['a']] if q is not e]; B = [q for q in self.inc[e['b']] if q is not e]
+                    if all(q['ow'] for q in A + B) and len({q['name'] for q in A + B}) == 1 and A[0]['name'] and not set(map(id, A)) & set(map(id, B)) and any(math.hypot(*(p - self.N[e['a']])) < 70 for p in sg): self.kill(e, 'opening'); ch = 1; break
+            if ch: continue
             # weak component
             comp = {}; best = None
             for n in list(self.inc):
@@ -407,7 +447,7 @@ class Compiler:
             sigc = self.signal_clusters() if rnd else set()
             for e in sorted(ext, key=lambda e: e['path'].L - tr[(e['id'], 'a')] - tr[(e['id'], 'b')]):
                 rem = e['path'].L - tr[(e['id'], 'a')] - tr[(e['id'], 'b')]; a, b = find(e['a']), find(e['b'])
-                sg2 = a in sigc and b in sigc and e['rank'] >= 5; lim = 16 if sg2 else 13 if e['rank'] >= 4 else 9
+                sg2 = a in sigc and b in sigc and e['rank'] >= 2.5; lim = (19 if e['rank'] >= 5 else 15) if sg2 else 13 if e['rank'] >= 4 else 9
                 if rem >= 24: break
                 if rem >= lim: continue
                 if not isj(e['a']) or not isj(e['b']): continue
@@ -415,7 +455,7 @@ class Compiler:
                     if not e.get('int'): e['int'] = True; merged = 1
                     continue
                 pts = np.array(nodes[a] + nodes[b]); dia = max(np.ptp(pts[:, 0]), np.ptp(pts[:, 1]))
-                if dia > (150 if sg2 else 115 if e['rank'] >= 4 else 65): self.warn['cluster-too-big'] += 1; e['short'] = True; continue
+                if dia > (150 if sg2 or (rem < 5 and e['rank'] >= 5) or (rem < 6 and (a in ring or b in ring)) else 115 if e['rank'] >= 4 else 65): self.warn['cluster-too-big'] += 1; e['short'] = True; continue
                 par[b] = a; nodes[a] += nodes.pop(b); e['int'] = True; merged = 1
                 if b in ring: ring.discard(b); ring.add(a)
             if not merged and rnd: break
@@ -656,7 +696,7 @@ class Compiler:
                  speed=min(a['speed'], b['speed']), P=Path(pts), left=None, right=None, next=[b['id']], prev=[a['id']], turn=k, arrows=None, group=None, stop=None, yields=[], frm=a, to=b)
         self.nl += 1; self.lanes.append(l); a['next'].append(l['id']); b['prev'].append(l['id']); return l
     def link_lanes(self, jid, a, b, k):
-        A, B = a['P'], b['P']; return self.conn(jid, a, b, k, connect(A.p[-1], A.dir(A.L, .8), B.p[0], B.dir(0, .8)))
+        A, B = a['P'], b['P']; return self.conn(jid, a, b, k, best_curve(A.p[-1], A.dir(A.L, .8), B.p[0], B.dir(0, .8)))
     # ---- junctions --------------------------------------------------------------------
     def build_junctions(self):
         self.restrictions(); self.sig = self.signal_clusters()
@@ -668,7 +708,7 @@ class Compiler:
             if len(arms) == 1 and not self.internal[c]:
                 a = arms[0]; IL, OL = self.in_lanes(a), self.out_lanes(a); J['deadEnd'] = True
                 for l, o in zip(IL, OL):
-                    d = l['P'].dir(l['P'].L); conns.append(self.conn(jid, l, o, 'uturn', teardrop(l['P'].p[-1], d, o['P'].p[0], o['P'].dir(0), 4.2)))
+                    d = l['P'].dir(l['P'].L); conns.append(self.conn(jid, l, o, 'uturn', best_curve(l['P'].p[-1], d, o['P'].p[0], o['P'].dir(0))))
             elif c in self.rings: conns = self.ring_junction(jid, c, arms); J['roundabout'] = True
             else:
                 sg = c in self.sig and len(arms) > 2; M = self.movements(c, arms); J['_M'] = M; ass = []
@@ -741,7 +781,7 @@ class Compiler:
             for i in range(n):
                 t0 = ev[i][0]; t1 = ev[(i + 1) % n][0]; g = (t1 - t0) % per or per; k = max(2, int(g / .06))
                 pts = [rp_((t0 + g * q / k) * sgn, offs[r]) for q in range(k + 1)]
-                l = dict(id=self.nl, road=None, junction=jid, dir=1, idx=r, n=nr, kind='mixed', width=w, speed=30, P=Path(pts), left=None, right=None, next=[], prev=[], turn='through', arrows=None, group=None, stop=None, yields=[], ring=True, frm=None, to=None)
+                l = dict(id=self.nl, road=None, junction=jid, dir=1, idx=r, n=nr, kind='mixed', width=w, speed=30, P=Path(smooth(dedupe(np.array(pts), .6))), left=None, right=None, next=[], prev=[], turn='through', arrows=None, group=None, stop=None, yields=[], ring=True, frm=None, to=None)
                 self.nl += 1; self.lanes.append(l); segs[r][i] = l; conns.append(l)
             for i in range(n): a, b = segs[r][i], segs[r][(i + 1) % n]; a['next'].append(b['id']); b['prev'].append(a['id'])
         for r in range(nr - 1):
@@ -790,7 +830,7 @@ class Compiler:
         if IL and OL:
             for i, l in enumerate(IL):
                 o = OL[min(i, len(OL) - 1)]; A, B = l['P'], o['P']; D = math.hypot(*(A.p[-1] - B.p[0]))
-                q = self.conn(None, l, o, 'uturn', teardrop(A.p[-1], A.dir(A.L), B.p[0], B.dir(0), 4.2) if D < 7.5 else connect(A.p[-1], A.dir(A.L), B.p[0], B.dir(0))); q['edge'] = True
+                q = self.conn(None, l, o, 'uturn', best_curve(A.p[-1], A.dir(A.L), B.p[0], B.dir(0))); q['edge'] = True
             for o in OL:
                 if not o['prev']: o['prev'] = list(OL[0]['prev']); 
         elif IL: self.bout.append(a)
@@ -817,7 +857,7 @@ class Compiler:
                     if 'respawn' not in l and not l['next']: l['respawn'] = o['id']; l['next'].append(o['id'])
                 else:
                     A, B = l['P'], o['P']; p0, d0, p1, d1 = A.p[-1], A.dir(A.L), B.p[0], B.dir(0); D = math.hypot(*(p1 - p0))
-                    pts = teardrop(p0, d0, p1, d1, 4.2) if D < 7.5 else connect(p0, d0, p1, d1)
+                    pts = best_curve(p0, d0, p1, d1)
                     q = self.conn(None, l, o, 'uturn', pts); q['edge'] = True
     # ---- control: conflicts, signals, yields ---------------------------------------------
     def control(self, J):

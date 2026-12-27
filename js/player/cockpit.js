@@ -166,7 +166,7 @@ glass(){const g=patch((u,v)=>glassP(u*2-1,v),40,24),uv=g.attributes.uv,p=g.attri
  if(uRain>.002){float a=age(vU);float dn=uMain>.5?1.:.45;vec3 d=runs(vU,a),b=drops(vU,.0125,a,(.48*uRain+.12)*dn);if(b.z>d.z)d=b;b=drops(vU+3.3,.0068,a,(.40*uRain+.1)*dn);if(b.z>d.z)d=b;
   if(d.z>0.){float y=clamp(-d.y*.75+.35,0.,1.);vec3 q=mix(uRoad,uSky*1.05,smoothstep(.15,.95,y));float rim=dot(d.xy,d.xy);q*=mix(1.,.45,smoothstep(.45,1.,rim));q+=uSky*1.4*smoothstep(.10,.0,length(d.xy-vec2(-.32,.42)));float m=d.z*mix(.50,.86,smoothstep(.1,.9,rim));col=mix(col,q,m/max(m+al,1e-3));al=max(al,m);}
   float film=(1.-smoothstep(0.,.5,a))*.05*uRain+uRain*.045*smoothstep(1.,7.,a);al=max(al,film);}
- if(uMain>.5){float hw=mix(.715,.565,vU.y/.935),ed=min(hw-abs(vU.x),min(vU.y+.004,.935-vU.y));vec2 q=vU/.0042;q.x+=mod(floor(q.y),2.)*.5;float dt=step(length(fract(q)-.5),mix(.48,.12,clamp((ed-.010)/.016,0.,1.)))*step(ed,.026);float px=fwidth(vU.x)/.0042;dt=mix(dt,smoothstep(.028,.010,ed)*.8,smoothstep(.25,.7,px));float fm=max(smoothstep(.0115,.0095,ed),dt);fm=max(fm,smoothstep(.062,.058,abs(vU.x))*smoothstep(.872,.876,vU.y));col=mix(col,vec3(.004),fm);al=max(al,fm);}
+ if(uMain>.5){float hw=mix(.715,.565,vU.y/.935),ed=min(hw-abs(vU.x),min(vU.y+.004,.935-vU.y));vec2 q=vU/.0026;q.x+=mod(floor(q.y),2.)*.5;float px=fwidth(vU.x)/.0026,rd=mix(.46,.10,clamp((ed-.006)/.009,0.,1.));float dt=smoothstep(rd+px*.5,rd-px*.5,length(fract(q)-.5))*step(ed,.015);dt=mix(dt,smoothstep(.015,.006,ed)*.75,smoothstep(.12,.32,px));float fm=max(smoothstep(.0068,.0055,ed),dt);fm=max(fm,smoothstep(.062,.058,abs(vU.x))*smoothstep(.872,.876,vU.y));col=mix(col,vec3(.004),fm);al=max(al,fm);}
  gl_FragColor=vec4(col,al);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

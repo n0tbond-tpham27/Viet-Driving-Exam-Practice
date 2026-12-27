@@ -1,6 +1,9 @@
 // Menu screens. Each: (ui, params) -> {el, back?, update?, dispose?, keys?}
-import { h, btn, icon, stars, vnd } from './dom.js';
+import { h, btn, icon, stars, vnd, penalty } from './dom.js';
 import { drawMap } from './minimap.js';
+import { loadTheory } from './data.js';
+
+const TOPIC = { rules: ['Traffic rules', 'Quy tắc giao thông'], culture: ['Culture, ethics, rescue', 'Văn hóa giao thông'], technique: ['Driving technique', 'Kỹ thuật lái xe'], repair: ['Vehicle and repair', 'Cấu tạo và sửa chữa'], signs: ['Road signs', 'Báo hiệu đường bộ'], situations: ['Junction situations', 'Sa hình'] };
 
 export const TIPS = [
   'Seatbelt on before the engine. The examiner notices.',
@@ -40,6 +43,31 @@ function startLast(ui) {
   const { type, ...d } = l; ui.emit(type, d);
 }
 
+const day = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+// what to do next: each row is a shortcut
+function status(ui) {
+  const sv = ui.ctx.save, done = sv?.get('missions') || {};
+  const next = chaptersOf(ui).flatMap((c) => c.missions).find((m) => !done[m.id]?.stars);
+  const item = (label, value, extra, fn) => btn([h('span.dim', label), h('div', h('b', value), extra ? h('div.dim.sm', extra) : null)], fn, 'stat');
+  const weak = item('Weakest theory topic', 'Not practised yet', 'Answer a few questions to find out.', () => ui.show('theory'));
+  loadTheory(ui).then((api) => {
+    const s = api.stats?.();
+    const key = typeof s?.weakest === 'string' ? s.weakest : s?.weakest?.topic;
+    if (!key || !s.seen) return;
+    const t = s.topics?.[key], n = TOPIC[key] || [key];
+    weak.lastChild.firstChild.replaceChildren(...ui.tx(n[0], n[1]));
+    weak.lastChild.lastChild.textContent = t?.attempts ? `${Math.round((t.right / t.attempts) * 100)}% right so far` : '';
+  }).catch((e) => console.warn('ui stats', e));
+  const yard = sv?.get('yard'), last = sv?.get('lastYard');
+  const f = ui.ctx.settings?.get('examFormat') === '2027' ? '2027' : 'current';
+  const date = sv?.get('examDate'), days = date ? Math.ceil((new Date(date + 'T00:00') - Date.now()) / 864e5) : null;
+  return h('div.rows',
+    next ? item('Next mission', ui.tx(next.title || next.id, next.titleVi), null, () => ui.emit('startMission', { id: next.id })) : item('Campaign', 'All missions have stars', 'Go back for three each.', () => ui.show('campaign')),
+    weak,
+    item('Last full yard exam', last ? `${last.score} points, ${last.passed ? 'passed' : 'failed'}` : 'Not taken yet', yard?.runs ? `Best pass ${yard.best || '-'}. Passed ${yard.passes} of ${yard.runs}.` : 'Pass mark 80 out of 100.', () => ui.show('yard')),
+    item('Your exam', days != null && days >= 0 ? `${day(date)}, in ${days} day${days === 1 ? '' : 's'}` : 'No date set', f === '2027' ? '50 theory questions (2027 format)' : '30 theory questions (current format)', () => ui.show('onboard', { step: 2 })));
+}
+
 function home(ui) {
   const about = h('p.about');
   const row = (label, vi, desc, fn) => {
@@ -56,15 +84,12 @@ function home(ui) {
     row('Theory', 'Lý thuyết', 'Question practice, timed mock exam, sign trainer.', () => ui.show('theory')),
     row('Free drive', 'Lái tự do', 'Pick a district, the weather and how bad the traffic is.', () => ui.show('free')),
   ];
-  const d = ui.ctx.save?.get('examDate');
-  const days = d ? Math.ceil((new Date(d + 'T00:00') - Date.now()) / 864e5) : null;
   const el = h('div.screen.home',
     h('div.left', h('div.brand', h('h1', 'LÁI XE'), h('div', h('h3', 'Class B'), h('div.dim', 'Ho Chi Minh City'))), h('div.gantry', h('div', rows))),
-    h('div.right', about,
-      days != null && days >= 0 ? h('p', `Exam in ${days} day${days === 1 ? '' : 's'}.`) : null,
+    h('div.right', about, status(ui),
       h('div.grow'),
       h('div.panel.col', h('div', 'Licence points (practice)'), dots(points(ui)), h('div.dim.sm', `${points(ui)} of 12 left`)),
-      h('div.btns', btn('My licence', () => ui.show('licence')), btn('Settings', () => ui.show('settings')), btn('Wheel setup', () => ui.show('wheel')))));
+      h('div.btns', btn('My licence', () => ui.show('licence')), btn('Settings', () => ui.show('settings')), btn('Wheel setup', () => ui.show('wheel')), btn('Credits', () => ui.show('credits')))));
   return { el };
 }
 
@@ -85,10 +110,10 @@ function campaign(ui) {
 
 function yard(ui) {
   const info = h('p.note', 'Full exam: all tests in order, scored from 100.');
-  const best = ui.ctx.save?.get('yard') || {};
+  const tries = ui.ctx.save?.get('yard')?.steps || {};
   const full = btn('Start the full exam', () => ui.emit('startYard', { step: 'full' }), 'pri', { 'data-autofocus': '' });
   const cards = yardSteps(ui).map((s) => {
-    const b = btn([h('div.n', `Bài ${s.n}`), h('div', ui.tx(s.title, s.titleVi)), best[s.n] ? h('div.dim.sm', 'passed') : null], () => ui.emit('startYard', { step: s.n }), 'card');
+    const b = btn([h('div.n', `Bài ${s.n}`), h('div', ui.tx(s.title, s.titleVi)), tries[s.n] ? h('div.dim.sm', tries[s.n].clean ? `clean ${tries[s.n].clean} of ${tries[s.n].tries}` : `${tries[s.n].tries} tries, not clean yet`) : null], () => ui.emit('startYard', { step: s.n }), 'card');
     b.onfocused = () => { info.textContent = s.text || `Practise test ${s.n} on its own. No pressure, some penalties.`; };
     return b;
   });
@@ -144,43 +169,75 @@ function settings(ui) {
 
 function free(ui) {
   const s = ui.ctx.settings, maps = mapsOf(ui);
-  let map = ui.ctx.save?.get('freeMap') || maps[0]?.id;
-  if (!maps.some((m) => m.id === map)) map = maps[0]?.id;
-  const canvas = h('canvas', { width: 640, height: 640, style: 'width:100%;height:100%;object-fit:contain;min-height:0' });
-  let alive = true;
-  const preview = async (id) => {
-    canvas.getContext('2d').clearRect(0, 0, 640, 640);
-    try {
-      const json = await (ui.ctx.assets ? ui.ctx.assets.json(`data/maps/${id}.json`) : (await fetch(new URL(`../../data/maps/${id}.json`, import.meta.url))).json());
-      if (alive && map === id) await drawMap(canvas, json);
-    } catch { /* preview only */ }
+  if (!maps.length) maps.push({ id: 'd7', name: 'District 7', nameVi: 'Quận 7' });
+  let map = ui.ctx.save?.get('freeMap');
+  if (!maps.some((m) => m.id === map)) map = maps[0].id;
+  let spawn = ui.ctx.save?.get('freeSpawn'), spawns = [], base = null, alive = true;
+  const canvas = h('canvas.pick', { width: 900, height: 900, role: 'img', 'aria-label': 'District map with start points' });
+  const list = h('div.col.grow.scroll'), about = h('div.dim.sm');
+  const go = () => ui.emit('freeDrive', { map, spawn, time: s?.get('time') || 'day', weather: s?.get('weather') || 'clear', density: s?.get('trafficDensity') ?? .6 });
+  const drive = btn('Drive', go, 'pri');
+  const draw = () => {
+    const g = canvas.getContext('2d');
+    g.clearRect(0, 0, 900, 900);
+    if (!base) return;
+    g.drawImage(base.image, 0, 0);
+    spawns.forEach((p, i) => {
+      const [x, y] = base.at(p.x, p.z), on = p.id === spawn;
+      g.beginPath(); g.arc(x, y, on ? 26 : 17, 0, 7);
+      g.fillStyle = on ? '#ffcc00' : '#0b4ea2'; g.strokeStyle = on ? '#111' : '#fff'; g.lineWidth = 4; g.fill(); g.stroke();
+      g.fillStyle = on ? '#111' : '#fff'; g.font = `700 ${on ? 30 : 22}px 'LX Sign', sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(String(i + 1), x, y + 1);
+    });
   };
-  const list = maps.map((m) => {
-    const b = btn([h('div.n', m.name || m.id), m.nameVi && m.nameVi !== m.name ? h('div.vi', m.nameVi) : null], () => go(), 'card');
-    b.onfocused = () => { map = m.id; ui.ctx.save?.set('freeMap', m.id); preview(m.id); };
-    if (m.id === map) b.setAttribute('data-autofocus', '');
-    return b;
-  });
-  const go = () => ui.emit('freeDrive', { map, time: s?.get('time') || 'day', weather: s?.get('weather') || 'clear', density: s?.get('trafficDensity') ?? .6 });
+  const select = (id) => { spawn = id; ui.ctx.save?.set('freeSpawn', id); draw(); };
+  canvas.onclick = (e) => {
+    if (!base) return;
+    const r = canvas.getBoundingClientRect(), k = Math.min(r.width, r.height) / 900;
+    const x = (e.clientX - r.left - (r.width - 900 * k) / 2) / k, y = (e.clientY - r.top - (r.height - 900 * k) / 2) / k;
+    let best = -1, bd = 1e9;
+    spawns.forEach((p, i) => { const [a, b] = base.at(p.x, p.z), d = Math.hypot(a - x, b - y); if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) ui.focus(list.children[best]);
+  };
+  const load = async (id) => {
+    map = id; ui.ctx.save?.set('freeMap', id); base = null; spawns = []; list.textContent = ''; draw();
+    try {
+      const url = `data/maps/${id}.json`;
+      const json = await (ui.ctx.assets ? ui.ctx.assets.json(url) : (await fetch(new URL('../../' + url, import.meta.url))).json());
+      if (!alive || map !== id) return;
+      spawns = json.spawns || [];
+      if (!spawns.some((p) => p.id === spawn)) spawn = spawns[0]?.id;
+      list.append(...spawns.map((p, i) => { const b = btn([h('b', String(i + 1)), p.name || p.id], go, 'opt'); b.style.justifyContent = 'flex-start'; b.onfocused = () => select(p.id); return b; }));
+      about.textContent = json.attribution || '';
+      const picked = spawns.findIndex((p) => p.id === spawn);
+      if (picked >= 0 && ui.screen === 'free') ui.focus(list.children[picked]);
+      const off = document.createElement('canvas'); off.width = off.height = 900;
+      const at = await drawMap(off, json);
+      if (alive && map === id) { base = { image: off, at }; draw(); }
+    } catch (e) { console.warn('ui map', e); about.textContent = 'The map preview did not load. Drive still works.'; }
+  };
+  const many = maps.length > 1 ? optRow('District', maps.map((m) => m.id), () => map, load, (id) => maps.find((m) => m.id === id)?.name || id) : null;
   const page = ui.page('Free drive', 'Lái tự do', [
-    h('div.col', { style: 'width:22%' }, h('div.col.grow.scroll', list.length ? list : h('p', 'No map list found. The default district will load.'))),
-    h('div.col.grow', canvas),
-    h('div.col', { style: 'width:30%' }, h('div.rows',
+    h('div.col', { style: 'width:24%' }, h('h3', 'Start from'), list),
+    h('div.col.grow', many ? h('div.rows', many) : h('div', ui.tx(maps[0].name, maps[0].nameVi)), canvas, about),
+    h('div.col', { style: 'width:26%' }, h('div.rows',
       setting(ui, 'time', 'Time', ['day', 'dusk', 'night']), setting(ui, 'weather', 'Weather', ['clear', 'overcast', 'rain']),
-      setting(ui, 'trafficDensity', 'Traffic', range(0, 1, .1), pct)), h('div.grow'), btn('Drive', go, 'pri')),
+      setting(ui, 'trafficDensity', 'Traffic', range(0, 1, .1), pct)), h('div.grow'), drive),
   ]);
+  drive.setAttribute('data-autofocus', '');
+  queueMicrotask(() => load(map));
   page.dispose = () => { alive = false; };
   return page;
 }
 
 function licence(ui) {
   const sv = ui.ctx.save, lic = ui.ctx.rules?.licence || sv?.get('licence') || { points: 12, fines: 0 };
-  const stats = sv?.get('stats') || {}, exams = sv?.get('exams') || [], missions = Object.values(sv?.get('missions') || {});
+  const stats = sv?.get('stats') || {}, yard = sv?.get('yard') || {}, theory = sv?.get('theory')?.history || [], exams = [...(sv?.get('exams') || []), ...theory], missions = Object.values(sv?.get('missions') || {});
   const card = h('div.gplx',
     h('div', h('h3', 'GIẤY PHÉP LÁI XE'), h('div.vi', 'Driver\u2019s licence, practice copy')),
     h('div', { style: 'display:flex;gap:1.2em' }, h('div.num', { style: 'font-size:4em' }, 'B'), h('div', h('div', 'Holder: learner'), h('div', 'Issued: your own computer'), h('div.num', { style: 'font-size:1.5em' }, `${lic.points} / 12 points`))),
     h('div.grow'), dots(lic.points));
-  const rows = [['Fines you would have paid', vnd(lic.fines || 0)], ['Distance driven', (stats.km || 0).toFixed(1) + ' km'], ['Time behind the wheel', Math.round((stats.time || 0) / 60) + ' min'], ['Stars earned', String(missions.reduce((a, m) => a + (m.stars || 0), 0))], ['Exams taken', String(exams.length)], ['Exams passed', String(exams.filter((e) => e.passed).length)]];
+  const rows = [['Fines you would have paid', vnd(lic.fines || 0)], ['Distance driven', (stats.km || 0).toFixed(1) + ' km'], ['Time behind the wheel', Math.round((stats.time || 0) / 60) + ' min'], ['Stars earned', String(missions.reduce((a, m) => a + (m.stars || 0), 0))], ['Exams taken', String(exams.length + (yard.runs || 0))], ['Exams passed', String(exams.filter((e) => e.passed).length + (yard.passes || 0))]];
   const reset = btn('Restore 12 points', () => { const l = { points: 12, fines: 0 }; sv?.set('licence', l); if (ui.ctx.rules?.licence) Object.assign(ui.ctx.rules.licence, l); ui.show('licence'); }, 'danger');
   return ui.page('My licence', 'Giấy phép lái xe', [
     h('div.col', card, h('div.btns', reset)),
@@ -212,6 +269,7 @@ function why(ui, { violation: v = {} } = {}) {
   const el = h('div.screen.over', { style: 'align-items:center;justify-content:center' },
     h('div.panel.col', { style: 'max-width:44em' }, h('h2', ui.tx(v.title || v.code, v.titleVi)),
       h('p', v.explain || 'No explanation on file.'), v.article ? h('p.dim', v.article) : null,
+      penalty(v) ? h('p', penalty(v)) : null,
       h('div.btns', btn('Back to driving', resume, 'pri', { 'data-autofocus': '' }))));
   return { el, back: resume };
 }
@@ -222,6 +280,41 @@ function suspended(ui) {
     h('div.panel.col', { style: 'max-width:36em' }, h('h2', 'No licence points left'), h('p', 'On a real licence you would now be off the road until you pass a knowledge check. Here it is ten questions, eight to pass.'),
       h('div.btns', btn('Take the quiz', () => ui.show('quiz', { mode: 'restore' }), 'pri', { 'data-autofocus': '' }), btn('Main menu', quit))));
   return { el, back: quit };
+}
+
+// credit files are our own markdown: headings, paragraphs and tables, rendered as text only
+function markdown(text) {
+  const out = [];
+  let table = null;
+  const inline = (t) => t.replace(/\*\*|`/g, '').replace(/\[([^\]]*)\]\(([^)]*)\)/g, '$1 ($2)');
+  for (const line of text.split('\n')) {
+    if (line.startsWith('|')) {
+      if (/^\|[\s:|-]+$/.test(line)) continue;
+      if (!table) out.push((table = h('table.tbl.sm')));
+      table.append(h('tr', line.slice(1).replace(/\|\s*$/, '').split('|').map((c) => h('td', inline(c.trim())))));
+      continue;
+    }
+    table = null;
+    if (line.trim()) out.push(line.startsWith('#') ? h('h3', inline(line.replace(/^#+\s*/, ''))) : h('p.sm', inline(line)));
+  }
+  return out;
+}
+function credits(ui) {
+  const block = (title) => h('div.col.panel', { tabindex: '-1', 'data-nav': '', style: 'flex:none;border:2px solid transparent;overflow-wrap:anywhere' }, h('h2', title));
+  const map = block('Maps'), models = block('3D models'), tex = block('Textures and sky'), audio = block('Sound'), type = block('Fonts and engine');
+  const fill = async (el, path) => {
+    try { const r = await fetch(new URL('../../' + path, import.meta.url)); if (!r.ok) throw new Error(r.status); el.append(...markdown(await r.text())); }
+    catch { el.append(h('p.dim', `Missing: ${path}`)); }
+  };
+  fill(models, 'assets/models/CREDITS.md'); fill(tex, 'assets/tex/CREDITS.md'); fill(audio, 'assets/audio/CREDITS.md');
+  type.append(h('p', 'Be Vietnam Pro and Barlow Condensed, SIL Open Font License. three.js, MIT licence.'));
+  (async () => {
+    for (const m of mapsOf(ui).length ? mapsOf(ui) : [{ id: 'd7', name: 'District 7' }]) {
+      try { const j = await (await fetch(new URL(`../../data/maps/${m.id}.json`, import.meta.url))).json(); map.append(h('p', `${m.name || m.id}: ${j.attribution || 'no attribution recorded'}`)); } catch { /* map absent */ }
+    }
+    map.append(h('p.sm.dim', 'OpenStreetMap data: openstreetmap.org/copyright'));
+  })();
+  return ui.page('Credits', 'Nguồn tư liệu', h('div.col.grow.scroll', map, models, tex, audio, type));
 }
 
 function loading(ui, { progress, label } = {}) {
@@ -271,4 +364,4 @@ function onboard(ui, { step = 0 } = {}) {
   return { el, back };
 }
 
-export const menus = { home, title: home, campaign, yard, road, settings, settings2, free, licence, pause, why, loading, onboard, suspended };
+export const menus = { home, title: home, campaign, yard, road, settings, settings2, free, licence, pause, why, loading, onboard, suspended, credits };

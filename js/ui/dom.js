@@ -32,6 +32,11 @@ export const stars = (n = 0, of = 3) => h('div.stars', { 'aria-label': `${n} of 
   Array.from({ length: of }, (_, i) => { const s = icon('star'); if (i >= n) s.style.opacity = .22; return s; }));
 export const vnd = (n) => (n == null ? '' : Math.round(n).toLocaleString('vi-VN') + ' ₫');
 export const fineText = (a, b) => a == null ? '' : (b && b !== a ? `${vnd(a)} – ${vnd(b)}` : vnd(a));
+// fine and points text; figures the law research could not confirm say so
+export const penalty = (v) => {
+  const t = [fineText(v.fineMin || null, v.fineMax), v.points ? `−${v.points} licence points` : ''].filter(Boolean).join(', ');
+  return t && v.verified === false ? `${t} (unconfirmed)` : t;
+};
 export const btn = (label, fn, cls = '', extra = {}) => h('button.btn', { type: 'button', 'data-nav': '', class: cls, onclick: fn, ...extra }, label);
 // sign that best pictures a violation code
 export const VIOLATION_SIGN = { no_entry: 'P.102', wrong_way: 'P.102', overtake_prohibited: 'P.125', overtake_right: 'P.125', illegal_stop: 'P.130', illegal_park: 'P.131a', red_light: 'W.209', yellow_light: 'W.209', stop_line: 'W.209', railway: 'W.210', speeding_5_10: 'P.127', speeding_10_20: 'P.127', speeding_20_35: 'P.127', speeding_35: 'P.127' };

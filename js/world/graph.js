@@ -74,7 +74,7 @@ export class LaneGraph {
     const cx = Math.floor((x - this.x0) / CELL), cz = Math.floor((z - this.z0) / CELL);
     if (cx < 0 || cz < 0 || cx >= this.w || cz >= this.h) return null;
     const c = cz * this.w + cx, S = this.seg, hint = hintLaneId != null ? this.lanes.get(hintLaneId) : null;
-    let bs = 1e9, bl = -1, bk = 0, bt = 0, blat = 0, bd = 0;
+    let bs = 1e9, bl = -1, bk = 0, bt = 0, blat = 0, bd = 0, rs = 1e9, rk = -1;
     for (let q = this.cellStart[c], e = this.cellStart[c + 1]; q < e; q++) {
       const k = this.items[q], o = k * 6, dx = S[o + 2], dz = S[o + 3], px = x - S[o], pz = z - S[o + 1], L = S[o + 4];
       const u = px * dx + pz * dz, t = u < 0 ? 0 : u > L ? L : u, ex = px - t * dx, ez = pz - t * dz, d = Math.sqrt(ex * ex + ez * ez), l = this.list[this.segLane[k]], hw = l.width / 2;
@@ -82,16 +82,21 @@ export class LaneGraph {
       const over = Math.max(0, d - hw), he = Math.abs(wrap(yaw - S[o + 5]));
       let sc = d + over * 4;
       if (l.junction != null) sc += he * 3.2 + .4; else sc += he > 1.57 ? .05 : 0;
-      if (l.edge) sc += 3;
+      if (l.edge && l.road == null) sc += 3;
       if (u < -.01 || u > L + .01) sc += .3 * Math.abs(u - t); // beyond the segment ends
       if (hint) { if (hint === l) sc -= .6; else if (hint.next.includes(l.id)) sc -= .25; }
+      if (l.road != null && d <= hw + .3 && u >= -.05 && u <= L + .05 && sc < rs) { rs = sc; rk = k; }
       if (sc < bs) { bs = sc; bl = l.i; bk = k; bt = t; blat = pz * dx - px * dz; bd = d; }
     }
     if (bl < 0) return null;
+    // a connector may only win over a road lane inside its junction (keeps wrong-way detection sharp near stop lines)
+    if (rk >= 0 && rk !== bk && this.list[bl].junction != null && this.junctionAt(x, z) === null) {
+      const o = rk * 6, px = x - S[o], pz = z - S[o + 1], u = px * S[o + 2] + pz * S[o + 3]; bk = rk; bl = this.segLane[rk]; bt = u < 0 ? 0 : u > S[o + 4] ? S[o + 4] : u; blat = pz * S[o + 2] - px * S[o + 3]; bd = Math.abs(blat);
+    }
     const l = this.list[bl], r = out || {}, herr = wrap(yaw - S[bk * 6 + 5]);
     r.lane = l; r.laneId = l.id; r.s = l.cum[this.segIdx[bk]] + bt; r.lateral = blat; r.headingErr = herr;
     r.junction = l.junction; r.road = l.road; r.onRoad = bd <= l.width / 2 + .6 || this.junctionAt(x, z) !== null;
-    r.wrongWay = l.junction == null ? Math.abs(herr) > 1.75 && !l.edge : !!l.ring && Math.abs(herr) > 1.75;
+    r.wrongWay = l.junction == null ? Math.abs(herr) > 1.75 && l.road != null : !!l.ring && Math.abs(herr) > 1.75;
     r.distToStop = l.stopS != null ? l.stopS - r.s : Infinity;
     return r;
   }

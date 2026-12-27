@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8>
+<style>body{margin:0;background:#777;font:10px sans-serif;color:#000}#sheet{display:grid;grid-template-columns:repeat(12,78px);gap:2px;padding:4px}#sheet div{text-align:center}#sheet img{max-width:70px;max-height:70px;height:70px;object-fit:contain;display:block;margin:auto}canvas{display:block}body.d3 #sheet{display:none}</style>
+<div id=sheet></div>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+// ?  contact sheet (&from=N&n=M pages it) | --view day / night : 3D signs
+import * as THREE from 'three';
+import { LIST } from '../js/signs/catalog.js';
+import { SignLibrary, signDom } from '../js/signs/signs.js';
+const q = new URLSearchParams(location.search), sheet = document.getElementById('sheet');
+const items = LIST.slice(+q.get('from') || 0, (+q.get('from') || 0) + (+q.get('n') || 999));
+for (const e of items) {
+  const d = document.createElement('div');
+  d.append(signDom(e.code), e.code);
+  sheet.append(d);
+}
+await Promise.all([...sheet.querySelectorAll('img')].map((i) => i.decode().catch(() => console.error('bad image', i.alt))));
+
+window.SHOT = async (view) => {
+  document.body.classList.add('d3');
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(960, 540);
+  document.body.append(renderer.domElement);
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 400);
+  const night = view === 'night';
+  scene.background = new THREE.Color(night ? 0x04060a : 0x9fc4e8);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, night ? 0.06 : 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, night ? 0 : 1.8); sun.position.set(3, 8, 6); scene.add(sun);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x55575a })); scene.add(ground);
+  const lib = new SignLibrary({ renderer, env: { isNight: night }, player: { state: { lowBeam: night } } });
+  await lib.init();
+  const codes = ['P.102', 'P.127', 'W.208', 'W.225', 'R.122', 'P.131a', 'I.423a', 'I.401', 'W.242b', 'R.420'];
+  const list = codes.map((code, i) => ({ code, value: 60, x: -6.3 + i * 1.4, z: -8, yaw: Math.PI, y: 0, sub: code === 'P.131a' ? 'S.503e' : undefined }));
+  list.push({ code: 'R.411', text: 'left|through|through;right', x: 5.5, z: -11, yaw: Math.PI, y: 0 });
+  scene.add(lib.buildInstanced(list), lib.streetPlates([{ text: 'Nguyễn Huệ', x: -2.2, z: -5.5, yaw: Math.PI, y: 0 }, { text: 'Đại lộ Nguyễn Văn Linh', x: 1.6, z: -5.5, yaw: Math.PI, y: 0 }]));
+  camera.position.set(0, 2.2, 1.5); camera.lookAt(0, 2.8, -8);
+  await new Promise((r) => setTimeout(r, 600));
+  renderer.render(scene, camera);
+  window.INFO = renderer.info.render.calls;
+};
+window.READY = true;
+</script>

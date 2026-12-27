@@ -17,8 +17,8 @@ for n, (t, e) in enumerate([
  ('Xuất phát', 'Moving off'), ('Dừng xe nhường đường cho người đi bộ', 'Stop and yield to pedestrians'),
  ('Dừng và khởi hành xe ngang dốc', 'Hill stop and start'), ('Qua vệt bánh xe và đường hẹp vuông góc', 'Wheel tracks and narrow right-angle road'),
  ('Qua ngã tư có đèn tín hiệu giao thông', 'Signalled intersection'), ('Qua đường vòng quanh co', 'S-bend'),
- ('Ghép xe dọc vào nơi đỗ', 'Reverse bay parking'), ('Tạm dừng ở chỗ có đường sắt chạy qua', 'Stop at a railway crossing'),
- ('Thay đổi số trên đường bằng', 'Gear change on the flat'), ('Ghép xe ngang vào nơi đỗ', 'Parallel parking'), ('Kết thúc', 'Finish')], 1):
+ ('Ghép xe dọc vào nơi đỗ', 'Reverse bay parking'), ('Ghép xe ngang vào nơi đỗ', 'Parallel parking'),
+ ('Tạm dừng ở chỗ có đường sắt chạy qua', 'Stop at a railway crossing'), ('Thay đổi số trên đường bằng', 'Gear change on the flat'), ('Kết thúc', 'Finish')], 1):
     vi(f'yard.b{n:02d}', f'Bài thi số {n}: {t}.', f'Exercise {n}: {e}.')
 vi('yard.done', 'Hoàn thành bài thi.', 'Exercise complete.')
 for k, t, e in [

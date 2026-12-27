@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const C=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
-const part=(g,col,r=.7,m=0,p=0,limb=null,L=false)=>{g=g.index?g:g;g.deleteAttribute('uv');const n=g.attributes.position.count,a=new Float32Array(n*3),b=new Float32Array(n*3),c=C(col);for(let i=0;i<n;i++){a.set(c,i*3);b.set([r,m,p],i*3)}g.setAttribute('aCol',new THREE.BufferAttribute(a,3));g.setAttribute('aRM',new THREE.BufferAttribute(b,3));if(L){const l=new Float32Array(n*4);if(limb)for(let i=0;i<n;i++)l.set(limb,i*4);g.setAttribute('aLimb',new THREE.BufferAttribute(l,4))}return g};
+const part=(g,col,r=.7,m=0,p=0,limb=null,L=false)=>{g=g.index?g:g;g.deleteAttribute('uv');const n=g.attributes.position.count,a=new Float32Array(n*3),b=new Float32Array(n*4),c=C(col);for(let i=0;i<n;i++){a.set(c,i*3);b.set([r,m,p,0],i*4)}g.setAttribute('aCol',new THREE.BufferAttribute(a,3));g.setAttribute('aRM',new THREE.BufferAttribute(b,4));if(L){const l=new Float32Array(n*4);if(limb)for(let i=0;i<n;i++)l.set(limb,i*4);g.setAttribute('aLimb',new THREE.BufferAttribute(l,4))}return g};
 const box=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
 const cyl=(r,w,x,y,z,s=14)=>new THREE.CylinderGeometry(r,r,w,s).rotateZ(Math.PI/2).translate(x,y,z);
 const cap=(r,l,x,y,z,rx=0)=>new THREE.CapsuleGeometry(r,l,3,8).rotateX(rx).translate(x,y,z);

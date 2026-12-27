@@ -1,0 +1,4 @@
+#!/bin/sh
+# tools/play.sh out.jpg '{"type":"freeDrive","map":"d7"}' "JS run before the single draw" [quality] [extra query]  — integrated picture without the render loop
+Q=$(node -e 'console.log(encodeURIComponent(process.argv[1]))' "$2")
+cd "$(dirname "$0")/.." && exec node tools/shot.mjs "index.html?hold=1&skip=1&go=$Q&quality=${4:-low}&$5" "$1" --w ${W:-960} --h ${H:-540} --timeout 280 --wait 50 --eval "(async()=>{const t0=performance.now();${3:-LXstep(30)};const t1=performance.now();LXdraw();LXdraw();LX.renderer.getContext().finish();return {logic:Math.round(t1-t0),draw:Math.round(performance.now()-t1),mode:LX.mode,s:LX.player&&{x:LX.player.state.x,z:LX.player.state.z,kmh:LX.player.state.kmh},stats:LX.pipeline?.stats,fatal:document.getElementById('fatal').textContent,out:window.OUT}})()"

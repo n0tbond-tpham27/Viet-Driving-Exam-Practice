@@ -15,6 +15,7 @@ function theory(ui) {
       item(`Mock exam, ${80 - n} questions`, f === '2027' ? 'Bộ 30 câu' : 'Bộ 50 câu', 'The other format, in case your test centre differs.', () => ui.show('quiz', { mode: 'mock', format: f === '2027' ? 'current' : '2027' })),
       item('My mistakes', 'Câu trả lời sai', 'Only the ones you got wrong. They leave when you get them right.', () => ui.show('quiz', { mode: 'mistakes' })),
       item('Sign trainer', 'Biển báo', 'Sixty seconds. Name the sign before it is behind you.', () => ui.show('signs'))),
+    h('p.note', 'The official 2027 question set is not published yet. The 50-question mode uses the current question bank.'),
     h('p.dim.sm', 'Questions are shown in Vietnamese, as at the exam. Press E or the English button to translate where a translation exists.')));
 }
 
@@ -66,6 +67,7 @@ function quiz(ui, params) {
         btn(armed ? `Press again to submit (${answers.filter((a) => a == null).length} unanswered)` : 'Submit exam', submit, 'pri')));
       side.textContent = '';
       side.append(h('div.qnav', exam.questions.map((_, k) => h('button', { type: 'button', 'data-nav': '', class: (answers[k] != null ? 'done ' : '') + (k === i ? 'cur' : ''), onclick: () => go(k) }, String(k + 1)))));
+      if (exam.format === '2027') main.append(h('p.dim.sm', 'Official 2027 questions are not published yet; these come from the current bank.'));
       count.textContent = `${i + 1} of ${exam.questions.length}`;
     } else if (state.reveal) {
       main.append(h('div.note', h('b', state.pick === right(q) ? 'Right.' : 'Wrong.'), ' ', state.explain || q.why || `The answer is ${LETTERS[right(q)]}.`), h('div.btns', btn('Next question', next, 'pri', { 'data-next': '' })));

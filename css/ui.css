@@ -141,6 +141,9 @@
 #lx .quiz{pointer-events:auto}#lx .brief{top:30vh}#lx .quiz .fig{width:3.6em;height:3.6em}
 #lx .obj .box{white-space:pre-line}
 #lx .danger{position:absolute;left:50%;top:40vh;transform:translateX(-50%);background:var(--red);border:3px solid var(--white);text-align:center}
+#lx .stat{width:100%;align-items:flex-start;padding:.45em 1em}#lx .stat>span{width:11em;flex:none;font-size:.85em}
+#lx canvas.pick{flex:1;min-height:0;width:100%;object-fit:contain;cursor:pointer}
+#lx .inset .map{display:none}#lx .inset .toasts{top:32vh;bottom:auto}
 #lx .minimal .map,#lx .minimal .street,#lx .minimal .tells .opt2{display:none}
 #lx [hidden]{display:none!important}
 @media (max-width:800px){#lx .home{flex-direction:column;overflow:auto}#lx .home .left{width:100%;border:0}#lx .body{flex-direction:column;overflow:auto}#lx .side{width:60vw}}
