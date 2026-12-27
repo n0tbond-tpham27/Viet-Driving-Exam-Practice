@@ -6,7 +6,7 @@ import {markLandmarks} from './landmarks.js';
 import {CellStore,CF,LAYER as T,OP,opening,cellSeed,facadePatch,loadFacadeTextures} from '../render/facade.js';
 import {U} from '../render/shared.js';
 import {Kit} from './kit.js';
-import {RoadNames,zoneOf,isMain,rowHouse,block,design} from './kit_grammar.js';
+import {RoadNames,zoneOf,isMain,rowHouse,block,design,resetSigns} from './kit_grammar.js';
 export const BASE=.15;
 const STY={shophouse:0,house:0,villa:0,apartment:1,office:2,school:5,mall:6};
 const pick=(a,r)=>a[Math.floor(r()*a.length)];
@@ -16,11 +16,12 @@ const P=(F,u,v,d)=>[F.x+F.tx*u+F.nx*d,BASE+v,F.z+F.tz*u+F.nz*d];
 const shift=(F,d,l=F.l)=>({x:F.x+F.nx*d,z:F.z+F.nz*d,tx:F.tx,tz:F.tz,nx:F.nx,nz:F.nz,l});
 const tx=(G,l,hex,tile=2.6)=>G.bld(l,7,hex,tile);
 function sbox(G,F,u0,u1,v0,v1,d0,d1,back=false,bottom=true){const a=P(F,u0,v0,d0),b=P(F,u1,v0,d0),c=P(F,u1,v0,d1),d=P(F,u0,v0,d1),e=P(F,u0,v1,d0),f=P(F,u1,v1,d0),g=P(F,u1,v1,d1),h=P(F,u0,v1,d1);G.quad(d,c,g,h);G.quad(c,b,f,g);G.quad(a,d,h,e);G.quad(h,g,f,e);if(bottom)G.quad(a,b,c,d);if(back)G.quad(b,a,e,f)}
+const mute=c=>{const r=c>>16&255,g=c>>8&255,b=c&255,l=r*.3+g*.5+b*.2,q=v=>Math.round(l+(v-l)*.62);return q(r)<<16|q(g)<<8|q(b)};
 const ROOFC=[0x9a968e,0xa8a399,0x87847d,0xb0aa9e],TILEC=[0xb0603e,0x9c4a30,0xa65238],METAL=[0x8aa0aa,0xa35a48,0x6a9079,0xaab0b2,0x7590ae,0xb7b2a6];
 
 export function*buildBuildings(c){const{map,ras,b:B,d:Dc}=c,M=c.ctx.materials,cells=new CellStore(),list=map.buildings||[];
 if(M?.facade)for(const v of[false,true]){const m=M.facade({vertexColors:v});if(m.onBeforeCompile!==facadePatch){m.onBeforeCompile=facadePatch;m.customProgramCacheKey=()=>'lx-facade2'+v}}
-const q=c.ctx.settings?.get?.('quality')||'high',kit=c.kit=new Kit(c.ctx,c.group,q);hook(c,kit);markLandmarks(map);const names=new RoadNames(map.roads);let n=0;
+const q=c.ctx.settings?.get?.('quality')||'high',kit=c.kit=new Kit(c.ctx,c.group,q);hook(c,kit);markLandmarks(map);resetSigns();const names=new RoadNames(map.roads);let n=0;
 let texDone=false;loadFacadeTextures().then(()=>{texDone=true});
 for(const bl of list){if(++n%60===0)yield n/list.length*.95;let p=clean(bl.poly||[],.05);if(p.length<3)continue;if(area2(p)<0)p.reverse();const A=area2(p);if(A<4)continue;const lm=bl._lm,kind=lm?.kind||bl.kind;c.col.poly(p,'building');
 const[cx,cz]=centroid(p),seed=hash2(cx,cz),R=rng(1+Math.floor(seed*1e6)),style=STY[kind]??0,G=B.get(cx,cz,'facade',{bld:true});
@@ -42,7 +43,7 @@ const blank=(wall,layer,age,gh)=>({nG:1,nU:1,rows:1,flags:1,wall,wallL:layer,tri
 function flat(G,q,y,l,col,tile=3){let t;try{t=triangulate(q)}catch{return}tx(G,l,col,tile);for(const k of t)G.tri(q[k[0]],q[k[1]],q[k[2]],BASE+y,1,0)}
 function parapet(G,E,v,ph,wallC,wl,cap){const pw=.13;for(const F of E){if(F.l<.5)continue;tx(G,wl,wallC);G.quad(P(F,0,v,0),P(F,F.l,v,0),P(F,F.l,v+ph,0),P(F,0,v+ph,0));G.quad(P(F,F.l,v,-pw),P(F,0,v,-pw),P(F,0,v+ph,-pw),P(F,F.l,v+ph,-pw));tx(G,2,cap);if(F.d<40)sbox(G,F,-.02,F.l+.02,v+ph,v+ph+.07,-pw-.03,.05);else G.quad(P(F,0,v+ph,0),P(F,F.l,v+ph,0),P(F,F.l,v+ph,-pw),P(F,0,v+ph,-pw))}}
 /** hip or gable roof over a quad footprint, ridge parallel to edge F */
-function pitched(G,p,y,F,rise,layer,col,hip,wallC,over=.45){const i=p.length===4?[0,1,2,3].reduce((b,k)=>{const f=frame(p[(k+1)%4],p[k]),d=1-(f.nx*F.nx+f.nz*F.nz);return d<b[1]?[k,d]:b},[0,9])[0]:0;const q=offset(p,over,true),a=q[(i+1)%4],b=q[i],cc=q[(i+3)%4],d=q[(i+2)%4],mid=(u,v)=>[(u[0]+v[0])/2,(u[1]+v[1])/2];let m=mid(a,d),n=mid(b,cc);const dep=Math.hypot(d[0]-a[0],d[1]-a[1]),L=Math.hypot(b[0]-a[0],b[1]-a[1]),r=dep*rise,yy=BASE+y-.05;if(hip){const k=Math.min(.46,dep*.5/L);m=[m[0]+(n[0]-m[0])*k,m[1]+(n[1]-m[1])*k];n=[n[0]+(mid(a,d)[0]-n[0])*k,n[1]+(mid(a,d)[1]-n[1])*k]}
+function pitched(G,p,y,F,rise,layer,col,hip,wallC,over=.45){const i=p.length===4?[0,1,2,3].reduce((b,k)=>{const f=frame(p[(k+1)%4],p[k]),d=1-(f.nx*F.nx+f.nz*F.nz);return d<b[1]?[k,d]:b},[0,9])[0]:0;const q=offset(p,-over,true),a=q[(i+1)%4],b=q[i],cc=q[(i+3)%4],d=q[(i+2)%4],mid=(u,v)=>[(u[0]+v[0])/2,(u[1]+v[1])/2];let m=mid(a,d),n=mid(b,cc);const dep=Math.hypot(d[0]-a[0],d[1]-a[1]),L=Math.hypot(b[0]-a[0],b[1]-a[1]),r=dep*rise,yy=BASE+y-.05;if(hip){const k=Math.min(.46,dep*.5/L);m=[m[0]+(n[0]-m[0])*k,m[1]+(n[1]-m[1])*k];n=[n[0]+(mid(a,d)[0]-n[0])*k,n[1]+(mid(a,d)[1]-n[1])*k]}
 const V=(s,h)=>[s[0],yy+h,s[1]],A1=V(a,0),B1=V(b,0),C1=V(cc,0),D1=V(d,0),M1=V(m,r),N1=V(n,r),sl=Math.hypot(dep/2,r);const face=(...v)=>{const e=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],l=Math.hypot(...e)||1;tx(G,layer,col,2.6);const t=v.length===3?[v[0],v[1],v[2],v[2]]:v;const g=[v[2][0]-v[0][0],v[2][1]-v[0][1],v[2][2]-v[0][2]];let nn=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];const nl=Math.hypot(...nn)||1;nn=nn.map(x=>x/nl);const uv=w=>[(w[0]-v[0][0])*e[0]/l+(w[2]-v[0][2])*e[2]/l,w[1]>yy+.1?sl:0];const s0=t.map(w=>G.v(w[0],w[1],w[2],...nn,...uv(w)));G.t(s0[0],s0[1],s0[2]);if(v.length===4)G.t(s0[0],s0[2],s0[3])};
 face(A1,B1,N1,M1);face(C1,D1,M1,N1);if(hip){face(B1,C1,N1);face(D1,A1,M1)}else{const g=(u,w,m2)=>{const e=frame(u,w);tx(G,0,wallC);const s0=[V(u,0),V(w,0),V(m2,r)].map((s,k)=>G.v(s[0]-e.nx*over*.9,s[1],s[2]-e.nz*over*.9,e.nx,0,e.nz,k*2,k===2?2:0));G.t(s0[0],s0[1],s0[2])};g(d,a,m);g(b,cc,n)}
 const O=[[A1,B1],[B1,C1],[C1,D1],[D1,A1]];tx(G,2,0xe9e2d2,2.5);for(const[s,e]of O){const dn=w=>[w[0],w[1]-.16,w[2]];if(!hip&&(s===B1||s===D1))continue;G.quad(dn(s),dn(e),e,s)}G.quad([D1[0],D1[1]-.16,D1[2]],[C1[0],C1[1]-.16,C1[2]],[B1[0],B1[1]-.16,B1[2]],[A1[0],A1[1]-.16,A1[2]])}
@@ -50,12 +51,12 @@ const O=[[A1,B1],[B1,C1],[C1,D1],[D1,A1]];tx(G,2,0xe9e2d2,2.5);for(const[s,e]of 
 // ───────────────────────── row houses
 function house(o){const{c,G,p,E,mf,R,h,zone,cx,cz,rn,road,cells,Dc}=o,L=mf.l,quad=p.length===4;let fl=Math.max(1,Math.round((h-1)/3.4));const B=zone==='old'?R:rng(7+Math.floor(hash2(Math.round(cx/70)*7,Math.round(cz/70)*7)*1e6)+rn.length*131);
 if(zone!=='old'&&zone!=='shop')fl=Math.min(3,Math.max(2,fl));if(zone==='shop')fl=Math.max(3,Math.min(5,3+Math.floor(B()*2.4)));
-const main=isMain(rn,road?.width||0),s=rowHouse({L,fl,zone,main,d:mf.d,R,B}),pmh=s.pmh;fl=s.fl;
+const has3d=mf.d<30,main=isMain(rn,road?.width||0),s=rowHouse({L,fl,zone,main,d:mf.d,R,B}),pmh=s.pmh;fl=s.fl;
 // the top storey of many tube houses steps back behind a terrace
 const setb=quad&&!pmh&&fl>=3&&mf.d<30&&R()<.45?1.5+R()*1.8:0,roofK=quad?(pmh?(zone==='shop'?(B()<.35?'hip':'flat'):'tile'):fl<=2&&R()<.42?(R()<.6?'metal':'tile'):'flat'):'flat';
 const body=setb?{...s,fl:fl-1,H:s.gh+(fl-2)*s.st,hdr:{...s.hdr,rows:Math.max(1,fl-2)},cells:s.cells.slice(0,s.nG+Math.max(1,fl-2)*s.nU)}:s,Hb=body.H;
-const raw=!pmh&&R()<.42,pw=pmh?s.wall:raw?0xb3ada3:s.wall,pl=pmh?0:raw?(R()<.16?T.brick:T.concrete):R()<.5?T.weathered:0;let bk=null;const side={fl:body.fl,st:s.st,H:Hb,hdr:blank(pw,pl,Math.min(1,s.age+.25),s.gh)};
-for(const F of E){if(F===mf){F.off=wall(o,F,body,0);continue}if(F.front&&F.d<9&&F.l>3){const t=rowHouse({L:F.l,fl:body.fl,zone,main:false,d:99,R,B});const q={...t,gh:s.gh,st:s.st,fl:body.fl,H:Hb,shop:false,bal:false,hdr:{...t.hdr,wall:s.wall,wallL:s.hdr.wallL===T.tile?0:s.hdr.wallL,trim:s.trim,gh:s.gh,ground:s.wall,groundL:0,frame:s.frame,rows:Math.max(1,body.fl-1),age:s.age}};q.cells=t.cells.map((k,i)=>i<t.nG?[1,k[1],0,0]:[k[0]===3||k[0]===5?1:k[0],k[1],k[2]&~(CF.BALC|CF.PLANT|CF.CLOTH),0]);F.off=wall(o,F,q,0);F.spec=q;continue}
+const raw=!pmh&&R()<.42,pw=pmh?s.wall:raw?0xb3ada3:s.wall,pl=pmh?0:raw?(R()<.16?T.brick:T.concrete):R()<.5?T.weathered:0;let bk=null;const side={fl:body.fl,st:s.st,H:Hb,hdr:blank(pw,pl,pmh?s.age*.8:Math.min(1,s.age+.25),s.gh)};
+for(const F of E){if(F===mf){if(!has3d)body.hdr={...body.hdr,flags:body.hdr.flags|4};F.off=wall(o,F,body,0);continue}const back=!F.party&&F.d>=9&&F.l>2.6&&(F.al<-.6||F.l<(pmh?26:14)&&R()<(pmh?.75:.35));if(F.l>3&&F.front&&F.d<9||back){const t=rowHouse({L:F.l,fl:body.fl,zone,main:false,d:99,R,B});const q={...t,gh:s.gh,st:s.st,fl:body.fl,H:Hb,shop:false,bal:false,hdr:{...t.hdr,wall:s.wall,wallL:s.hdr.wallL===T.tile?0:s.hdr.wallL,trim:s.trim,gh:s.gh,ground:s.wall,groundL:0,frame:s.frame,rows:Math.max(1,body.fl-1),age:s.age,flags:has3d?0:4}};q.cells=t.cells.map((k,i)=>i<t.nG?[back?2:1,k[1],0,0]:[back?(i%3?2:0):k[0]===3||k[0]===5?1:k[0],k[1],k[2]&~(CF.BALC|CF.PLANT|CF.CLOTH),0]);F.off=wall(o,F,q,0);F.spec=q;continue}
 bk=wall(o,F,side,0,0,bk)}
 // roof
 if(roofK==='tile'||roofK==='metal')pitched(G,p,Hb,mf,roofK==='tile'?.42:.2,roofK==='tile'?T.rooftile:T.corr,pick(roofK==='tile'?TILEC:METAL,B),pmh&&zone==='villa',pw);
@@ -105,19 +106,20 @@ const w=L-gw-.62;if(w>.4){e('box',F,.3,0,y-.09,w,lo?.75:1.5,.18,mc,0,0,J(),0,0,0
 e('rail',F,L-gw,.06,y-.03,gw-.3,1.75,.05,0,rc,0,J());e('mbox',F,L-gw,.06,y-.02,gw-.3,.75,.03,0,rc,0,J());if(R()<.6)e('box',F,-.08,0,0,.16,1.9,y,mc,0,0,J(),0,0,0,.8)}}
 
 // ───────────────────────── apartments, offices, schools, malls: true footprint, repeating bays
-function big(o,style){const{G,p,E,h,zone,lm,cx,cz,kit,seed,sb,mf}=o,B=rng(31+Math.floor(seed*8e5)),D=design(style,B,zone,h);if(lm?.wall){D.wall=lm.wall;D.accent=lm.accent||D.accent}const stn=[0,3.3,3.8,0,0,3.7,5.4][style],fl=Math.max(1,Math.round((h-D.gh)/stn)+1),fronts=[];let H=h,st=stn;
-for(const F of E){if(F.l<.3)continue;const shops=style!==5&&(F.front||F.d<30)&&F.l>6;const s=block({L:F.l,fl,H:h,style:F.l<2.2?4:style,B,design:D,shops,name:lm});if(F.l<2.2){s.cells=[];s.hdr={...s.hdr,flags:1};s.fl=fl}H=s.H;st=s.st;F.off=wall(o,F,s,style===6?6:style);F.s=s;if(F.l>=2.2&&(F.d<40||h<40))fronts.push([F,s,shops])}
+function big(o,style){const{G,p,E,h,zone,lm,cx,cz,kit,seed,sb,mf}=o,B=rng(31+Math.floor(seed*8e5)),D=design(style,B,zone,h);D.accent=mute(D.accent);if(lm?.wall){D.wall=lm.wall;D.accent=mute(lm.accent||D.accent)}const stn=[0,3.3,3.8,0,0,3.7,5.4][style],fl=Math.max(1,Math.round((h-D.gh)/stn)+1),fronts=[];let H=h,st=stn;
+for(const F of E){if(F.l<.3)continue;const shops=style!==5&&(F.front||F.d<30)&&F.l>6;const s=block({L:F.l,fl,H:h,style:F.l<2.2?4:style,B,design:D,shops,name:lm});if(F.l<2.2){s.cells=[];s.hdr={...s.hdr,flags:1};s.fl=fl}H=s.H;st=s.st;const k3=F.l>=2.2&&(F.d<40||h<40);if(!k3)s.hdr.flags|=4;F.off=wall(o,F,s,style);F.s=s;if(k3)fronts.push([F,s,shops])}
 const accent=D.accent,ex=E.filter(F=>F.l>5);
 if(D.roof==='hip'&&p.length===4)pitched(G,p,H,mf,.3,T.rooftile,pick(TILEC,B),true,D.wall,.7);
-else{flat(G,p,H-.02,2,0x96928a);parapet(G,E,H,style===2?1.5:1.1,D.wall,D.layer,D.trim);const q=offset(p,-Math.min(4,Math.sqrt(area2(p))*.18),true);if(area2(q)>14&&h>11&&p.length<14){tx(G,2,0xb4afa5);for(let i=0;i<q.length;i++){const F=frame(q[(i+1)%q.length],q[i]);G.quad(P(F,0,H,0),P(F,F.l,H,0),P(F,F.l,H+3,0),P(F,0,H+3,0))}flat(G,q,H+3,2,0x8c887f)}}
+else{flat(G,p,H-.02,2,0x96928a);parapet(G,E,H,style===2?1.5:1.1,D.wall,D.layer,D.trim);const q=offset(p,Math.min(4,Math.sqrt(area2(p))*.18),true);if(area2(q)>14&&h>11&&p.length<14){tx(G,2,0xb4afa5);for(let i=0;i<q.length;i++){const F=frame(q[(i+1)%q.length],q[i]);G.quad(P(F,0,H,0),P(F,F.l,H,0),P(F,F.l,H+3,0),P(F,0,H+3,0))}flat(G,q,H+3,2,0x8c887f)}}
 if(style===1){tx(G,0,accent,3);for(const F of ex){const n=Math.max(1,Math.round(F.l/14));for(let i=0;i<=n;i++){const u=Math.max(0,Math.min(F.l-.9,F.l*i/n-.45));sbox(G,F,u,u+.9,0,H+.6,0,.32)}}tx(G,2,D.trim);if(fl>5)for(const F of ex)for(let f=1;f<fl;f+=1)if(f%(fl>14?2:1)===0){const y=D.gh+(f-1)*st;sbox(G,F,.9,F.l-.9,y-.14,y+.05,0,.24)}}
 if(style===2&&h>14){tx(G,2,accent);for(const F of ex)if(D.fin==='v'){const n=Math.max(1,Math.round(F.l/4.8));for(let i=0;i<=n;i++){const u=Math.max(0,Math.min(F.l-.25,F.l*i/n-.12));sbox(G,F,u,u+.25,D.gh,H,0,.45)}}else if(D.fin==='h')for(let f=1;f<=fl;f++){const y=D.gh+(f-1)*st;sbox(G,F,0,F.l,y-.2,y+.12,0,.5)}}
 if(style===6)for(const F of ex){if(F.l<14)continue;const n=Math.max(2,Math.round(F.l/18));for(let i=0;i<n;i++){const k=B(),u=F.l*(i+.12)/n,w=F.l*.72/n,y0=D.gh+.6,y1=H-(k<.5?.6:st*.7);tx(G,k<.55?0:T.granite,k<.33?accent:k<.7?0xe9e7e1:0xb7b9b8,3);sbox(G,F,u,u+w,y0,y1,0,.35+k*.9)}
 tx(G,2,0xd9d9d6);sbox(G,F,0,F.l,D.gh-.25,D.gh+.1,0,F.front?3.2:.5)}
 if(lm?.vault&&p.length<30)vault(G,p,H,lm.accent);
-kit.add({x:mf.x+mf.tx*mf.l/2,z:mf.z+mf.tz*mf.l/2,make:e=>{const R=rng(77+Math.floor(seed*7e5)),J=()=>Math.floor(R()*251),A=o.cells.a;for(const[F,s,shops]of fronts){openings(e,o,F,s,0,h>40?14:20);if(style===5||!shops)continue;const bay=F.l/s.nG,sy=s.hdr.signY,sh=s.hdr.signH;
+kit.add({x:mf.x+mf.tx*mf.l/2,z:mf.z+mf.tz*mf.l/2,make:e=>{const R=rng(77+Math.floor(seed*7e5)),J=()=>Math.floor(R()*251),A=o.cells.a;for(const[F,s,shops]of fronts){openings(e,o,F,s,0,24);if(style===5||!shops)continue;const bay=F.l/s.nG,sy=s.hdr.signY,sh=s.hdr.signH;
 for(let i=0;i<s.nG;i++){const c=(F.off+7+i)*4,id=A[c+3],u=(i+.5)*bay;if(id){const sd=cellSeed(A[c+1],i,0,sb),w=Math.min(bay-.12,sh*4.4);e('signH',F,u-w/2,sy,.0,w,sh,.14,0,0,0,sd,id-1,sd%4?1:0);if(style===1&&R()<.4)e('awF',F,u-bay*.44,sy-.02,.03,bay*.88,.34,1.3,0,pick([0x7a2222,0x23483a,0x2a3f63,0x8a6a3a],R),0,J());if(R()<.2)e('signV',F,u+bay*.5-.07,sy+.1,.2,.12,1.5,.5,0,0,0,J(),16+Math.floor(R()*8),1)}}
 if(style===1){e('box',F,0,sy+sh+.1,0,F.l,.2,1.5,D.trim,0,0,J(),0,0,0,.4);for(let i=0;i<=s.nG;i++)e('boxC',F,Math.max(0,Math.min(F.l-.5,i*bay-.25)),0,0,.5,sy+sh+.1,.42,D.ground,0,0,J(),0,0,5,.2)}
+else if(style===6&&F.l>16)for(let i=0;i<Math.min(4,Math.floor(F.l/16));i++){if(R()<.35)continue;const w=6+R()*5;e('signH',F,F.l*(i+.5)/Math.min(4,Math.floor(F.l/16))-w/2,Math.min(H-w/4-.6,D.gh+1+R()*(H-D.gh)*.5),1.3,w,w/4,.25,0,0,0,J(),32+Math.floor(R()*16),1)}
 else if(style===2)e('box',F,0,D.gh-.35,0,F.l,.25,2.2,0x8d9294,0,0,J(),0,0,0,.3)}}})}
 /** low barrel roof over the bounding rectangle (halls, market) */
 function vault(G,p,y,col){let L=0,F=null;for(let i=0;i<p.length;i++){const f=frame(p[(i+1)%p.length],p[i]);if(f.l>L){L=f.l;F=f}}let a=1e9,b=-1e9,d0=1e9,d1=-1e9;for(const q of p){const u=(q[0]-F.x)*F.tx+(q[1]-F.z)*F.tz,d=(q[0]-F.x)*F.nx+(q[1]-F.z)*F.nz;a=Math.min(a,u);b=Math.max(b,u);d0=Math.min(d0,d);d1=Math.max(d1,d)}const n=12,r=Math.min(9,(d1-d0)*.16);tx(G,T.corr,0xc6cbce,2.4);for(let i=0;i<n;i++){const f=k=>[d1+1-(d1-d0+2)*k/n,y+Math.sin(Math.PI*k/n)*r+.4],[x0,h0]=f(i),[x1,h1]=f(i+1);G.quad(P(F,a-1,h0,x0),P(F,b+1,h0,x0),P(F,b+1,h1,x1),P(F,a-1,h1,x1));G.quad(P(F,b+1,h0-.3,x0),P(F,a-1,h0-.3,x0),P(F,a-1,h1-.3,x1),P(F,b+1,h1-.3,x1))}}

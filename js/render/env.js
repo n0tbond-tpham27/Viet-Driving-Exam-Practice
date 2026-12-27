@@ -12,9 +12,9 @@ const P = {
   dusk: { clear: { sky: 'dusk', L: .34, tint: C(1, .95, .95), sun: 1.5, sunC: C(1, .48, .20), minEl: .16, fog: .0016, exp: 1.35, wet: 0, night: .7 },
     overcast: { sky: 'overcast', L: .20, tint: C(.80, .86, 1.12), sun: .15, sunC: C(.8, .8, 1), minEl: .8, fog: .0022, exp: 1.7, wet: 0, night: .8 },
     rain: { sky: 'overcast', L: .14, tint: C(.70, .84, 1.18), sun: .08, sunC: C(.7, .8, 1), minEl: .8, fog: .0042, exp: 1.9, wet: 1, night: .85 } },
-  night: { clear: { sky: 'proc', L: .020, tint: C(1, 1, 1), sun: .05, sunC: C(.55, .68, 1), minEl: .8, fog: .0018, exp: 1.9, wet: 0, night: 1 },
-    overcast: { sky: 'proc', L: .024, tint: C(1.1, .95, .85), sun: .02, sunC: C(.6, .7, 1), minEl: .9, fog: .0026, exp: 1.9, wet: 0, night: 1 },
-    rain: { sky: 'proc', L: .024, tint: C(1.05, .95, .9), sun: .015, sunC: C(.6, .7, 1), minEl: .9, fog: .0045, exp: 1.9, wet: 1, night: 1 } },
+  night: { clear: { sky: 'proc', L: .011, tint: C(1, 1, 1), sun: .05, sunC: C(.55, .68, 1), minEl: .8, fog: .0018, exp: 1.9, wet: 0, night: 1 },
+    overcast: { sky: 'proc', L: .014, tint: C(1.1, .95, .85), sun: .02, sunC: C(.6, .7, 1), minEl: .9, fog: .0026, exp: 1.9, wet: 0, night: 1 },
+    rain: { sky: 'proc', L: .014, tint: C(1.05, .95, .9), sun: .015, sunC: C(.6, .7, 1), minEl: .9, fog: .0045, exp: 1.9, wet: 1, night: 1 } },
 };
 function procSky(kind) { // equirect float RGBA, row 0 = top. Night city glow, or a plain tropical day when no HDRI is available
   const w = 512, h = 256, d = new Float32Array(w * h * 4), night = kind === 'night', n = U.uNoise.value?.image.data, N = 256;

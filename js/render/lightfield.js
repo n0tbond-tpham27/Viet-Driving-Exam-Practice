@@ -11,7 +11,7 @@ void main(){ vB=iB; vC=iC; vec2 q=position.xy, w; // iA: x,z,dirx,dirz  iB: type
 const FS = /* glsl */`
 varying vec2 vP; varying vec4 vB; varying vec3 vC;
 void main(){ float e;
-  if(vB.x<.5){ float r2=dot(vP,vP), h=vB.z; e=pow(h*h/(h*h+r2),1.7)*smoothstep(1.,.6,sqrt(r2)/vB.y); }
+  if(vB.x<.5){ float r2=dot(vP,vP), h=vB.z; e=pow(h*h/(h*h+r2),1.25)*smoothstep(1.,.6,sqrt(r2)/vB.y); }
   else { float d=vP.y, L=vB.y, wd=.55+d*.17; e=exp(-pow(vP.x/wd,2.))*smoothstep(-.2,5.,d)*pow(max(0.,1.-d/L),1.6); }
   gl_FragColor=vec4(vC*vB.w*e,1.); }`;
 const mk = (n, usage) => {
@@ -36,7 +36,7 @@ export class LightField {
     if (Math.abs(cx - this.lx) > 12 || Math.abs(cz - this.lz) > 12) {       // lamps are static: refill only after moving
       this.lx = cx; this.lz = cz; let n = 0; const R = SIZE / 2 + 34;
       for (const l of this.lamps) { const x = l.x ?? l[0], z = l.z ?? l[1]; if (n >= MAXL) break; if (Math.abs(x - cx) > R || Math.abs(z - cz) > R) continue;
-        const blk = Math.sin(Math.floor(x / 260) * 12.9 + Math.floor(z / 260) * 78.2) * 43758.5; this._put(this.gl, n++, x, z, 0, 0, 0, 30, Math.max(5, (l.y ?? 8) * .95), 2.3, blk - Math.floor(blk) < .6 ? WARM : LED); }
+        const blk = Math.sin(Math.floor(x / 260) * 12.9 + Math.floor(z / 260) * 78.2) * 43758.5; this._put(this.gl, n++, x, z, 0, 0, 0, 30, Math.max(5, (l.y ?? 8) * .95), 5.2, blk - Math.floor(blk) < .6 ? WARM : LED); }
       this._flush(this.gl, n);
     }
     let v = 0; if (st && (st.lowBeam || st.highBeam)) { const sx = -Math.sin(st.yaw), sz = -Math.cos(st.yaw), hl = st.hl || 2.2; this._put(this.gv, v++, st.x + sx * hl, st.z + sz * hl, sx, sz, 1, st.highBeam ? 75 : 42, st.highBeam ? 11 : 9, 2.6, LED); }

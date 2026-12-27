@@ -13,7 +13,7 @@ for(const j of map.junctions)if(j.poly?.length>2)ras.poly(j.poly,S.ASPHALT);
 for(const m of map.medians||[])if(m.poly?.length>2)ras.poly(m.poly,S.MEDIAN);
 // coarse 8 m vegetation grid: open land without a building close by is grass
 const b=map.bounds,nx=Math.ceil((b[2]-b[0])/8)+1,nz=Math.ceil((b[3]-b[1])/8)+1,near=new Uint8Array(nx*nz),m0=new Uint8Array(256);m0[0]=1;
-for(const k of map.buildings||[]){ras.poly(k.poly,S.BLD,m0);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of k.poly){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}const i0=Math.max(0,Math.floor((x0-9-b[0])/8)),i1=Math.min(nx-1,Math.floor((x1+9-b[0])/8)),j0=Math.max(0,Math.floor((z0-9-b[1])/8)),j1=Math.min(nz-1,Math.floor((z1+9-b[1])/8));for(let j=j0;j<=j1;j++)near.fill(1,j*nx+i0,j*nx+i1+1)}
+for(const k of map.buildings||[]){ras.poly(k.poly,S.BLD,m0);const mg=/villa|apartment|office|school/.test(k.kind)?1:9;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of k.poly){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}const i0=Math.max(0,Math.floor((x0-mg-b[0])/8)),i1=Math.min(nx-1,Math.floor((x1+mg-b[0])/8)),j0=Math.max(0,Math.floor((z0-mg-b[1])/8)),j1=Math.min(nz-1,Math.floor((z1+mg-b[1])/8));for(let j=j0;j<=j1;j++)near.fill(1,j*nx+i0,j*nx+i1+1)}
 c.veg=(x,z)=>{const i=Math.floor((x-b[0])/8),j=Math.floor((z-b[1])/8);return i>=0&&j>=0&&i<nx&&j<nz&&near[j*nx+i]===0};c.vegN=[nx,nz]}
 
 /** kerb + pavement along an edge whose carriageway lies LEFT of travel. */
@@ -29,9 +29,10 @@ for(const r of runs){const s=cumLen(r.p),L=s[s.length-1];if(L<.15)continue;
 const w=r.p.map((p,i)=>{const n=r.n[i];for(let k=.3;k<sw;k+=.4)if(road(ras.get(p[0]+n[0]*k,p[1]+n[1]*k)))return Math.max(.25,k-.45);return sw});
 for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],na=r.n[i-1],nb=r.n[i],l=s[i]-s[i-1];if(l<.02)continue;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
 if(paint){const k=Math.max(1,Math.round(l/.8)),G=g.get(mx,mz,'vc',{col:true});for(let j=0;j<k;j++){const t0=j/k,t1=(j+1)/k;G.color(paint[Math.floor((s[i-1]+l*(t0+t1)/2)/.8)&1]);strip(G,M(a,b,t0),M(na,nb,t0),M(a,b,t1),M(na,nb,t1),s[i-1]+l*t0,s[i-1]+l*t1)}}
-else strip(g.get(mx,mz,'curb'),a,na,b,nb,s[i-1],s[i]);
+else strip(g.get(mx,mz,'vc',{col:true}).color(STONE[Math.floor(hash2(mx,mz)*STONE.length)]),a,na,b,nb,s[i-1],s[i]);
 const Qa=q2(a,na,.2),Qb=q2(b,nb,.2);ras.poly([a,b,Qb,Qa],S.SIDEWALK,c.maskNone);
 if(sw>.25&&(w[i]>.25||w[i-1]>.25)){const Q=[Qa,Qb,q2(b,nb,w[i]),q2(a,na,w[i-1])];g.get(mx,mz,'sidewalk').flat(...Q,KH,c.cs,c.sn);ras.poly(Q,S.SIDEWALK,c.maskNone)}}}}
+const STONE=[0xb3afa5,0xaaa69c,0xbab6ac,0xa5a199]; // pale granite / precast kerbs
 const RW=[0xb9342c,0xe4e0d6],YB=[0xe0b020,0x26262a];
 const safeTri=p=>{try{return triangulate(p)}catch{return[]}};
 export function*buildGround(c){const {map,g,cs,sn}=c;c.maskNone=new Uint8Array(256);c.maskNone[0]=1;
@@ -55,7 +56,7 @@ function*interior(c){const {map,ras,g,cs,sn}=c,b=map.bounds,X0=b[0],Z0=b[1],nx=M
 const gap=(x,z)=>{let bare=false;for(let e=0;e<4;e++){const v=ras.get(x+.125+(e&1)*.25,z+.125+(e>>1)*.25);if(road(v)||v===5)return false;if(v===0||v===9)bare=true}return bare};
 const rect=(mat,x0,x1,z0,z1,y)=>{while(x1-x0>1e-6){const e=Math.min(x1,(Math.floor(x0/128+1e-6)+1)*128);g.get((x0+e)/2,(z0+z1)/2,mat).flat([x0,z0],[e,z0],[e,z1],[x0,z1],y,cs,sn);x0=e}},emit=p=>rect(p.g?'grass':'concrete',p.x0,p.x1,p.z0,p.z1,KH-.015);
 for(let j=0;j<nz;j++){const z=Z0+j*CELL2;for(let i=0;i<nx;i++){const x=X0+i*CELL2;let cov=0,rd=0,oth=0,wt=0;for(let k=0;k<16;k++){const v=ras.get(x+(k&3)*.5+.25,z+(k>>2)*.5+.25);if(road(v))rd++;else if(v===5)wt++;else if(v===0||v===9)oth++;else cov++}row[i]=rd+wt===0?(c.veg(x+1,z+1)?3:1):oth||cov?2:0;us[i]=rd?1:0}
-let i=0;const seen=new Set();while(i<nx){if(row[i]&1){const kd=row[i];let e=i;while(e<nx&&row[e]===kd)e++;const k=i+':'+e+':'+kd,p=pend.get(k);if(p&&(z-p.z0)<96)p.z1=z+CELL2;else{if(p)emit(p);pend.set(k,{x0:X0+i*CELL2,x1:X0+e*CELL2,z0:z,z1:z+CELL2,g:kd===3})}seen.add(k);i=e}else{if(row[i]===2){const x=X0+i*CELL2,mt=c.veg(x+1,z+1)?'grass':'concrete';for(let q=0;q<4;q++){let s=-1;for(let k=0;k<=4;k++){const f=k<4&&gap(x+k*.5,z+q*.5);if(f){if(s<0)s=k}else if(s>=0){g.get(x,z,mt).flat([x+s*.5,z+q*.5],[x+k*.5,z+q*.5],[x+k*.5,z+q*.5+.5],[x+s*.5,z+q*.5+.5],KH-.015,cs,sn);s=-1}}}}i++}}
+let i=0;const seen=new Set();while(i<nx){if(row[i]&1){const kd=row[i];let e=i;while(e<nx&&row[e]===kd)e++;const k=i+':'+e+':'+kd,p=pend.get(k);if(p&&(z-p.z0)<96)p.z1=z+CELL2;else{if(p)emit(p);pend.set(k,{x0:X0+i*CELL2,x1:X0+e*CELL2,z0:z,z1:z+CELL2,g:kd===3})}seen.add(k);i=e}else{if(row[i]===2){const x=X0+i*CELL2,mt=us[i]?'sidewalk':c.veg(x+1,z+1)?'grass':'concrete';for(let q=0;q<4;q++){let s=-1;for(let k=0;k<=4;k++){const f=k<4&&gap(x+k*.5,z+q*.5);if(f){if(s<0)s=k}else if(s>=0){g.get(x,z,mt).flat([x+s*.5,z+q*.5],[x+k*.5,z+q*.5],[x+k*.5,z+q*.5+.5],[x+s*.5,z+q*.5+.5],KH-.015,cs,sn);s=-1}}}}i++}}
 for(const[k,p]of pend)if(!seen.has(k)){emit(p);pend.delete(k)}
 i=0;while(i<nx){if(us[i]){let e=i;while(e<nx&&us[e])e++;rect('asphalt',X0+i*CELL2,X0+e*CELL2,z,z+CELL2,-.03);i=e}else i++}
 if(j%60===0)yield}

@@ -66,16 +66,16 @@ function head(out, neck, c, o) {
       if (!c.glasses) { out.push(ell(add(H, [s * .03, .012, -.0815]), [.0135, .0075, .006], 6, 4, 0xe9e4dc, 'vc')); out.push(ell(add(H, [s * .03, .012, -.0865]), [.006, .0068, .003], 5, 3, 0x140d0a, 'gloss')); out.push(ell(add(H, [s * .031, .03, -.084]), [.019, .0035, .006], 6, 3, c.hair, 'vc')); }
       out.push(ell(add(H, [s * .075, -.004, .008]), [.01, .028, .016], 6, 4, c.skin, 'skin'));
     }
-    if (c.glasses) out.push(shell(add(H, [0, .01, 0]), [.079, .055, .098], 12, 2, () => -.36, () => .38, 0x14110f, 'gloss', -1.15, 1.15));
+    if (c.glasses) out.push(shell(add(H, [0, .01, 0]), [.079, .055, .098], 8, 2, () => -.36, () => .38, 0x14110f, 'gloss', -1.15, 1.15));
     if (!o.mask) out.push(ell(add(H, [0, -.062, -.079]), [.022, .006, .008], 6, 3, 0x9a5548, 'skin'));
   }
   if (o.mask && c.mask != null) out.push(shell(add(H, [0, -.05, -.006]), [.074, .062, .1], lod ? 4 : 10, lod ? 2 : 4, () => -1.0, az => .75 - Math.abs(az) * .3, c.mask, 'cloth', -1.35, 1.35));
   if (o.helmet) {
     const S = c.helmetStyle, C = add(H, [0, .028, .006]), R = [.112, .112, .13], hm = c.helmet != null ? 'gloss' : 'helmet', hc = c.helmet ?? 0xffffff;
     const lo = S === 'half' ? az => .02 + .1 * Math.cos(az) : az => { const k = Math.min(1, Math.max(0, (Math.abs(az) - .85) / .5)); return .3 * (1 - k) - .78 * k; };
-    out.push(shell(C, R, lod ? 9 : 18, lod ? 3 : 6, lo, () => 1.55, hc, hm));
-    if (!lod) { out.push(shell(C, R.map(v => v * 1.012), 18, 1, az => lo(az) - .05, az => lo(az) + .07, 0x17181a, 'gloss')); // rubber rim
-      out.push(shell(C, R.map(v => v * .95), 18, 1, az => lo(az) - .02, () => .75, 0x101112, 'vc')); // liner shadow
+    out.push(shell(C, R, lod ? 9 : 15, lod ? 3 : 5, lo, () => 1.55, hc, hm));
+    if (!lod) { out.push(shell(C, R.map(v => v * 1.012), 15, 1, az => lo(az) - .05, az => lo(az) + .07, 0x17181a, 'gloss')); // rubber rim
+      out.push(shell(C, R.map(v => v * .95), 12, 1, az => lo(az) - .02, () => .75, 0x101112, 'vc')); // liner shadow
       out.push(shell(C, R.map(v => v * 1.012), 3, 6, () => .35, () => 1.5, c.helmet ? 0xffffff : 0xb8b8b8, 'gloss', -.16, .16)); // centre stripe
       for (const s of [-1, 1]) out.push(loft([{ c: add(H, [s * .082, .02, .0]), rx: .007, rz: .003 }, { c: add(H, [s * .07, -.06, -.018]), rx: .007, rz: .003 }, { c: add(H, [s * .02, -.118, -.035]), rx: .007, rz: .003 }], 4, 0x151515, 'vc')); }
     if (S === 'half') out.push(shell(add(C, [0, .012, -.03]), [.112, .05, .165], lod ? 4 : 10, lod ? 1 : 2, () => .02, () => .42, 0x1a1b1d, 'gloss', -.85, .85)); // peak
@@ -94,7 +94,7 @@ function torso(out, hip, dir, c, o) { // jacket with hem, belly, chest, sloped s
   const f = [0, dir[2], -dir[1]], L = o.lod, A = (t, z = 0) => add(add(hip, dir, t), f, z), bag = c.style === 'shirt' ? 1 : 1.06;
   const back = f[2] < 0 ? -1 : 1; // f points forward (-z) when f[2]<0
   const R = [{ c: A(-.05), rx: .158 * bag, rz: .118 * bag, sh: .62 }, { c: A(-.03), rx: .166 * bag, rz: .126 * bag, sh: .9 }, { c: A(.02), rx: .155 * bag, rz: .12 * bag, sh: .84 }, { c: A(.12, .006), rx: .146 * bag, rz: .112 * bag }, { c: A(.25, .004), rx: .158 * bag, rz: .117 * bag, sq: .92 }, { c: A(.36, -.004 * back), rx: .17, rz: .115, sq: .88 }, { c: A(.435, -.008), rx: .166, rz: .098, sq: .9 }, { c: A(.478, -.006), rx: .118, rz: .08 }, { c: A(.502), rx: .072, rz: .066, sh: .92 }];
-  out.push(loft(smooth(R, L ? 6 : 15), L ? 7 : 16, 0xffffff, o.jm, { crease: L ? 0 : .012 }));
+  out.push(loft(smooth(R, L ? 6 : 12), L ? 7 : 13, 0xffffff, o.jm, { crease: L ? 0 : .012 }));
   if (L) return;
   if (c.style !== 'sun') out.push(loft([{ c: A(.492), rx: .064, rz: .06, sh: .7 }, { c: A(.53, .006), rx: .069, rz: .066 }, { c: A(.532, .006), rx: .058, rz: .056, sh: .5 }], 12, 0xe0e0e0, o.jm, { caps: false }));
   // zip / placket + pocket welts, laid on the chest front
@@ -103,11 +103,11 @@ function torso(out, hip, dir, c, o) { // jacket with hem, belly, chest, sloped s
   if (c.style !== 'sun') for (const s of [-1, 1]) front(.07, .035, .016, 0x8c8c8c, o.jm, s * .085);
 }
 function arm(out, root, elbow, wrist, side, c, o) {
-  const L = o.lod, sg = L ? 5 : 10, sun = c.style === 'sun', bag = c.style === 'shirt' ? .94 : 1.06, m = o.jm, short = o.short;
+  const L = o.lod, sg = L ? 5 : 8, sun = c.style === 'sun', bag = c.style === 'shirt' ? .94 : 1.06, m = o.jm, short = o.short;
   const d1 = sub(elbow, root), d2 = sub(wrist, elbow);
   const S = [{ c: add(root, [-side * .045, .012, 0]), rx: .05, sh: .8 }, { c: add(root, d1, .06), rx: .064 * bag }, { c: add(root, d1, .5), rx: .053 * bag }, { c: add(elbow, d1, -.08), rx: .05 * bag, sh: .88 }, { c: add(elbow, d2, .08), rx: .049 * bag, sh: .82 }, { c: add(elbow, d2, .5), rx: .043 * bag }, { c: add(elbow, d2, .88), rx: .035 * bag }, { c: add(elbow, d2, .97), rx: sun ? .041 : .038, sh: .72 }];
   if (short) { out.push(loft(smooth(S.slice(0, 4), 6), sg, 0xffffff, m, { crease: .02 })); out.push(loft(smooth([{ c: add(root, d1, .8), rx: .038 }, { c: elbow, rx: .037 }, { c: add(elbow, d2, .35), rx: .036 }, { c: add(elbow, d2, 1.0), rx: .024 }], 7), sg - 1, c.skin, 'skin')); }
-  else out.push(loft(smooth(S, L ? 5 : 13), sg, 0xffffff, m, { crease: L ? 0 : .035 }));
+  else out.push(loft(smooth(S, L ? 5 : 10), sg, 0xffffff, m, { crease: L ? 0 : .035 }));
   return unit(d2);
 }
 function grip(out, h, side, c, o) { // fist closed round a handlebar running along x
@@ -115,36 +115,35 @@ function grip(out, h, side, c, o) { // fist closed round a handlebar running alo
   if (sun) { out.push(ell(add(h, [0, .012, 0]), [.052, .036, .052], o.lod ? 5 : 10, o.lod ? 3 : 5, 0xf0f0f0, o.jm)); if (o.lod) return; }
   if (o.lod) { out.push(ell(add(h, [0, .008, .006]), [.045, .034, .044], 5, 3, col, m)); return; }
   out.push(ell(add(h, [0, .016, .024]), [.042, .021, .042], 9, 5, col, m));
-  for (let k = 0; k < 4; k++) { const x = (k - 1.5) * .0195, q = k === 3 ? .85 : 1; out.push(loft(smooth([{ c: add(h, [x, .024, .0]), rx: .0105 }, { c: add(h, [x, .019, -.028 * q]), rx: .0102 }, { c: add(h, [x, -.004, -.034 * q]), rx: .0095 }, { c: add(h, [x, -.02, -.018 * q]), rx: .0075 }], 5), 5, col, m)); }
+  for (let k = 0; k < 4; k++) { const x = (k - 1.5) * .0195, q = k === 3 ? .85 : 1; out.push(loft(smooth([{ c: add(h, [x, .024, .0]), rx: .0105 }, { c: add(h, [x, .019, -.028 * q]), rx: .0102 }, { c: add(h, [x, -.004, -.034 * q]), rx: .0095 }, { c: add(h, [x, -.02, -.018 * q]), rx: .0075 }], 4), 4, col, m)); }
   out.push(loft([{ c: add(h, [-side * .034, .01, .026]), rx: .012 }, { c: add(h, [-side * .045, -.006, .004]), rx: .0105 }, { c: add(h, [-side * .034, -.018, -.014]), rx: .008 }], 5, col, m));
 }
 function leg(out, hip, knee, ankle, c, o) {
   const L = o.lod, d1 = sub(knee, hip), d2 = sub(ankle, knee), col = c.pants;
-  out.push(loft(smooth([{ c: add(hip, d1, -.08), rx: .08, sh: .8 }, { c: add(hip, d1, .12), rx: .092 }, { c: add(hip, d1, .6), rx: .077 }, { c: add(knee, d1, -.06), rx: .068, sh: .92 }, { c: add(knee, d2, .1), rx: .066, sh: .86 }, { c: add(knee, d2, .5), rx: .06 }, { c: add(knee, d2, .88), rx: .056, sh: .9 }, { c: add(knee, d2, .985), rx: .06, sh: .6 }], L ? 5 : 14), L ? 5 : 11, col, 'pants', { crease: L ? 0 : .03 }));
+  out.push(loft(smooth([{ c: add(hip, d1, -.08), rx: .08, sh: .8 }, { c: add(hip, d1, .12), rx: .092 }, { c: add(hip, d1, .6), rx: .077 }, { c: add(knee, d1, -.06), rx: .068, sh: .92 }, { c: add(knee, d2, .1), rx: .066, sh: .86 }, { c: add(knee, d2, .5), rx: .06 }, { c: add(knee, d2, .88), rx: .056, sh: .9 }, { c: add(knee, d2, .985), rx: .06, sh: .6 }], L ? 5 : 11), L ? 5 : 9, col, 'pants', { crease: L ? 0 : .03 }));
 }
 function shoe(out, a, c, o) { // a = ankle; toes toward -z
   const F = add(a, [0, -.052, 0]);
   if (o.lod) { out.push(loft([{ c: add(F, [0, 0, .06]), rx: .038, rz: .035 }, { c: add(F, [0, .005, -.05]), rx: .044, rz: .035 }, { c: add(F, [0, -.012, -.17]), rx: .03, rz: .018 }], 5, c.shoe, 'cloth')); return; }
-  out.push(loft(smooth([{ c: add(F, [0, .012, .07]), rx: .024, rz: .024 }, { c: add(F, [0, .014, .045]), rx: .036, rz: .04 }, { c: add(F, [0, .014, -.02]), rx: .04, rz: .042 }, { c: add(F, [0, .0, -.09]), rx: .044, rz: .028 }, { c: add(F, [0, -.006, -.15]), rx: .038, rz: .021 }, { c: add(F, [0, -.008, -.178]), rx: .016, rz: .011 }], 9), 9, c.shoe, 'cloth'));
-  out.push(loft([{ c: add(F, [0, -.03, .078]), rx: .025, rz: .011 }, { c: add(F, [0, -.03, .05]), rx: .038, rz: .012 }, { c: add(F, [0, -.03, -.02]), rx: .041, rz: .012 }, { c: add(F, [0, -.029, -.1]), rx: .047, rz: .011 }, { c: add(F, [0, -.026, -.16]), rx: .039, rz: .01 }, { c: add(F, [0, -.024, -.188]), rx: .014, rz: .007 }], 8, c.sole, 'vc'));
-  for (let k = 0; k < 3; k++) out.push(loft([{ c: add(F, [-.024, .036 - k * .008, -.045 - k * .022]), rx: .004 }, { c: add(F, [.024, .036 - k * .008, -.045 - k * .022]), rx: .004 }], 4, 0xe8e6e0, 'vc', { x: [0, 1, 0] }));
+  out.push(loft(smooth([{ c: add(F, [0, .012, .07]), rx: .024, rz: .024 }, { c: add(F, [0, .014, .045]), rx: .036, rz: .04 }, { c: add(F, [0, .014, -.02]), rx: .04, rz: .042 }, { c: add(F, [0, .0, -.09]), rx: .044, rz: .028 }, { c: add(F, [0, -.006, -.15]), rx: .038, rz: .021 }, { c: add(F, [0, -.008, -.178]), rx: .016, rz: .011 }], 6), 7, c.shoe, 'cloth'));
+  out.push(loft([{ c: add(F, [0, -.03, .078]), rx: .025, rz: .011 }, { c: add(F, [0, -.03, .05]), rx: .038, rz: .012 }, { c: add(F, [0, -.03, -.02]), rx: .041, rz: .012 }, { c: add(F, [0, -.029, -.1]), rx: .047, rz: .011 }, { c: add(F, [0, -.026, -.16]), rx: .039, rz: .01 }, { c: add(F, [0, -.024, -.188]), rx: .014, rz: .007 }], 6, c.sole, 'vc'));
 }
 /** s = {seat:[y,z], grip:[y,z,halfWidth], peg:[y,z,halfWidth]}; opts {lod, passenger, jacket: fixed colour hex, second: person for pillion} */
 export function rider(s, c, { lod = false, passenger = false, jacket = null, second = null, helmet = null } = {}) {
   G = 'body'; const out = [];
   const person = (c, seatY, seatZ, hands, feet, lean, bar) => {
-    const jm = jacket != null ? 'cloth' : 'paint', o = { lod, helmet: true, mask: true, long: c.style === 'sun', jm }, from = out.length;
+    const jm = jacket != null ? 'cloth' : 'paint', o = { lod, helmet: true, mask: true, long: false, jm }, from = out.length;
     if (helmet != null) c = { ...c, helmet };
     const hip = [0, seatY + .09, seatZ], dir = [0, Math.cos(lean), -Math.sin(lean)];
-    out.push(loft(smooth([{ c: add(hip, [0, -.085, .01]), rx: .13, rz: .1, sh: .7 }, { c: add(hip, [0, -.03, .005]), rx: .168, rz: .135 }, { c: add(hip, dir, .06), rx: .148, rz: .112 }], lod ? 3 : 6), lod ? 6 : 13, c.pants, 'pants', { crease: lod ? 0 : .015 }));
+    out.push(loft(smooth([{ c: add(hip, [0, -.085, .01]), rx: .13, rz: .1, sh: .7 }, { c: add(hip, [0, -.03, .005]), rx: .152, rz: .118 }, { c: add(hip, dir, .06), rx: .128, rz: .094 }], lod ? 3 : 6), lod ? 6 : 13, c.style === 'sun' ? 0xf0f0f0 : c.pants, c.style === 'sun' ? jm : 'pants', { crease: lod ? 0 : .015 }));
     torso(out, add(hip, dir, .03), dir, c, o); const sh = add(hip, dir, .455); head(out, add(hip, dir, .53), c, o);
     for (const side of [-1, 1]) {
       const root = add(sh, [side * .152, -.012, 0]), hand = [side * hands[2], hands[0] + (bar ? .012 : .03), hands[1] + (bar ? .0 : 0)];
       const wristT = add(hand, unit(sub(hand, root)), -.055), [elbow, wrist] = ik(root, wristT, .275, .245, [side * .5, -1, .35]);
       arm(out, root, elbow, wrist, side, c, o); if (bar) grip(out, hand, side, c, o); else out.push(ell(hand, [.034, .03, .05], lod ? 5 : 8, lod ? 3 : 4, c.glove ?? c.skin, c.glove ? 'cloth' : 'skin'));
       const h = [side * .088, hip[1] - .02, hip[2] - .01], [knee, ankle] = ik(h, [side * feet[2], feet[0] + .085, feet[1]], .42, .41, [side * .22, .35, -1]);
-      leg(out, h, knee, ankle, c, o); shoe(out, ankle, c, o);
-      if (c.style === 'sun') { const e = add(knee, sub(ankle, knee), .55); out.push(loft(smooth([{ c: add(h, [0, .02, 0]), rx: .1, rz: .105, sh: .9 }, { c: add(h, sub(knee, h), .55), rx: .104, rz: .094 }, { c: add(knee, [0, .012, -.012]), rx: .092, rz: .088 }, { c: e, rx: .098, rz: .08, sh: .8 }], lod ? 4 : 9), lod ? 5 : 11, 0xf4f4f4, jm, { caps: false, crease: lod ? 0 : .035 })); } // wrap skirt (váy chống nắng)
+      if (c.style === 'sun') out.push(loft(smooth([{ c: add(knee, sub(ankle, knee), .35), rx: .06 }, { c: add(knee, sub(ankle, knee), .7), rx: .056 }, { c: add(knee, sub(ankle, knee), .985), rx: .058, sh: .6 }], lod ? 3 : 5), lod ? 5 : 9, c.pants, 'pants', { crease: lod ? 0 : .02 })); else leg(out, h, knee, ankle, c, o); shoe(out, ankle, c, o);
+      if (c.style === 'sun') { const e = add(knee, sub(ankle, knee), .55); out.push(loft(smooth([{ c: add(h, [0, .02, 0]), rx: .1, rz: .105, sh: .9 }, { c: add(h, sub(knee, h), .55), rx: .104, rz: .094 }, { c: add(knee, [0, .012, -.012]), rx: .092, rz: .088 }, { c: e, rx: .098, rz: .08, sh: .8 }], lod ? 4 : 8), lod ? 5 : 9, 0xf4f4f4, jm, { caps: false, crease: lod ? 0 : .035 })); } // wrap skirt (váy chống nắng)
     }
     if (jacket != null) for (const p of out.slice(from)) if (p.mat === M.cloth && p.col[0] > .35 && Math.abs(p.col[0] - p.col[1]) < .02 && Math.abs(p.col[0] - p.col[2]) < .02) { const k = srgb(jacket); for (let i = 0; i < p.col.length; i += 3) { p.col[i] *= k[0]; p.col[i + 1] *= k[1]; p.col[i + 2] *= k[2]; } }
   };
@@ -158,15 +157,15 @@ export function walker(c, opt = {}) {
   const out = [], k = opt.scale ?? 1, hipY = .92, shY = 1.4; c = { ...c, style: opt.style ?? 'shirt', glasses: false }; if (opt.top != null) c.topC = opt.top;
   const jm = opt.top != null ? 'cloth' : 'paint', o = { lod: false, helmet: false, mask: opt.mask, long: opt.long, hat: opt.hat, jm, short: opt.short ?? true };
   G = 'hips'; const t0 = out.length;
-  out.push(loft(smooth([{ c: [0, .82, .005], rx: .125, rz: .095, sh: .7 }, { c: [0, .9, .005], rx: .158, rz: .118 }, { c: [0, 1.02, 0], rx: .132, rz: .1 }], 5), 12, c.pants, 'pants'));
+  out.push(loft(smooth([{ c: [0, .82, .005], rx: .125, rz: .095, sh: .7 }, { c: [0, .9, .005], rx: .143, rz: .103 }, { c: [0, 1.02, 0], rx: .118, rz: .086 }], 5), 12, c.pants, 'pants'));
   torso(out, [0, .945, 0], [0, 1, 0], c, o); head(out, [0, 1.455, 0], c, o);
-  if (opt.skirt) out.push(loft(smooth([{ c: [0, .52, 0], rx: .165, rz: .135, sh: .7 }, { c: [0, .75, 0], rx: .17, rz: .135 }, { c: [0, .92, 0], rx: .165, rz: .125 }, { c: [0, 1.03, 0], rx: .134, rz: .1 }], 7), 16, opt.skirt, 'cloth', { crease: .015 }));
+  if (opt.skirt) out.push(loft(smooth([{ c: [0, .52, 0], rx: .165, rz: .135, sh: .7 }, { c: [0, .75, 0], rx: .17, rz: .135 }, { c: [0, .92, 0], rx: .152, rz: .114 }, { c: [0, 1.03, 0], rx: .122, rz: .09 }], 7), 16, opt.skirt, 'cloth', { crease: .015 }));
   if (opt.bag) { out.push(loft(smooth([{ c: [0, 1.0, .165], rx: .115, rz: .05, sq: .5, sh: .8 }, { c: [0, 1.06, .175], rx: .135, rz: .072, sq: .5 }, { c: [0, 1.28, .172], rx: .13, rz: .068, sq: .5 }, { c: [0, 1.38, .155], rx: .09, rz: .04, sq: .6 }], 7), 14, opt.bag, 'cloth')); for (const s of [-1, 1]) out.push(loft(smooth([{ c: [s * .085, 1.4, .1], rx: .02, rz: .006 }, { c: [s * .1, 1.455, .0], rx: .02, rz: .006 }, { c: [s * .1, 1.35, -.115], rx: .02, rz: .006 }, { c: [s * .115, 1.12, -.1], rx: .018, rz: .006 }], 7), 4, opt.bag, 'cloth')); }
   const pivots = { hips: [0, hipY, 0] }, parent = {};
   for (const [s, side] of [['L', -1], ['R', 1]]) {
     const hx = side * .085, ax = side * .185; pivots['thigh' + s] = [hx, hipY - .02, 0]; pivots['shin' + s] = [hx, .49, 0]; pivots['arm' + s] = [ax, shY - .035, 0];
     parent['shin' + s] = 'thigh' + s; parent['thigh' + s] = 'hips'; parent['arm' + s] = 'hips'; const col = opt.skirt ? c.skin : c.pants, m = opt.skirt ? 'skin' : 'pants', w = opt.skirt ? .8 : 1;
-    G = 'thigh' + s; out.push(loft(smooth([{ c: [hx, hipY + .0, 0], rx: .078 * w, sh: .8 }, { c: [hx, .8, 0], rx: .084 * w }, { c: [hx, .6, 0], rx: .068 * w }, { c: [hx, .46, 0], rx: .058 * w, sh: .9 }], 6), 10, col, m, { crease: opt.skirt ? 0 : .02 }));
+    G = 'thigh' + s; out.push(loft(smooth([{ c: [hx, hipY + .0, 0], rx: .06 * w, sh: .8 }, { c: [hx, .8, 0], rx: .078 * w }, { c: [hx, .6, 0], rx: .068 * w }, { c: [hx, .46, 0], rx: .058 * w, sh: .9 }], 6), 10, col, m, { crease: opt.skirt ? 0 : .02 }));
     G = 'shin' + s; out.push(loft(smooth([{ c: [hx, .52, 0], rx: .058 * w, sh: .9 }, { c: [hx, .36, .006], rx: .056 * w }, { c: [hx, .16, 0], rx: (opt.skirt ? .034 : .05) }, { c: [hx, .085, 0], rx: opt.skirt ? .03 : .054, sh: .6 }], 6), 10, col, m, { crease: opt.skirt ? 0 : .03 })); shoe(out, [hx, .094, .012], c, o);
     G = 'arm' + s; const root = [ax - side * .03, shY - .03, 0], el = [ax + side * .025, 1.115, .012], wr = [ax + side * .03, .885, -.03]; arm(out, root, el, wr, side, c, o);
     out.push(ell(add(wr, [0, -.045, -.006]), [.018, .044, .032], 8, 5, c.skin, 'skin')); for (let f = 0; f < 4; f++) out.push(loft([{ c: add(wr, [0, -.075, -.03 + f * .0165]), rx: .0085 }, { c: add(wr, [-side * .006, -.108, -.028 + f * .015]), rx: .008 }, { c: add(wr, [-side * .016, -.134 + Math.abs(f - 1.5) * .006, -.026 + f * .014]), rx: .0055 }], 5, c.skin, 'skin')); out.push(loft([{ c: add(wr, [-side * .004, -.03, -.03]), rx: .01 }, { c: add(wr, [-side * .014, -.075, -.05]), rx: .008 }], 5, c.skin, 'skin'));

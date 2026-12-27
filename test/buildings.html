@@ -1,22 +1,25 @@
 <!doctype html><meta charset=utf-8><style>html,body{margin:0;overflow:hidden;background:#222}canvas{display:block;width:100vw;height:100vh}</style>
 <script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
 <script type="module">
-// Buildings only: d7 cropped to radius r around a spot. ?at=x,z | spawn id | road name &r=170 &yaw= &time= &weather= &q= &props=1 &near=&far= (override kit radii)
-// SHOT('x,z,yaw[,y[,pitch[,time]]]') re-poses · INFO() stats · SHEET([views]) renders several views into one picture
+// Buildings only: d7 cropped to radius r around a spot. ?at=x,z | spawn id | road name &r=170 &time= &weather= &q= &props=1 &near=&far= (override kit radii)
+// SHOT('[spot|]x,z,yaw[,y[,pitch[,time]]]') re-poses ('.,.,dyaw' = at the spot) · INFO() stats · SHEET([views]) renders several views into one picture
 import * as THREE from 'three';import {Assets} from '../js/core/assets.js';import {Bus} from '../js/core/bus.js';
 import {Materials} from '../js/render/materials.js';import {Env} from '../js/render/env.js';import {Pipeline} from '../js/render/pipeline.js';import {City} from '../js/world/city.js';
 const Q=new URLSearchParams(location.search),g=(k,d)=>Q.get(k)??d,S={quality:g('q','high'),time:g('time','day'),weather:g('weather','clear'),bloom:.6,reflections:true};
 const renderer=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});document.body.append(renderer.domElement);renderer.setSize(innerWidth,innerHeight,false);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(+g('fov',62),innerWidth/innerHeight,.1,2500),subs=[];
 const ctx=window.ctx={THREE,renderer,scene,camera,bus:new Bus(),settings:{get:k=>S[k],onChange(){return()=>{}},set(){}}};ctx.assets=new Assets(ctx,'../');
-const map=await ctx.assets.json('data/maps/d7.json');let at=g('at','sp3'),x,z,yaw=0;const sp=map.spawns.find(s=>s.id===at||s.name===at);if(sp)({x,z,yaw}=sp);else{[x,z,yaw=0]=at.split(',').map(Number)}if(Q.has('yaw'))yaw=+g('yaw');
-const r=+g('r',170),inR=(p,k=0)=>Math.abs(p[0]-x)<r+k&&Math.abs(p[1]-z)<r+k,m={...map};
-m.buildings=map.buildings.filter(b=>b.poly.some(p=>inR(p)));m.roads=map.roads.filter(q=>q.pts.some(p=>inR(p,60)));m.junctions=map.junctions.filter(q=>inR([q.x,q.z],60));
-for(const k of ['parks','water','medians','crossings'])m[k]=(map[k]||[]).filter(q=>(q.poly||[]).some(p=>inR(p,60)));m.markings=(map.markings||[]).filter(q=>inR(q.pts?.[0]||q.poly?.[0]||[q.x,q.z],20));const pr=g('props','1')==='1';m.trees=pr?map.trees.filter(t=>inR(t)):[];m.lamps=pr?map.lamps.filter(t=>inR(t)):[];m.signs=[];m.pois=[];m.railways=[];m.lanes=map.lanes.filter(l=>inR(l.pts[0],60));
-const M=new Materials(ctx),E=new Env(ctx);await M.init();const pl=window.pl=new Pipeline(ctx),w=ctx.world=window.w=new City(ctx,m);w.graph={};await w.init();w.graph=null;scene.add(w.group);if(Q.has('near'))w.kit.want={near:+g('near'),far:+g('far',215)};
+const map=await ctx.assets.json('data/maps/d7.json');
+// spot: spawn id | x,z[,yaw] | "road name[:t[:dyaw]]"
+const spot=v=>{const s=map.spawns.find(q=>q.id===v);if(s)return[s.x,s.z,s.yaw];const n=v.split(',').map(Number);if(n.length>1&&n.every(isFinite))return[n[0],n[1],n[2]||0];const[a,t='.5',d='0']=v.split(':'),R=map.roads.filter(q=>q.name===a).sort((p,q)=>q.pts.length-p.pts.length),r=R[0];if(!r)throw new Error('no road '+a);let L=0;const c=[0];for(let i=1;i<r.pts.length;i++)c.push(L+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]));let i=1;while(i<c.length-1&&c[i]<L*t)i++;const p=r.pts[i-1],q=r.pts[i],k=(L*t-c[i-1])/(c[i]-c[i-1]||1),l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,dx=(q[0]-p[0])/l,dz=(q[1]-p[1])/l,o=r.width*.22;return[p[0]+(q[0]-p[0])*k-dz*o,p[1]+(q[1]-p[1])*k+dx*o,Math.atan2(-dx,-dz)+ +d]};
+const rad=+g('r',150),pr=g('props','1')==='1';let x,z,yaw;
+const crop=at=>{[x,z,yaw]=spot(at);const r=rad,inR=(p,k=0)=>Math.abs(p[0]-x)<r+k&&Math.abs(p[1]-z)<r+k,m={...map};m.buildings=map.buildings.filter(b=>b.poly.some(p=>inR(p)));m.roads=map.roads.filter(q=>q.pts.some(p=>inR(p,60)));m.junctions=map.junctions.filter(q=>inR([q.x,q.z],60));
+for(const k of['parks','water','medians','crossings'])m[k]=(map[k]||[]).filter(q=>(q.poly||[]).some(p=>inR(p,60)));m.markings=(map.markings||[]).filter(q=>inR(q.pts?.[0]||q.poly?.[0]||[q.x,q.z],20));m.trees=pr?map.trees.filter(t=>inR(t)):[];m.lamps=pr?map.lamps.filter(t=>inR(t)):[];m.signs=[];m.pois=[];m.railways=[];m.lanes=map.lanes.filter(l=>inR(l.pts[0],60));return m};
+const M=new Materials(ctx),E=new Env(ctx);await M.init();const pl=window.pl=new Pipeline(ctx);let w,cur;
+const go=window.GO=async at=>{if(at===cur)return;cur=at;w?.dispose();w=ctx.world=window.w=new City(ctx,crop(at));w.graph={};await w.init();w.graph=null;scene.add(w.group);if(Q.has('near'))w.kit.want={near:+g('near'),far:+g('far',215)}};await go(g('at','sp3'));
 await E.init();pl.resize(innerWidth,innerHeight);pl.dynamic=false;const frame=dt=>{w.update(dt,camera.position);E.update(dt);M.update(dt);pl.render(dt)};
-const pose=v=>{const a=(v||'').split(',').filter(s=>s!=='');let X=x,Z=z,A=yaw,y=1.25,p=.02;if(a.length>2){[X,Z,A]=a.map(Number);y=+(a[3]??y);p=+(a[4]??p);if(a[5]){S.time=a[5];E.set({time:a[5],weather:a[6]||S.weather});ctx.bus.emit('env:change',{})}}camera.rotation.set(p,A,0,'YXZ');camera.position.set(X,y,Z);camera.updateMatrixWorld()};
-window.SHOT=async v=>{pose(v);frame(.02);frame(.02)};window.INFO=()=>({...pl.stats,built:w.stats.Buildings,cells:w.stats.cells,kit:w.kit.stats,mem:renderer.info.memory});
+const pose=async v=>{const[sp,...rest]=(v||'').split('|');if(rest.length){await go(sp);v=rest[0]}const a=(v||'').split(',').filter(s=>s!=='');let X=x,Z=z,A=yaw,y=1.25,p=.02;if(a.length>2){[X,Z,A]=a.map(Number);if(a[0]==='.'){X=x;Z=z;A=yaw+ +a[2]}y=+(a[3]??y);p=+(a[4]??p);if(a[5]){S.time=a[5];E.set({time:a[5],weather:a[6]||S.weather});ctx.bus.emit('env:change',{})}}camera.rotation.set(p,A,0,'YXZ');camera.position.set(X,y,Z);camera.updateMatrixWorld()};
+window.SHOT=async v=>{await pose(v);frame(.02);frame(.02)};window.INFO=()=>({...pl.stats,built:w.stats.Buildings,cells:w.stats.cells,kit:w.kit.stats,mem:renderer.info.memory});
 window.SHEET=async(vs,cols=2)=>{const W=innerWidth,H=innerHeight,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d'),n=vs.length,rows=Math.ceil(n/cols);for(let i=0;i<n;i++){await window.SHOT(vs[i]);k.drawImage(renderer.domElement,0,0,W,H,(i%cols)*W/cols,Math.floor(i/cols)*H/rows,W/cols,H/rows)}c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh';document.body.append(c)};
 await window.SHOT(g('view',''));window.READY=true;
 </script>

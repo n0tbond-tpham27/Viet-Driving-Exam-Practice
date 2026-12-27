@@ -148,3 +148,6 @@
 #lx [hidden]{display:none!important}
 @media (max-width:800px){#lx .home{flex-direction:column;overflow:auto}#lx .home .left{width:100%;border:0}#lx .body{flex-direction:column;overflow:auto}#lx .side{width:60vw}}
 @media (prefers-reduced-motion:reduce){#lx .tell.on.blink{animation:none}}
+#lx .note:empty{visibility:hidden}
+#lx .panel[data-nav].f{background:var(--road);color:var(--white);border-color:var(--yellow)!important;box-shadow:none}
+#lx .panel[data-nav].f .dim,#lx .panel[data-nav].f .vi{color:var(--dim)}

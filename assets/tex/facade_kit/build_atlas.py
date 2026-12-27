@@ -115,14 +115,19 @@ def cell(k,f,bgc):
 GR=[(60,92,36),(78,114,46),(96,136,56),(44,72,30),(112,150,66)]
 def leaf(d,x,y,l,w,a,c):
     ca,sa=math.cos(a),math.sin(a);d.polygon([(x,y),(x+ca*l*.5-sa*w,y+sa*l*.5+ca*w),(x+ca*l,y+sa*l),(x+ca*l*.5+sa*w,y+sa*l*.5-ca*w)],fill=(*c,255))
-def bush(d,w,h,fl=None):
-    for i in range(2300):
-        a=R.random()*6.28;r=math.sqrt(R.random());x=w/2+math.cos(a)*r*w*.43;y=h*.60+math.sin(a)*r*h*.36;k=.55+.6*(1-(y/h))+R.uniform(-.12,.12);leaf(d,x,y,R.uniform(16,34),R.uniform(4,8),R.random()*6.28,dk(R.choice(GR),k))
-        if fl and R.random()<.34:rr=R.uniform(5,11);d.ellipse([x-rr,y-rr*.8,x+rr,y+rr*.8],fill=(*dk(R.choice(fl),.7+k*.4),255))
+def bush(d,w,h,fl=None): # several leaning sprigs, ragged outline
+    L=[(R.uniform(.2,.8),R.uniform(.22,.62),R.uniform(.10,.24)) for _ in range(11)]+[(.5,.78,.30),(.32,.82,.2),(.68,.82,.2)]
+    for i in range(1900):
+        cx,cy,r=R.choice(L);a=R.random()*6.28;q=r*math.sqrt(R.random());x=(cx+math.cos(a)*q)*w;y=(cy+math.sin(a)*q*.8)*h
+        if not(8<x<w-8 and 8<y<h):continue
+        k=.45+.65*(1-y/h)+R.uniform(-.14,.14);leaf(d,x,y,R.uniform(18,40),R.uniform(3.5,7),R.random()*6.28,dk(R.choice(GR),k))
+        if fl and R.random()<.26:rr=R.uniform(5,10);d.ellipse([x-rr,y-rr*.8,x+rr,y+rr*.8],fill=(*dk(R.choice(fl),.7+k*.4),255))
 def fern(d,w,h):
-    for i in range(330):
-        x=R.uniform(.06,.94)*w;L=R.uniform(.35,.97)*h*(1-.35*abs(x/w-.5)*2);px,py=x,2;c=R.choice(GR);dx=R.uniform(-.25,.25)
-        for s in range(int(L/13)):leaf(d,px,py,20,5,1.57+dx*2+R.choice([-.8,.8]),dk(c,1.05-.5*py/h+R.uniform(-.1,.1)));px+=dx*13;py+=13
+    for i in range(210):
+        t=R.gauss(.5,.2);x=min(.93,max(.07,t))*w;L=R.uniform(.25,.95)*h*(1.1-1.5*abs(x/w-.5));px,py=x,R.uniform(4,50)+abs(x/w-.5)*110;c=R.choice(GR);dx=R.uniform(-.3,.3)
+        for s in range(int(L/13)):
+            if 6<px<w-20 and py<h-10:leaf(d,px,py,20,5,1.57+dx*2+R.choice([-.8,.8]),dk(c,1.05-.5*py/h+R.uniform(-.1,.1)))
+            px+=dx*13;py+=13
 def cloth(d,w,h):
     d.line([(0,30),(w,30)],fill=(170,170,170,255),width=7);x=14;CC=[(206,214,224),(52,78,120),(232,226,210),(160,62,60),(92,124,96),(224,190,96),(238,238,236),(70,70,78)]
     while x<w-70:
