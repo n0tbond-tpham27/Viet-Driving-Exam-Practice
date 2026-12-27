@@ -735,12 +735,6 @@
      "points": 5
     },
     {
-     "id": "nocheck",
-     "title": "Skipped safety check entirely",
-     "titleVi": "Không thực hiện kiểm tra an toàn",
-     "points": "fail"
-    },
-    {
      "id": "posture",
      "title": "Poor seating position",
      "titleVi": "Tư thế ngồi không đúng",
@@ -771,6 +765,12 @@
      "points": "fail"
     },
     {
+     "id": "gearstart",
+     "title": "No gear change within first 15 m",
+     "titleVi": "Không tăng số trong 15 m đầu",
+     "points": 5
+    },
+    {
      "id": "stall",
      "title": "Stall",
      "titleVi": "Chết máy",
@@ -796,7 +796,7 @@
     },
     {
      "id": "slow",
-     "title": "Not slowing enough",
+     "title": "Not slowing enough (5 left turn, 10 joining from side road)",
      "titleVi": "Không giảm tốc độ phù hợp",
      "points": 5
     },
@@ -807,14 +807,20 @@
      "points": 5
     },
     {
+     "id": "overtake_nopermit",
+     "title": "Overtaking before the car ahead lets you",
+     "titleVi": "Vượt khi xe phía trước chưa cho vượt",
+     "points": 5
+    },
+    {
      "id": "distance",
-     "title": "Unsafe following distance",
-     "titleVi": "Không giữ khoảng cách an toàn",
+     "title": "Unsafe following distance (5 when overtaking, 10 at turns)",
+     "titleVi": "Không giữ khoảng cách an toàn (vượt xe 5, chuyển hướng 10)",
      "points": 10
     },
     {
      "id": "mirrors",
-     "title": "Not observing before turn",
+     "title": "Not observing (5 or 10 by test)",
      "titleVi": "Không quan sát",
      "points": 10
     },
@@ -834,6 +840,12 @@
      "id": "banlane",
      "title": "Lane change where banned",
      "titleVi": "Chuyển làn nơi cấm",
+     "points": 10
+    },
+    {
+     "id": "sudden",
+     "title": "Sudden or not gradual lane change / turn",
+     "titleVi": "Chuyển làn, chuyển hướng đột ngột",
      "points": 10
     },
     {
@@ -871,6 +883,12 @@
      "title": "Stopping past stop line",
      "titleVi": "Dừng quá vạch",
      "points": 10
+    },
+    {
+     "id": "stopsignal",
+     "title": "No signal before stopping",
+     "titleVi": "Không báo hiệu trước khi dừng",
+     "points": 5
     },
     {
      "id": "curbgap",

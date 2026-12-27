@@ -176,7 +176,7 @@ export class HUD {
       this.text('kmh', this.speed, String(kmh));
       this.set('hot', this.limit != null && kmh > this.limit, (v) => this.speed.classList.toggle('hot', v));
       const g = p.gear === -1 ? 'R' : p.gear === 0 ? 'N' : String(p.gear);
-      this.text('gear', this.gear, p.trans === 'manual' ? g : p.selector === 'D' && p.gear > 0 ? 'D' + p.gear : p.selector || 'N');
+      this.text('gear', this.gear, p.trans === 'manual' ? g : p.selector || 'N');
       this.text('gsub', this.gearSub, p.trans === 'manual' ? 'manual' : 'auto');
       const s = p.signal;
       this.flag('left', s === 'left' || s === 'hazard'); this.flag('right', s === 'right' || s === 'hazard');

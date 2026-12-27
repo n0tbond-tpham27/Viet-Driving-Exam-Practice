@@ -42,6 +42,7 @@ export const btn = (label, fn, cls = '', extra = {}) => h('button.btn', { type: 
 export const VIOLATION_SIGN = { no_entry: 'P.102', wrong_way: 'P.102', overtake_prohibited: 'P.125', overtake_right: 'P.125', illegal_stop: 'P.130', illegal_park: 'P.131a', red_light: 'W.209', yellow_light: 'W.209', stop_line: 'W.209', railway: 'W.210', speeding_5_10: 'P.127', speeding_10_20: 'P.127', speeding_20_35: 'P.127', speeding_35: 'P.127' };
 export const violationFig = (ctx, v) => {
   const code = v.sign || v.signCode || VIOLATION_SIGN[v.code];
+  if (!code) return null; // no sign pictures this rule
   return signFig(ctx, code, code === 'P.127' ? v.limit ?? ctx.rules?.limit ?? 50 : undefined);
 };
 // sign artwork from the signs module if present, else a plain roundel with the code

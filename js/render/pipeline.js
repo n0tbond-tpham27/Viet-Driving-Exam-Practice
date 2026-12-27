@@ -93,8 +93,12 @@ export class Pipeline {
   createMirrorTarget(w = 384, h = 192) { return new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: this.q.msaa ? 2 : 0, generateMipmaps: false }); }
   renderMirror(camera, target, everyN = 2) { let m = this.mirrors.get(target); if (!m) { m = { camera, last: -1e6, seen: 0, n: everyN }; this.mirrors.set(target, m); } m.camera = camera; m.n = everyN; m.seen = this.frame; }
   _mirror(scene) {
+    for (const [t, m] of this.mirrors) if (m.last < 0 && this.frame - m.seen < 3) this._drawMirror(scene, m, t); // a mirror that was never drawn is black: fill it at once
     if (this.frame % this.q.mirrorEvery) return; let best = null, bt = null, o = 0; for (const [t, m] of this.mirrors) { if (this.frame - m.seen > 2) continue; const due = (this.frame - m.last) / m.n; if (due >= 1 && due > o) { o = due; best = m; bt = t; } }
-    if (!best) return; best.last = this.frame; const R = this.R, c = best.camera; if (c.layers.mask === 1) c.layers.mask = (1 << LAYERS.WORLD) | (1 << LAYERS.EXTERIOR); if (!c.parent) c.updateMatrixWorld();
+    if (best) this._drawMirror(scene, best, bt);
+  }
+  _drawMirror(scene, best, bt) {
+    best.last = this.frame; const R = this.R, c = best.camera; if (c.layers.mask === 1) c.layers.mask = (1 << LAYERS.WORLD) | (1 << LAYERS.EXTERIOR); if (!c.parent) c.updateMatrixWorld();
     const on = U.uReflOn.value; U.uReflOn.value = 0; R.shadowMap.autoUpdate = false; R.setRenderTarget(bt); R.render(scene, c); R.shadowMap.autoUpdate = true; U.uReflOn.value = on;
   }
   _pass(m, rt, s = 1) { const R = this.R; if (rt) { const w = Math.max(1, Math.round(rt.width * s)), h = Math.max(1, Math.round(rt.height * s)); rt.viewport.set(0, 0, w, h); } this.fsq.material = m; R.autoClear = false; R.setRenderTarget(rt); this.fsq.render(R); R.autoClear = true; }

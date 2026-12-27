@@ -10,6 +10,8 @@ function add(code, nameVi, name, meaning, trap, extra) {
   if (code === 'W.208') shape = 'triangle-down';
   if (code.startsWith('W.242')) { shape = 'crossbuck'; size = 0.9; }
   if (code.startsWith('W.243')) { shape = 'rect'; size = 0.35; }
+  if (code === 'P.127a') { shape = 'rect'; size = 0.6; }
+  if (code.startsWith('R.403')) { shape = 'square'; size = 0.6; }
   if (code === 'I.401' || code === 'I.402') shape = 'diamond';
   if (code === 'I.407b' || code === 'I.407c') { shape = 'rect'; size = 0.9; }
   if (code === 'R.420' || code === 'R.421') { shape = 'rect'; size = 1.0; }
@@ -22,8 +24,8 @@ const SPEEDS = [30, 40, 50, 60, 70, 80, 90, 100, 120];
 add('P.101', 'Đường cấm', 'Road closed', 'No vehicles in either direction, except priority vehicles.', 'P.102 bans only your direction; P.101 closes the road both ways.');
 add('P.102', 'Cấm đi ngược chiều', 'No entry', 'Do not enter from this end; this is the wrong way of a one-way road.', 'P.103a bans cars only. P.102 bans all vehicles, motorbikes included.');
 add('P.103a', 'Cấm xe ô tô', 'No cars', 'Cars may not enter; two-wheeled motorbikes may.', 'Easy to confuse with P.102 (everyone) and P.105 (cars and motorbikes).');
-add('P.103b', 'Cấm xe ô tô rẽ trái', 'No left turn for cars', 'Cars may not turn left here.', 'Motorbikes may still turn left; P.123a bans every vehicle.');
-add('P.103c', 'Cấm xe ô tô rẽ phải', 'No right turn for cars', 'Cars may not turn right here.', 'Motorbikes may still turn right; P.123b bans every vehicle.');
+add('P.103b', 'Cấm xe ô tô rẽ phải', 'No right turn for cars', 'Cars may not turn right here.', 'Motorbikes may still turn right; P.123b bans every vehicle.');
+add('P.103c', 'Cấm xe ô tô rẽ trái', 'No left turn for cars', 'Cars may not turn left here.', 'Motorbikes may still turn left; P.123a bans every vehicle.');
 add('P.104', 'Cấm xe máy', 'No motorcycles', 'Motorcycles may not enter; cars are not affected.');
 add('P.105', 'Cấm xe ô tô và xe máy', 'No cars or motorcycles', 'Neither cars nor motorcycles may enter.');
 add('P.106a', 'Cấm xe ô tô tải', 'No trucks', 'Goods trucks may not enter; passenger cars may.');
@@ -46,7 +48,7 @@ add('P.124d', 'Cấm rẽ phải và quay đầu xe', 'No right turn, no U-turn'
 add('P.125', 'Cấm vượt', 'No overtaking', 'Motor vehicles may not overtake each other; passing two-wheeled motorbikes is allowed.', 'P.125 binds all motor vehicles; P.126 restricts only trucks from overtaking.');
 add('P.126', 'Cấm xe ô tô tải vượt', 'No overtaking by trucks', 'Trucks may not overtake; your car still may.', 'Red truck = only trucks are banned from overtaking.');
 add('P.127', 'Tốc độ tối đa cho phép', 'Maximum speed', 'Do not exceed this speed in km/h.', 'Red ring is a maximum; blue disc R.306 is a minimum.', { values: SPEEDS });
-add('P.127a', 'Tốc độ tối đa cho phép về ban đêm', 'Night-time maximum speed', 'Speed limit that applies at night, during the hours posted.', null, { values: SPEEDS });
+add('P.127a', 'Tốc độ tối đa cho phép về ban đêm', 'Night-time maximum speed', 'In a built-up area, do not exceed this speed during the night hours shown on the panel.', 'Outside those hours this sign does not set the limit.', { values: SPEEDS });
 add('P.128', 'Cấm sử dụng còi', 'No horn', 'Do not sound the horn.');
 add('P.129', 'Kiểm tra', 'Checkpoint', 'Stop for inspection at the checkpoint.');
 add('P.130', 'Cấm dừng xe và đỗ xe', 'No stopping or parking', 'You may neither stop nor park on this side.', 'X (two slashes) = no stopping; one slash (P.131) = stopping allowed, no parking.');
@@ -112,11 +114,11 @@ add('W.233', 'Nguy hiểm khác', 'Other danger', 'Hazard not covered by another
 add('W.234', 'Giao nhau với đường hai chiều', 'Junction with two-way road', 'The road you are about to meet carries traffic both ways.');
 add('W.235', 'Đường đôi', 'Dual carriageway begins', 'A central divider starts ahead.');
 add('W.240', 'Đường hầm', 'Tunnel', 'Tunnel ahead: lights on.');
-add('W.242a', 'Nơi đường sắt giao vuông góc với đường bộ', 'Railway crossbuck (single track)', 'Stop line for trains: one track crosses here.');
+add('W.242a', 'Nơi đường sắt giao vuông góc với đường bộ', 'Railway crossbuck (single track)', 'One railway track crosses at right angles here; stop for trains.');
 add('W.242b', 'Nơi đường sắt giao vuông góc với đường bộ', 'Railway crossbuck (multiple tracks)', 'More than one track crosses here.');
-add('W.243a', 'Nơi đường sắt giao không vuông góc: vạch xa', 'Railway countdown, 3 stripes', 'First marker: furthest from the crossing.', 'Fewer stripes = closer to the track.');
-add('W.243b', 'Nơi đường sắt giao không vuông góc: vạch giữa', 'Railway countdown, 2 stripes', 'Second marker before the crossing.');
-add('W.243c', 'Nơi đường sắt giao không vuông góc: vạch gần', 'Railway countdown, 1 stripe', 'Last marker: closest to the crossing.');
+add('W.243a', 'Nơi đường sắt giao không vuông góc: cách 50 m', 'Railway countdown, 1 stripe', 'Last marker, about 50 m before a skewed level crossing with no gates.', 'Fewer stripes = closer to the track.');
+add('W.243b', 'Nơi đường sắt giao không vuông góc: cách 100 m', 'Railway countdown, 2 stripes', 'Middle marker, about 100 m before the crossing.');
+add('W.243c', 'Nơi đường sắt giao không vuông góc: cách 150 m', 'Railway countdown, 3 stripes', 'First marker, about 150 m before the crossing.');
 add('W.245a', 'Đi chậm', 'Go slow', 'Reduce speed.');
 add('W.246a', 'Chú ý chướng ngại vật: vòng tránh hai bên', 'Obstacle: pass either side', 'Obstacle ahead; pass on the left or right.');
 add('W.247', 'Chú ý xe đỗ', 'Parked vehicle ahead', 'A vehicle is stopped in the road ahead.');

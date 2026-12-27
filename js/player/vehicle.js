@@ -10,7 +10,7 @@ const fric=rpm=>rpm<=0?0:11+rpm*.0036;
 // pedal 1 = pressed. Bite point starts at ~0.66, fully home at ~0.14
 export const clutchCap=p=>{const e=clamp((.66-p)/.52,0,1);return SPEC.clutchMax*Math.pow(e,2.2)};
 const MU={asphalt:.95,concrete:.95,sidewalk:.82,paint:.86,grass:.5,dirt:.6,water:.35,rail:.6},WETK={paint:.45,rail:.55,grass:.35,sidewalk:.35};
-const KMASS={car:1300,taxi:1300,bus:11000,truck:7000,ambulance:2500,moto:190,bicycle:90,ped:70},KEV={car:'car',taxi:'car',bus:'car',truck:'car',ambulance:'car',moto:'moto',bicycle:'moto',ped:'ped'};
+const KMASS={car:1300,taxi:1300,bus:11000,truck:7000,ambulance:2500,moto:190,bicycle:90,ped:70},KEV={car:'car',taxi:'car',bus:'bus',truck:'truck',ambulance:'car',moto:'moto',bicycle:'moto',ped:'ped'};
 const SEL=['P','R','N','D'];
 
 export class Vehicle{
@@ -108,7 +108,8 @@ sub(h){const S=SPEC,s=this.state,W=this.ctx.world,p=this.p;this.time+=h;this.tic
  let Tc=0,uN;const M=m*S.massRot,ke=k*eff/M,dir=au>1e-4?Math.sign(u):Math.sign(Fext+(k?cap*k*Math.sign(this.we-k*u):0));
  {const a0=(Fext-dir*Fres)/M;if(cap>0&&k){Tc=clamp((this.we+h*Te/Ie-k*(u+h*a0))/(h*(1/Ie+k*ke)),-cap,cap)}uN=u+h*(a0+Tc*ke);
   if(dir*uN<=0){const T0=cap>0&&k?clamp((this.we+h*Te/Ie)*Ie/h,-cap,cap):0;Tc=T0;const F=Fext+T0*k*eff;uN=Math.abs(F)<=Fres?0:au>1e-4?0:u+h*(F-Math.sign(F)*Fres)/M}}
- this.we=Math.max(0,this.we+h*(Te-Tc)/Ie);if(s.engineOn&&this.we*RPM<S.stallRpm){s.engineOn=false;s.stalled=true;this.kick=Math.max(this.kick,.5);this.b.vp-=.12;this.shud=.6;this.emit('engine:stall',{gear:s.gear});this.hint(s.trans==='manual'?'Engine stalled — clutch down, then restart':'Engine stalled')}
+ this.we=Math.max(0,this.we+h*(Te-Tc)/Ie);if(s.engineOn&&s.trans==='auto'&&this.we*RPM<S.stallRpm){this.we=S.stallRpm/RPM;this.lock=0} // a torque converter slips, it does not stall
+ if(s.engineOn&&this.we*RPM<S.stallRpm-1e-6){s.engineOn=false;s.stalled=true;this.kick=Math.max(this.kick,.5);this.b.vp-=.12;this.shud=.6;this.emit('engine:stall',{gear:s.gear});this.hint(s.trans==='manual'?'Engine stalled — clutch down, then restart':'Engine stalled')}
  const Fdrv=Tc*k*eff,FxF=Fdrv-Math.sign(u)*(uN===0?0:bF),FxR=-Math.sign(u)*bR;
  // lateral
  const vF=this.v-S.a*this.r,vR=this.v+S.b*this.r,uf=u*cd+vF*sd,lf=-u*sd+vF*cd,rx=Math.min(1,Math.max(au,2)/.35*h);

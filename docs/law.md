@@ -10,7 +10,9 @@
 - Limits: town 60 (divided / one-way 2+ lanes) or 50; outside 90 or 80; expressway max 120, min 60. Signs override.
 - Gaps: 35 m at 60, 55 m to 80, 70 m to 100, 100 m to 120.
 - Priority: officer > light > sign > marking. Unmarked junction: yield right. Roundabout: yield left.
-- Yellow = stop unless past the line. Right on red only with arrow/sign.
+- Yellow = stop unless already on or past the line. Right on red only with arrow/sign, yielding.
+- Unmarked junction not yielding: 4-6 million, 2 points. Illegal parking: 800k-1M (some places 2-3M, 2 points). 20-22M for a crash applies only when a listed violation causes it.
+- Breakdown on expressway: emergency lane + hazards; if unreachable, also a warning 150 m behind.
 - Parking: 5 m from junctions, 0.25 m from kerb. Lights 18:00-06:00; no horn 22:00-05:00 in town.
 - Alcohol limit zero. Licence has 12 points; restored after 12 months without deduction.
 
@@ -22,23 +24,13 @@
 | Road | ≥2 km, 4 exercises, pass 80 | ≥5 km, 12 exercises, pass 80 |
 
 ## Unverified / approximate
-- `yellow_light`: Law 36 Đ11 makes yellow a stop signal; penalty applied as disobeying the traffic light.
-- `stop_line`: Treated as not obeying road markings; if the car carries on through on red it is red_light.
-- `no_yield_ped`: K5 đl covers yielding while turning; straight-ahead crosswalk cases have no verified separate point.
-- `solid_line`: Marking violation; if it amounts to a wrong-lane or illegal lane change, K5 đb or K2 đa may apply instead.
-- `illegal_uturn`: Points not confirmed; 10 pts applies only on expressways (K11 đđ).
-- `illegal_turn`: Point deduction not confirmed.
-- `tailgating`: K4 đl covers causing a collision or ignoring a minimum-distance sign.
-- `railway`: Fine reported by press; article number and licence penalty not confirmed.
-- `blocked_junction`: Closest provision; if it causes a jam, K5 đk (4-6 million, 2 points).
-- `reverse_prohibited`: Point deduction not confirmed; expressway reversing is K11 đđ (30-40 million, 10 points).
-- Following-distance table (official table not rendered when fetched).
-- Right-on-red and countdown wording; QCVN 41 not re-opened.
-- 2027 theory topic breakdown (not found).
-- Examiner command phrases are practice wording.
-- Yard and road penalties rest partly on secondary summaries; signal-crossing stop tolerance 500 vs 1000 mm.
-- QCVN 40 symbol B1 interpretation.
-- Track sizes come from QCVN 40:2024; the newer [QCVN 15:2026/BCA](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/1.-qcvn-15-2026.pdf) gives the same parking bays, but its effective date and relation to QCVN 40 are unconfirmed.
+- `railway`: fine from press only; article, licence points/suspension not confirmed.
+- `no_yield_ped`: figure is written for turning; no clause found for the straight-ahead crosswalk case.
+- Signs checked against the **draft** QCVN 41:2026 and the 2025 exam images; QCVN 41:2024 itself not read.
+- Right on red by permitting sign; countdown wording.
+- TT 12/2025 yard/road penalties (secondary sources); TT 108 penalties read via an automated summary of the annex.
+- 2027 theory topic breakdown; examiner command phrases are practice wording.
+- Signal-crossing stop tolerance 500 vs 1000 mm; QCVN 40 symbol B1; effect of [QCVN 15:2026/BCA](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/1.-qcvn-15-2026.pdf) on QCVN 40 track sizes.
 
 ## Sources
 - [Decree 168/2024/NĐ-CP (road penalties, licence points)](https://thuvienphapluat.vn/van-ban/Vi-pham-hanh-chinh/Decree-168-2024-ND-CP-penalties-of-administrative-violations-against-regulations-on-road-traffic-safety-643863.aspx?tab=1)
@@ -55,3 +47,7 @@
 - [Class B theory composition from 01/06/2025 (secondary)](https://quantrimang.com/cong-nghe/cau-truc-de-thi-bang-lai-xe-cac-loai-moi-nhat-209406)
 - [Theory changes from 01/03/2027 (Tuổi Trẻ)](https://tuoitre.vn/bo-cau-hoi-diem-liet-hoc-vien-het-hoc-meo-trong-sat-hach-lai-xe-tu-2027-100261221162048311.htm)
 - [QCVN 40:2024/BGTVT test centres](https://cdn.thuvienphapluat.vn/phap-luat/2022-2/NTMH/21122024/QCVN-40-2024.pdf)
+- [Decree 168/2024 full text (PDF)](https://storage-vnportal.vnpt.vn/gov-tha/6443/FileQuanTriTinTuc/N%C4%90%20So%20168_2024%20XU%20PHAT%20VPHC%20GT%C4%90B638714994106201900.pdf)
+- [Law 36/2024 consolidated (VBHN 55, incl. Law 118/2025)](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf)
+- [Circular 38/2024 text](https://hoatieu.vn/phap-luat/thong-tu-38-2024-tt-bgtvt-227183)
+- [DRAFT QCVN 41:2026 signs (not in force; used to check sign drawings)](https://datafiles.chinhphu.vn/cpp/files/duthaovbpl/2026/Thang9/xd-du-thao-qcvn-41_2026_bxd_260820.pdf)

@@ -132,7 +132,7 @@ m('c3_round', 3, 'Round we go', 'Vòng xuyến',
 # ---------------------------------------------------------------- 4
 m('c4_blind', 4, 'The mirror is full of scooters', 'Điểm mù',
   'Right turns across a stream of motorbikes. They will be on your right, in your blind spot, and entirely sure of themselves. Mirror, signal early, turn slowly, let them clear.',
-  ['law:no_yield_right', 'law:turn_no_signal'], [C('a', 'right', min=120), C('b', 'right', min=80), C('c', 'right', min=80), END], [
+  ['law:turn_no_signal'], [C('a', 'right', min=120), C('b', 'right', min=80), C('c', 'right', min=80), END], [
       go('a', 'Right turn: check the right mirror twice', 'Rẽ phải: nhìn gương phải hai lần'), go('b', 'Again, bikes on the inside', 'Rẽ phải lần nữa'),
       Q('Turning right, a scooter is beside your rear door going straight on. You:', 'Bạn rẽ phải, xe máy đi thẳng ngay cạnh cửa sau. Bạn:', ['Turn, it will stop', 'Wait and let it pass', 'Honk and turn'], 1, 'Turn only when you endanger and hinder nobody. You weigh over a tonne; they are wearing flip-flops.'),
       go('c', 'Last one. Smooth and slow', 'Lần cuối, thật chậm'), park()],
@@ -209,13 +209,13 @@ m('c6_merge', 6, 'Merge, exit, never stop', 'Nhập làn và ra khỏi đường
   'Join a fast road from a side street, match its speed, then leave it cleanly. The same routine works on the expressway, where stopping or reversing is among the costliest mistakes.',
   ['law:no_yield_priority', 'law:expressway_stop', 'law:hard_shoulder', 'law:too_slow'], [C('a', 'right', road=NVL, min=70, max=2500), C('b', 'road', road=NVL, min=350, len=50, max=3000), C('x', 'right', **{'from': NVL}, min=60, max=2600), END], [
       go('a', 'Give way, then join in the right lane', 'Nhường đường, nhập làn phải'), speed(45, 80, 6, 'Match the flow, 45 km/h or more, within the limit', 'Đi theo tốc độ dòng xe'),
-      Q('Your car fails on an expressway. First:', 'Xe hỏng trên cao tốc. Trước tiên:', ['Stop in your lane, hazards on', 'Reach the emergency lane, hazards on, warn 150 m behind', 'Reverse to the last exit'], 1, 'Emergency lane, hazards, warning sign 150 m back, call for help. Never reverse.'),
+      Q('Your car fails on an expressway. First:', 'Xe hỏng trên cao tốc. Trước tiên:', ['Stop in your lane, hazards on', 'Get into the emergency lane, hazards on', 'Reverse to the last exit'], 1, 'Emergency lane with hazards. If you cannot get there: hazards, a warning 150 m behind, and report it. Never reverse.'),
       go('b', 'Hold the lane', 'Giữ làn'), Q('Minimum speed on an expressway, unless signs say otherwise:', 'Tốc độ tối thiểu trên cao tốc:', ['40 km/h', '60 km/h', '80 km/h'], 1, '60 minimum, 120 maximum, signs prevail.'),
       go('x', 'Slow in the right lane, signal, exit', 'Vào làn phải, xi nhan, ra'), park()], length=1400, focus=['no_yield_priority', 'tailgating'], altMap='ct', alt=dict(  # the real approach road of the Long Thành expressway: no kerb to park at, so it ends at speed
       brief='Onto the real Long Thành expressway approach. Match the flow before you merge, keep above 60, keep the gap, and do not even think about stopping or using the emergency lane.',
       start={'road': '^Lương Định Của$'}, length=4200, course=[C('a', 'road', cls='motorway', len=2000, at=350, min=100, max=5000), C('b', 'road', cls='motorway', len=2000, at=1900, min=800, max=5000, same=True), C('x', 'road', cls='motorway', len=2000, at=3000, min=800, max=5000, same=True)],
       steps=[go('a', 'Signal, give way, join the expressway at its speed', 'Xi nhan, nhường đường, nhập làn cao tốc'), speed(62, 80, 12, 'Hold 62 to 80 km/h for 12 seconds. The minimum is 60', 'Giữ 62 đến 80 km/h, tối thiểu 60'),
-             Q('Your car fails on an expressway. First:', 'Xe hỏng trên cao tốc. Trước tiên:', ['Stop in your lane, hazards on', 'Reach the emergency lane, hazards on, warn 150 m behind', 'Reverse to the last exit'], 1, 'Emergency lane, hazards, warning sign 150 m back, call for help. Never reverse.'),
+             Q('Your car fails on an expressway. First:', 'Xe hỏng trên cao tốc. Trước tiên:', ['Stop in your lane, hazards on', 'Get into the emergency lane, hazards on', 'Reverse to the last exit'], 1, 'Emergency lane with hazards. If you cannot get there: hazards, a warning 150 m behind, and report it. Never reverse.'),
              dict(type='lanes', count=2, text='Move left and back right, signalling both', textVi='Chuyển làn trái rồi về làn phải'), go('b', 'Keep the gap behind the car ahead', 'Giữ khoảng cách'),
              Q('Minimum speed on an expressway, unless signs say otherwise:', 'Tốc độ tối thiểu trên cao tốc:', ['40 km/h', '60 km/h', '80 km/h'], 1, '60 minimum, 120 maximum, signs prevail.'), go('x', 'Hold your lane to the end', 'Giữ làn đến hết bài')]))
 
@@ -223,9 +223,9 @@ m('c6_merge', 6, 'Merge, exit, never stop', 'Nhập làn và ra khỏi đường
 m('c7_park', 7, 'Twenty-five centimetres', 'Đỗ xe sát lề',
   'Legal parking: right side, facing with traffic, within 0.25 m of the kerb, 5 m clear of junctions, never on a crossing, bridge or bus stop. The scooter behind you is watching.',
   ['P.131a', 'law:illegal_park', 'law:illegal_stop'], [C('p1', 'spot', min=120), C('p2', 'spot', min=200), END], [
-      park('p1', 'Park at the marker, within 0.5 m of the kerb', 'Đỗ cách lề dưới 0,5 m', gap=.5),
+      park('p1', 'Practice park within 0.5 m (the legal limit is 0.25 m)', 'Tập đỗ: dưới 0,5 m (luật: 0,25 m)', gap=.5),
       Q('How close to a junction may you park?', 'Được đỗ cách nơi giao nhau tối thiểu:', ['1 m', '3 m', '5 m'], 2, 'Five metres from the edge of the junction.', 'P.131a'), park('p2', 'Again, within 0.25 m this time', 'Lần này dưới 0,25 m', gap=.25),
-      Q('Parking on the left side of a one-way street is:', 'Đỗ bên trái đường một chiều:', ['Allowed', 'Forbidden', 'Allowed at night'], 1, 'Stop and park on the right in the direction of travel.'), park('end', 'Last one: tidy and legal', 'Lần cuối', gap=.4)],
+      Q('Parking on the left side of a one-way street is:', 'Đỗ bên trái đường một chiều:', ['Allowed', 'Forbidden', 'Allowed at night'], 1, 'Stop and park on the right in the direction of travel.'), park('end', 'Last one: tidy and legal', 'Lần cuối', gap=.25)],
   start={'cls': ['residential', 'tertiary']}, length=800, density=.3, chaos=.1, focus=['illegal_park', 'illegal_stop'])
 
 m('c7_uturn', 7, 'Other way, legally', 'Quay đầu xe',

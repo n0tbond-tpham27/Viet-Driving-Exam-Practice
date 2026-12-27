@@ -136,6 +136,8 @@ export class AudioSys {
     else if (kind === 'start') ping(a, o, 'square', 1000, 1000, .7, .18);
     else ping(a, o, 'square', 1200, 1200, .12, .14);
   }
+  /** menu feedback: a small tick, a slightly higher one for select */
+  menu(action) { if (this.ac) ping(this.ac, this.ui, 'triangle', action === 'confirm' ? 1250 : action === 'back' ? 620 : 900, action === 'confirm' ? 1500 : 700, .045, .1); }
   handbrakeClick(up) {
     if (!this.ac) return;
     for (let i = 0; i < (up ? 6 : 2); i++) burst(this.ac, this.white, this.ui, 'bandpass', 2600, 4, .03, up ? .5 : .7, i * .045);

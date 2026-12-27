@@ -561,7 +561,12 @@
 },
 "coach.yellow": {
 "file": "coach_yellow.mp3",
-"text": "Yellow means stop, unless stopping is no longer safe.",
+"text": "Yellow means stop, unless you are already on or past the line.",
+"lang": "en"
+},
+"coach.yellow_close": {
+"file": "coach_yellow_close.mp3",
+"text": "By law, yellow means stop. You were too close this time. Ease off when a green is about to run out.",
 "lang": "en"
 },
 "coach.stop_line": {

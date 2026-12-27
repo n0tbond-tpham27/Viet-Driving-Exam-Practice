@@ -71,6 +71,26 @@
    "id": "qcvn40",
    "title": "QCVN 40:2024/BGTVT test centres",
    "url": "https://cdn.thuvienphapluat.vn/phap-luat/2022-2/NTMH/21122024/QCVN-40-2024.pdf"
+  },
+  {
+   "id": "nd168pdf",
+   "title": "Decree 168/2024 full text (PDF)",
+   "url": "https://storage-vnportal.vnpt.vn/gov-tha/6443/FileQuanTriTinTuc/N%C4%90%20So%20168_2024%20XU%20PHAT%20VPHC%20GT%C4%90B638714994106201900.pdf"
+  },
+  {
+   "id": "vbhn55",
+   "title": "Law 36/2024 consolidated (VBHN 55, incl. Law 118/2025)",
+   "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/3/55-vbhn-vpqh.pdf"
+  },
+  {
+   "id": "tt38text",
+   "title": "Circular 38/2024 text",
+   "url": "https://hoatieu.vn/phap-luat/thong-tu-38-2024-tt-bgtvt-227183"
+  },
+  {
+   "id": "qcvn41draft",
+   "title": "DRAFT QCVN 41:2026 signs (not in force; used to check sign drawings)",
+   "url": "https://datafiles.chinhphu.vn/cpp/files/duthaovbpl/2026/Thang9/xd-du-thao-qcvn-41_2026_bxd_260820.pdf"
   }
  ],
  "speedRules": {
@@ -116,8 +136,8 @@
    ],
    "below60": "keep a suitable gap for traffic conditions",
    "wetOrPoorVisibility": "increase the gap",
-   "verified": false,
-   "note": "Table values recalled from TT 38/2024 and matched by the 2026 draft; official table did not render."
+   "verified": true,
+   "note": "Matches Circular 38/2024 Art. 11. Below 60 km/h keep a suitable gap; increase it in rain, fog, slippery or hilly roads and poor visibility."
   },
   "slowDown": "Slow and be ready to stop at warning signs, junctions, crosswalks, schools, hospitals, markets, bus stops, bridges, narrow or winding roads, level crossings, and when controllers direct traffic.",
   "signsOverride": true,
@@ -187,15 +207,15 @@
   "yellow_light": {
    "title": "Running a yellow light",
    "titleVi": "Vượt đèn vàng",
-   "explain": "Yellow means stop before the line unless you have already passed it. Slow when the countdown runs low.",
+   "explain": "Yellow means stop before the line. If you are already on or past the line when it turns yellow, keep going.",
    "article": "NĐ 168/2024 Đ6 K9 đb",
    "fineMin": 18000000,
    "fineMax": 20000000,
    "points": 4,
    "severity": "critical",
    "source": "nd168",
-   "verified": false,
-   "note": "Law 36 Đ11 makes yellow a stop signal; penalty applied as disobeying the traffic light."
+   "verified": true,
+   "note": "Law 36 Art. 11 makes yellow a stop signal; NĐ 168 punishes disobeying traffic lights (K9 đb). Flashing yellow means go with care."
   },
   "stop_line": {
    "title": "Stopping over the stop line",
@@ -207,8 +227,8 @@
    "points": 0,
    "severity": "minor",
    "source": "nd168",
-   "verified": false,
-   "note": "Treated as not obeying road markings; if the car carries on through on red it is red_light."
+   "verified": true,
+   "note": "Falls under the general offence of not obeying road markings (K1 đa); carrying on through on red is red_light."
   },
   "wrong_way": {
    "title": "Driving against traffic / one-way",
@@ -259,17 +279,17 @@
    "verified": true
   },
   "no_yield_ped": {
-   "title": "Not yielding to pedestrians",
+   "title": "Not yielding to pedestrians when turning",
    "titleVi": "Không nhường đường cho người đi bộ",
-   "explain": "Slow before every crosswalk and stop for anyone crossing, especially when turning.",
+   "explain": "When turning, give way to people on the crossing. Going straight, slow before every crosswalk and give way too.",
    "article": "NĐ 168/2024 Đ6 K5 đl",
    "fineMin": 4000000,
    "fineMax": 6000000,
    "points": 0,
    "severity": "major",
    "source": "nd168",
-   "verified": false,
-   "note": "K5 đl covers yielding while turning; straight-ahead crosswalk cases have no verified separate point."
+   "verified": true,
+   "note": "The 4-6 million (K5 đl) is written for turning; no separate clause for the straight-ahead crosswalk case was found."
   },
   "no_yield_priority": {
    "title": "Not yielding to main road",
@@ -286,12 +306,12 @@
   "no_yield_right": {
    "title": "Not yielding at junction",
    "titleVi": "Không nhường đường tại nơi đường giao nhau",
-   "explain": "At junctions with no lights or priority signs, give way to traffic from your right.",
-   "article": "NĐ 168/2024 Đ6 K2 đc",
-   "fineMin": 600000,
-   "fineMax": 800000,
-   "points": 0,
-   "severity": "minor",
+   "explain": "At junctions with no lights or priority signs, slow down and give way to traffic from your right.",
+   "article": "NĐ 168/2024 Đ6 K5 đo",
+   "fineMin": 4000000,
+   "fineMax": 6000000,
+   "points": 2,
+   "severity": "major",
    "source": "nd168",
    "verified": true
   },
@@ -329,21 +349,21 @@
    "points": 0,
    "severity": "minor",
    "source": "nd168",
-   "verified": false,
-   "note": "Marking violation; if it amounts to a wrong-lane or illegal lane change, K5 đb or K2 đa may apply instead."
+   "verified": true,
+   "note": "General road-marking offence (K1 đa); if it amounts to wrong lane or a lane change without signal, K5 đb or K2 đa may apply."
   },
   "illegal_uturn": {
    "title": "U-turn where prohibited",
    "titleVi": "Quay đầu xe nơi không được phép",
    "explain": "No U-turns at crosswalks, bridges, level crossings, blind bends, one-way roads or where signed.",
-   "article": "NĐ 168/2024 Đ6 K4 đi",
+   "article": "NĐ 168/2024 Đ6 K4 đi / đk",
    "fineMin": 2000000,
    "fineMax": 3000000,
    "points": 0,
    "severity": "major",
    "source": "nd168",
-   "verified": false,
-   "note": "Points not confirmed; 10 pts applies only on expressways (K11 đđ)."
+   "verified": true,
+   "note": "K4 đi: banned places; K4 đk: against a sign. No licence points; 10 points applies on expressways (K11 đđ)."
   },
   "illegal_turn": {
    "title": "Turn prohibited by sign",
@@ -355,8 +375,8 @@
    "points": 0,
    "severity": "major",
    "source": "nd168",
-   "verified": false,
-   "note": "Point deduction not confirmed."
+   "verified": true,
+   "note": "No licence points (K4 đk)."
   },
   "no_entry": {
    "title": "Entering against a No Entry sign",
@@ -387,13 +407,14 @@
    "title": "Illegal parking",
    "titleVi": "Đỗ xe nơi cấm đỗ",
    "explain": "Obey P.131 signs; keep 5 m from junctions and within 0.25 m of the kerb.",
-   "article": "NĐ 168/2024 Đ6 K4 đb",
-   "fineMin": 2000000,
-   "fineMax": 3000000,
-   "points": 2,
-   "severity": "major",
+   "article": "NĐ 168/2024 Đ6 K3 đe",
+   "fineMin": 800000,
+   "fineMax": 1000000,
+   "points": 0,
+   "severity": "minor",
    "source": "nd168",
-   "verified": true
+   "verified": true,
+   "note": "No-parking/no-stopping sign or more than 0.25 m from the kerb. Left side of a one-way road, double parking, bridges, blind bends: K4 đb (2-3 million, 2 points)."
   },
   "no_lights": {
    "title": "No lights when required",
@@ -455,8 +476,8 @@
    "points": 0,
    "severity": "major",
    "source": "nd168",
-   "verified": false,
-   "note": "K4 đl covers causing a collision or ignoring a minimum-distance sign."
+   "verified": true,
+   "note": "K4 đl applies when it causes a collision or ignores a minimum-distance sign (P.121); on expressways K5 đd (4-6 million, 2 points)."
   },
   "sidewalk": {
    "title": "Driving on the sidewalk",
@@ -493,7 +514,7 @@
    "severity": "critical",
    "source": "nd81",
    "verified": false,
-   "note": "Fine reported by press; article number and licence penalty not confirmed."
+   "note": "Fine reported by the press (NĐ 81/2026 text not read); article number, licence points or suspension not confirmed."
   },
   "phone": {
    "title": "Holding a phone while driving",
@@ -534,15 +555,15 @@
   "blocked_junction": {
    "title": "Blocking a junction",
    "titleVi": "Dừng xe tại nơi đường giao nhau",
-   "explain": "Do not enter a junction unless your exit is clear.",
+   "explain": "Do not enter a junction unless your exit is clear; never stop in it or within 5 m.",
    "article": "NĐ 168/2024 Đ6 K3 đđ",
    "fineMin": 800000,
    "fineMax": 1000000,
    "points": 0,
    "severity": "minor",
    "source": "nd168",
-   "verified": false,
-   "note": "Closest provision; if it causes a jam, K5 đk (4-6 million, 2 points)."
+   "verified": true,
+   "note": "K3 đđ covers stopping or parking at a junction or within 5 m; if it causes a jam, K5 đk (4-6 million, 2 points)."
   },
   "hit_and_run": {
    "title": "Leaving a crash scene",
@@ -554,10 +575,11 @@
    "points": 6,
    "severity": "critical",
    "source": "nd168",
-   "verified": true
+   "verified": true,
+   "note": "For a driver who causes the crash and leaves. Being directly involved but not stopping or preserving the scene: K4 đg (2-3 million, 2 points)."
   },
   "collision": {
-   "title": "Causing a crash",
+   "title": "Causing a crash through a listed violation",
    "titleVi": "Vi phạm gây tai nạn giao thông",
    "explain": "Scan ahead, keep distance and be ready to brake, especially for motorbikes.",
    "article": "NĐ 168/2024 Đ6 K10",
@@ -567,7 +589,7 @@
    "severity": "critical",
    "source": "nd168",
    "verified": true,
-   "note": "Applies when the crash results from a listed violation."
+   "note": "Not every bump: K10 applies only when one of the listed violations (e.g. speeding, wrong lane, bad overtaking, turning, U-turn, reversing, no safe distance) causes the accident."
   },
   "too_slow": {
    "title": "Too slow",
@@ -592,13 +614,13 @@
    "points": 0,
    "severity": "major",
    "source": "nd168",
-   "verified": false,
-   "note": "Point deduction not confirmed; expressway reversing is K11 đđ (30-40 million, 10 points)."
+   "verified": true,
+   "note": "No licence points; tunnel K4 đđ; expressway reversing is K11 đđ (30-40 million, 10 points)."
   },
   "expressway_stop": {
    "title": "Illegal stop on expressway",
    "titleVi": "Dừng, đỗ trên cao tốc không đúng quy định",
-   "explain": "Exit to a rest area. In a breakdown use hazards and a warning triangle 150 m back.",
+   "explain": "Exit to a rest area. In a breakdown, get into the emergency lane with hazards on; if you can't, hazards plus a warning 150 m behind.",
    "article": "NĐ 168/2024 Đ6 K7 đc",
    "fineMin": 12000000,
    "fineMax": 14000000,
@@ -630,7 +652,7 @@
    "severity": "minor",
    "source": "nd238",
    "verified": true,
-   "note": "Warning only (cảnh cáo). Extra code, not in ARCHITECTURE.md."
+   "note": "Warning only (cảnh cáo); passenger-transport business vehicles are excluded. Extra code, not in ARCHITECTURE.md."
   },
   "child_front": {
    "title": "Child in the driver row",
@@ -690,13 +712,13 @@
  "trafficLightRules": {
   "source": "law36",
   "green": "Go, yielding to pedestrians still crossing",
-  "yellow": "Stop before the line; continue only if already past it",
+  "yellow": "Stop before the line; continue only if already on or past it",
   "flashingYellow": "Proceed carefully, slow, yield",
   "red": "Stop before the line",
-  "rightOnRed": "Only with a lit green arrow or a sign/marking permitting it",
+  "rightOnRed": "Only with a green arrow lit (with the red) or a sign permitting it; yield to everyone while turning",
   "countdown": "Countdown is advisory; the lamp colour is what counts",
   "verified": true,
-  "note": "rightOnRed and countdown follow QCVN 41:2024 practice; text not re-opened."
+  "note": "Law 36 Art. 11 read for colours. Green-arrow-with-red rule read in the 2026 DRAFT of QCVN 41, not the 2024 text; sign-permitted turns and countdown not confirmed from text."
  },
  "parkingRules": {
   "source": "law36",
@@ -790,7 +812,7 @@
    "Compulsory third-party liability insurance"
   ],
   "digital": "Can be checked via VNeID electronic identity account",
-  "classB": "Cars up to 8 passengers plus driver; gross weight up to 3,500 kg"
+  "classB": "Passenger cars up to 8 seats besides the driver; trucks/special vehicles up to 3,500 kg; trailer up to 750 kg"
  },
  "expressway": {
   "source": "law36",

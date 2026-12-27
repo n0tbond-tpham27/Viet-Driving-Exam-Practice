@@ -1090,7 +1090,6 @@
    "chaos": 0.35,
    "brief": "Right turns across a stream of motorbikes. They will be on your right, in your blind spot, and entirely sure of themselves. Mirror, signal early, turn slowly, let them clear.",
    "teaches": [
-    "law:no_yield_right",
     "law:turn_no_signal"
    ],
    "start": {
@@ -2176,11 +2175,11 @@
      "qVi": "Xe hỏng trên cao tốc. Trước tiên:",
      "options": [
       "Stop in your lane, hazards on",
-      "Reach the emergency lane, hazards on, warn 150 m behind",
+      "Get into the emergency lane, hazards on",
       "Reverse to the last exit"
      ],
      "answer": 1,
-     "why": "Emergency lane, hazards, warning sign 150 m back, call for help. Never reverse."
+     "why": "Emergency lane with hazards. If you cannot get there: hazards, a warning 150 m behind, and report it. Never reverse."
     },
     {
      "type": "go",
@@ -2280,11 +2279,11 @@
       "qVi": "Xe hỏng trên cao tốc. Trước tiên:",
       "options": [
        "Stop in your lane, hazards on",
-       "Reach the emergency lane, hazards on, warn 150 m behind",
+       "Get into the emergency lane, hazards on",
        "Reverse to the last exit"
       ],
       "answer": 1,
-      "why": "Emergency lane, hazards, warning sign 150 m back, call for help. Never reverse."
+      "why": "Emergency lane with hazards. If you cannot get there: hazards, a warning 150 m behind, and report it. Never reverse."
      },
      {
       "type": "lanes",
@@ -2365,8 +2364,8 @@
     {
      "type": "park",
      "at": "p1",
-     "text": "Park at the marker, within 0.5 m of the kerb",
-     "textVi": "Đỗ cách lề dưới 0,5 m",
+     "text": "Practice park within 0.5 m (the legal limit is 0.25 m)",
+     "textVi": "Tập đỗ: dưới 0,5 m (luật: 0,25 m)",
      "gap": 0.5
     },
     {
@@ -2406,7 +2405,7 @@
      "at": "end",
      "text": "Last one: tidy and legal",
      "textVi": "Lần cuối",
-     "gap": 0.4
+     "gap": 0.25
     }
    ],
    "events": [],

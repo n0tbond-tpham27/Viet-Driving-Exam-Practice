@@ -127,7 +127,7 @@ export class UI {
       return;
     }
     if (!this.blocking) return;
-    this.ctx.audio?.ui?.(action);
+    this.ctx.audio?.menu?.(action);
     if (this.view?.keys?.[action]) return this.view.keys[action]();
     if (action === 'back') return this.view.back?.();
     const cur = this.focused;

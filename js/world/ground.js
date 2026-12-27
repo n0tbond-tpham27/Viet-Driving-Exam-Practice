@@ -10,6 +10,8 @@ for(const w of map.water||[])ras.poly(w.poly,S.WATER);
 for(const w of map.parks||[])ras.poly(w.poly,S.GRASS);
 for(const r of map.roads){const n=normalsOf(r.pts),h=r.width/2;c.roadN.set(r.id,n);for(let i=1;i<r.pts.length;i++){const a=r.pts[i-1],b=r.pts[i],na=n[i-1],nb=n[i];ras.poly([[a[0]-na[0]*h,a[1]-na[1]*h],[b[0]-nb[0]*h,b[1]-nb[1]*h],[b[0]+nb[0]*h,b[1]+nb[1]*h],[a[0]+na[0]*h,a[1]+na[1]*h]],S.ASPHALT)}}
 for(const j of map.junctions)if(j.poly?.length>2)ras.poly(j.poly,S.ASPHALT);
+// road and junction outlines do not always meet: a one-cell gap between them would be a 15 cm kerb across the lane. Every lane is carriageway.
+const open=new Uint8Array(256);open[S.NONE]=open[S.GRASS]=1;for(const l of map.lanes||[]){if(l.road==null&&l.junction==null)continue;const h=l.width/2-.1,P=l.pts;for(let i=1;i<P.length;i++){let[ax,az]=P[i-1],[bx,bz]=P[i];const d=Math.hypot(bx-ax,bz-az);if(d<.01)continue;const tx=(bx-ax)/d,tz=(bz-az)/d;ax-=tx*.4;az-=tz*.4;bx+=tx*.4;bz+=tz*.4;ras.poly([[ax-tz*h,az+tx*h],[bx-tz*h,bz+tx*h],[bx+tz*h,bz-tx*h],[ax+tz*h,az-tx*h]],S.ASPHALT,open)}}
 for(const m of map.medians||[])if(m.poly?.length>2)ras.poly(m.poly,S.MEDIAN);
 // coarse 8 m vegetation grid: open land without a building close by is grass
 const b=map.bounds,nx=Math.ceil((b[2]-b[0])/8)+1,nz=Math.ceil((b[3]-b[1])/8)+1,near=new Uint8Array(nx*nz),m0=new Uint8Array(256);m0[0]=1;

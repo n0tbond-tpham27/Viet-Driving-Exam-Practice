@@ -123,7 +123,7 @@ export class Missions {
     this.t += dt; this.nav.update(dt);
     for (let i = this.late.length - 1; i >= 0; i--) { const l = this.late[i]; if (l && (l.t -= dt) <= 0) { this.late.splice(i, 1); l.f(); if (!this.mode) return; } }
     if (this.mode === 'free') return this._free(dt, p);
-    this._events(dt); const s = this.step; if (!s) return; this.stepT += dt; if (this._test(s, p, dt)) { if (s.type !== 'quiz' && s.type !== 'go') this._emit('toast', { text: s.done || 'Done.', kind: 'good' }); this._next(); }
+    this._events(dt); const s = this.step; if (!s) return; this.stepT += dt; if (this._test(s, p, dt)) { if (s.done) this._emit('toast', { text: s.done, kind: 'good' }); /* otherwise the next objective says enough */ this._next(); }
   }
   _test(s, p, dt) {
     switch (s.type) {
@@ -131,7 +131,7 @@ export class Missions {
       case 'go': return this.reached.has(s.at);
       case 'uturn': return this.reached.has(s.at) && (this.uturned || this.stepT > 5);
       case 'speed': if (p.kmh >= s.min && p.kmh <= s.max) this.hold += dt; else this.hold = Math.max(0, this.hold - dt * .5); if (this.hold >= s.hold) return true; if (!this.nav.plan ? this.anchors.size && this.stepT > 3 : this.nav.ends[0] - this.nav.s < 60) { this._emit('toast', { text: 'No room to hold that speed any longer. Moving on, minus a star.', kind: 'hint' }); this.quizWrong++; return true; } return false;
-      case 'lanes': if (this.count >= s.count) return true; if (this.anchorSoon()) { this._emit('toast', { text: `${this.count} of ${s.count} signalled lane changes. We run out of road here, so on we go.`, kind: 'hint' }); this.quizWrong++; return true; } return false;
+      case 'lanes': if (this.count >= s.count) return true; if (this.anchorSoon()) { if (this.stepT < 4) return true; /* the road ran out before the task began: no blame */ this._emit('toast', { text: `${this.count} of ${s.count} signalled lane changes. We run out of road here, so on we go.`, kind: 'hint' }); this.quizWrong++; return true; } return false;
       case 'reverse': { const a = this.stepAt, d = -((p.x - a.x) * -Math.sin(p.yaw) + (p.z - a.z) * -Math.cos(p.yaw)); if (p.speed > .3) { a.x = p.x; a.z = p.z; } return d >= s.dist; }
       case 'gap': { const r = this.ctx.rules; if (r?.leader && r.leadGap >= s.min) this.hold += dt; return this.hold >= s.hold || this.stepT > 60; }
       case 'park': return this._park(s, p, dt);
@@ -145,7 +145,8 @@ export class Missions {
     if (this.reached.has(s.at) && d > 45) { this.reached.delete(s.at); this._route(); this._emit('toast', { text: 'You went past it. Round again.', kind: 'hint' }); return false; }
     if (Math.abs(p.speed) > .1 || d > 24) { this.hold = 0; return false; }
     if ((this.hold += dt) < 1) return false;
-    const say = (t) => { if (this.hintT <= 0) { this.hintT = 5; this._emit('toast', { text: t, kind: 'hint' }); } return false; };
+    const say = (t) => { if (this.hintT <= 0 || (t !== this.hintSaid && this.hintT < 10)) { this.hintT = 15; this.hintSaid = t; this._emit('toast', { text: t, kind: 'hint' }); } return false; };
+    if (p.wheels?.some((w) => w.surface === 'sidewalk' || w.surface === 'grass')) return say('A wheel is on the pavement. All four belong on the road.');
     const bad = R?.stopProblem?.(true, p); if (bad) return say(bad.why); const gap = R?.kerbGap?.(p); if (gap != null && gap > (s.gap ?? .8) + .04) return say(`${gap.toFixed(2)} m from the kerb. Get within ${s.gap ?? .8} m.`);
     if (!p.handbrake) return say('Handbrake on.'); if (!CHECKS.neutral(p)) return say(p.trans === 'manual' ? 'Now neutral.' : 'Now select P.');
     if (gap != null) { this.parkGap = Math.max(this.parkGap ?? 0, gap); this._emit('toast', { text: `${Math.round(gap * 100)} cm from the kerb.${gap <= .25 ? ' Textbook.' : ' The rule is 25 cm.'}`, kind: 'good' }); }

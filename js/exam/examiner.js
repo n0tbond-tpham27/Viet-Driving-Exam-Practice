@@ -37,7 +37,7 @@ if(!this.limit)this.setData(this.data);const n=what==='full'?null:Math.max(1,Mat
 Object.assign(S,{running:true,mode:n?'practice':'full',step:n||1,score:100,time:0,timeLeft:this.limit,stepTimeLeft:null,hint:null,danger:false,waiting:false,inset:false});
 this.penalties=[];this.seen=new Set();this.replay={path:[],penalties:this.penalties};this._rt=0;this.n=n||1;this.sig=this.yard.signals;this.t0=false;this.rpmHi=false;this.spT=0;this.ttT=0;this._stallEv=false;this._crash=null;this.wasStalled=false;this.jn=n===5?this.opt.pass:1;this.emg=null;this.emgAt=null;this.hintI=0;this.inStep=false;this.ended=false;
 const st=L.steps[this.n];let front;if(n===5)front=st.passes[this.jn-1].in-6;else if(n===6)front=st.in-7;else front=this.n===1?L.M.startLine-1.2:st.in-4;
-const sp=this.yard.spawnAt(front);this.s=front-FRONT;this.ctx.player?.spawn?.(sp);
+const sp=this.yard.spawnAt(front);this.s=front-FRONT;this.ctx.player?.spawn?.(this.n===1?{...sp,cold:true}:{...sp,running:true}); // same car every attempt: cold for the start test, ready to go for the others
 if(n===5){const p=st.passes[this.jn-1];this.sig.set(p.group,'red',11)}else if(!n)this.sig.set('EW','red',1+this.rng()*28);
 if(this.opt.emergency){const z=EMG[Math.floor(this.rng()*EMG.length)];this.emgAt=o.emergencyAt??z[0]+this.rng()*(z[1]-z[0])}
 this.yard.guide?.clear();this._guide();

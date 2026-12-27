@@ -1,0 +1,2 @@
+color.webp / nrm.webp: built by build_layers.py from the CC0 Poly Haven sets already in assets/tex (plaster, plaster_yellow, concrete, brick, tile_wall, shutter, roof_metal, wood_dark, roof_tile; see ../CREDITS.md) plus procedural layers (granite, vent blocks, leak masks).
+atlas.webp: drawn by build_atlas.py. All business names and phone numbers are invented. Nothing was downloaded for this folder.

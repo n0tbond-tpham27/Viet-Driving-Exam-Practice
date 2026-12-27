@@ -228,9 +228,11 @@ export class Rules {
     }
     if (bump < 12 && bump > -.8) this.stopMin = Math.min(this.stopMin, Math.abs(p.speed));
     if (bump0 > 0 && bump <= 0) this.bumpCol = col === 'yellow' && !this.canStop ? null : col;
+    // the law has no "too close to stop" exception; we do not fine what physics made impossible, but we say so
+    if (bump0 > 0 && bump <= 0 && col === 'yellow' && !this.canStop) this._coach('yellow_close', 'By law yellow means stop. You were too close this time: ease off when a green is about to run out.');
     if (axle0 > 0 && axle <= 0 && p.speed > .1) {
       if (col === 'red') this.redCross = { lane: A, done: false };
-      else if (col === 'yellow' && this.canStop) { this.report('yellow_light', `Yellow came on with ${m0(this.yellowAt.d)} m to go at ${m0(this.yellowAt.v)} km/h: enough room to stop.`); this._coach('yellow', 'Yellow means stop, unless stopping is no longer safe.'); }
+      else if (col === 'yellow' && this.canStop) { this.report('yellow_light', `Yellow came on with ${m0(this.yellowAt.d)} m to go at ${m0(this.yellowAt.v)} km/h: enough room to stop.`); this._coach('yellow', 'Yellow means stop before the line. You may carry on only if you are already on it or past it.'); }
       else if (col === 'mixed') { this.J2 = {}; for (const id of A.next || []) { const q = this.laneObj(id); if (q?.group != null) this.J2[q.turn || 'through'] = this.ctx.signals.state(q.group)?.color; } }
       const sg = !col && this.signAhead(/122/, 12); if (sg && this.stopMin > .5) this.report('stop_line', `STOP sign (${sg.code}): a full stop is required. Your lowest speed was ${m0(this.stopMin * 3.6)} km/h.`, { sign: sg.code });
     }
@@ -293,6 +295,7 @@ export class Rules {
   /** did somebody with priority have to brake for us? */
   _conflicts(p, J, L) {
     if (L.yields?.length && !J.seen.has(L.id)) { J.seen.add(L.id); for (const id of L.yields) { J.y.add(id); for (const b of this.laneObj(id)?.prev || []) J.yp.add(b); } }
+    if (J.bad) return; // one junction, one verdict
     const dy = this.yawU - J.yaw;
     for (const k of this.near) {
       const a = k.a; if (k.done || a.kind === 'ped' || k.v0 == null) continue;
@@ -371,7 +374,7 @@ export class Rules {
       const a = i < 2 ? wb : -wb, b = i & 1 ? hw : -hw, x = p.x + this.fx * a + this.rx * b, z = p.z + this.fz * a + this.rz * b, ox = this.px + ofx * a + orx * b, oz = this.pz + ofz * a + orz * b;
       for (const m of near) if (segCross(ox, oz, x, z, m.ax, m.az, m.bx, m.bz)) {
         if ((m.type === '1.4' || m.type === '2.3') && !this._solidFrom(m, ox, oz)) continue;
-        if (this.evading) { this._toast('Crossed a solid line to avoid a hazard. Fair enough, get back when clear.'); this.cool.set('solid_line', this.t + 5); return; }
+        if (this.evading) { if ((this.cool.get('evadeLine') ?? -1e9) < this.t) this._toast('Crossed a solid line to avoid a hazard. Fair enough, get back when clear.'); this.cool.set('evadeLine', this.t + 20); this.cool.set('solid_line', this.t + 5); return; }
         const y = m.type[0] === '1';
         if (this.report('solid_line', y ? `Solid yellow line (vạch ${m.type}) separates opposite directions. Do not cross or straddle it.` : `Solid white line (vạch ${m.type}): no lane change here.`)) this._coach(y ? 'yellow_line' : 'solid_line', y ? 'Yellow lines separate opposite directions. Stay on your side.' : 'Solid line. No crossing it, however tempting the other lane looks.');
         return;
@@ -458,7 +461,8 @@ export class Rules {
       this.emergT = this.t; const lat = this.loc.lateral || 0, n = this.laneObj(this.lane.right), edge = !n || n.kind === 'moto';
       if (!E.warned) { E.warned = true; this._coach('ambulance', 'Ambulance behind you. Move right and let it through.', 40); }
       const aside = (edge && lat > .25) || Math.abs(k.r) > 2.6 || this.inJ; if (aside) E.ok = true;
-      E.t = !aside && k.f > -28 && k.f < 0 ? E.t + dt : Math.max(0, E.t - dt * .5);
+      const boxed = p.speed < 1 && this.leadGap < 6; // standing in a queue: nowhere to go
+      E.t = !aside && !boxed && k.f > -28 && k.f < 0 ? E.t + dt : Math.max(0, E.t - dt * .5);
       if (E.t > 7 && !E.done) { E.done = true; this.report('no_yield_emergency', `An ambulance with its siren on was stuck behind you for ${m0(E.t)} s. Slow down, move right, let it pass.`); }
     } else if (k.f > 6 && E.warned && E.ok && !E.done && !E.praised) { E.praised = true; this._praise('You let the ambulance through', 25, 'Nhường đường cho xe ưu tiên'); }
   }
@@ -490,7 +494,7 @@ export class Rules {
   _stopping(p, dt) {
     if (Math.abs(p.speed) > .15) { this.tm.still = 0; this.stopSaid = 0; return; }
     if (this.hold || this.sinceSpawn < 6 || this.crashAt) return;
-    const col = this.app ? this.appCol : null, stopD = this.app ? this.toStop : Math.max(0, this._walk(1) - p.hl); // roundabout and side-road entries have no painted stop line let wait = false;
+    const col = this.app ? this.appCol : null, stopD = this.app ? this.toStop : Math.max(0, this._walk(1) - p.hl); let wait = false; // (roundabout and side-road entries have no painted stop line)
     for (const k of this.near) if ((k.a.kind === 'ped' && k.f > 0 && k.f < 12 && Math.abs(k.r) < 4) || (k.f > 0 && k.f < 25 && Math.abs(k.hf) < .7 && k.v > 1.5 && (this.inJ || stopD < 15))) { wait = true; break; }
     if (wait || (this.leader && this.leadGap < 12) || col === 'red' || col === 'yellow' || (stopD < 12 && !col && (this.tm.still || 0) < 25 && p.engineOn) || this.t - this.emergT < 4 || this.J?.blocked || (this.express && p.signal === 'hazard' && this.lane.kind === 'shoulder')) { this.tm.still = Math.max(0, (this.tm.still || 0) - dt); return; }
     const s = this.tm.still = (this.tm.still || 0) + dt, parked = s > 60 || (!p.engineOn && !p.stalled && s > 4) || (p.handbrake && s > 20);
@@ -524,7 +528,9 @@ export class Rules {
     const p = this.ctx.player?.state || {}, v = Math.abs(d.speed ?? p.speed ?? 0), who = { car: 'a car', taxi: 'a taxi', bus: 'a bus', truck: 'a truck', moto: 'a motorbike', ped: 'a pedestrian' }[d.with];
     if (!who) { if (d.with === 'curb') { if (v > 2) this._coach('curb', 'You found the kerb. The wheel would like you not to.', 30); } else if (v > 1) this._toast('You hit something solid. The insurer sends regards.', 'bad'); return; }
     if (v < .8) return;
-    if (d.fault === false || Math.abs(p.speed || 0) < .5) { this._toast('You were hit while standing still. Not your fault.'); return; }
+    if (d.fault === false || Math.abs(p.speed || 0) < .5) { if ((this.cool.get('hitStill') ?? -1e9) < this.t) this._toast('You were hit while standing still. Not your fault.'); this.cool.set('hitStill', this.t + 20); return; }
+    const k = this.tracks.get(d.id), own = this.lane && !this.inJ && !this.loc?.wrongWay && Math.abs(this.loc?.lateral || 0) + p.hw < this.lane.width / 2 + .15;
+    if (k && ((k.hf < -.3 && own) || k.a.wrongWay || (k.f < -1 && k.v > Math.abs(p.speed) + .3))) { this._toast(k.f < -1 ? 'You were hit from behind. Not your fault.' : 'They came into your lane. Not your fault. Next time, leave them room anyway.'); return; }
     if (this.report('collision', `Hit ${who} at ${m0(v * 3.6)} km/h.`)) { this._coach('crash', 'That was a collision. In real life, stop and stay at the scene.'); this.crashAt = { x: p.x, z: p.z, t: this.t, stop: 0, who }; }
   }
 }

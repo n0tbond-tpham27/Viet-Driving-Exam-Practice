@@ -35,7 +35,9 @@ async function boot(){
 function resize(){const w=innerWidth,h=innerHeight;ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();ctx.pipeline?.resize?ctx.pipeline.resize(w,h):ctx.renderer.setSize(w,h,false)}
 function pause(note){if(ctx.mode!=='drive'||!session||ctx.ui?.blocking)return;ctx.mode='pause';ctx.input?.setForces?.({align:0,damper:0,friction:0,vibration:0,vibrationHz:0,bump:0,spring:0});ctx.ui?.show?.('pause',{session,note});ctx.audio?.suspend?.()}
 function resume(){if(!session)return;ctx.mode='drive';ctx.ui?.show?.('hud',{session});ctx.audio?.resume?.();last=performance.now()}
-function teardown(){ctx.missions?.stop?.();ctx.audio?.voice?.clear?.();for(const k of ['exam','roadtest','mission','traffic','signals','world']){const o=ctx[k];if(o){try{o.dispose?.()}catch(e){once(e)}if(k==='world'&&o.group)ctx.scene.remove(o.group);ctx[k]=null}}ctx.graph=null;if(ctx.rules)ctx.rules.enabled=false;session=null}
+// GPU copies of a world we are leaving. Geometry and canvas textures that are cached and used again upload themselves again.
+function free(g){const T=new Set();g.traverse(m=>{m.geometry?.dispose();if(m.isInstancedMesh)m.dispose();for(const q of [].concat(m.material||[]))for(const k in q)if(q[k]?.isCanvasTexture)T.add(q[k])});for(const t of T)t.dispose()}
+function teardown(){ctx.missions?.stop?.();ctx.audio?.voice?.clear?.();for(const k of ['exam','roadtest','mission','traffic','signals','world']){const o=ctx[k];if(o){try{o.dispose?.()}catch(e){once(e)}if(k==='world'&&o.group){free(o.group);ctx.scene.remove(o.group)}ctx[k]=null}}ctx.graph=null;if(ctx.rules)ctx.rules.enabled=false;session=null}
 async function loadCity(id){
  progress(.05,'Reading the streets');let map=mapCache.get(id);if(!map){map=await ctx.assets.json(`data/maps/${id}.json`);mapCache.set(id,map)}
  const c=new M.City(ctx,map);c.map=map;c.onProgress=(f,l)=>progress(.1+.75*f,l||'Building the street');ctx.world=c;await c.init?.();c.graph??=new M.LaneGraph(map);ctx.graph=c.graph;ctx.scene.add(c.group);
@@ -57,7 +59,7 @@ async function act(a){
  session={action:a,type:a.type,map:mapId,env};ctx.session=session;
  if(ctx.traffic){const d=a.density??mission?.density??ctx.settings.get('trafficDensity');ctx.traffic.script?.clear?.(1e9);ctx.traffic.setDensity?ctx.traffic.setDensity(d):ctx.traffic.script?.setDensity?.(d)}
  const sp=ctx.world.spawns||[];const s=(a.spawn&&sp.find(x=>x.id===a.spawn))||sp[0]||{x:0,z:0,yaw:0};
- ctx.player?.spawn?.(s);ctx.rules?.reset?.();if(ctx.rules)ctx.rules.enabled=!isYard;
+ ctx.player?.spawn?.({...s,cold:true});ctx.rules?.reset?.();if(ctx.rules)ctx.rules.enabled=!isYard;
  if(yard){ctx.exam=new M.YardExam(ctx,ctx.world);await ctx.exam.init?.();ctx.exam.start?.({mode:a.step&&a.step!=='full'?'practice':'exam',step:a.step})}
  else if(a.type==='startMission')await ctx.missions.start(a.id);
  else if(a.type==='startRoadTest'){ctx.roadtest=new M.RoadTest(ctx);await ctx.roadtest.init?.();ctx.roadtest.start?.()}
