@@ -1,0 +1,2649 @@
+{
+ "version": 1,
+ "chapters": [
+  {
+   "id": 1,
+   "title": "Controls and car basics",
+   "titleVi": "Làm quen với xe"
+  },
+  {
+   "id": 2,
+   "title": "Signs and lanes",
+   "titleVi": "Biển báo và làn đường"
+  },
+  {
+   "id": 3,
+   "title": "Junctions and priority",
+   "titleVi": "Nơi giao nhau và quyền ưu tiên"
+  },
+  {
+   "id": 4,
+   "title": "Living with motorbikes",
+   "titleVi": "Sống chung với xe máy"
+  },
+  {
+   "id": 5,
+   "title": "Hazards",
+   "titleVi": "Tình huống nguy hiểm"
+  },
+  {
+   "id": 6,
+   "title": "Nguyễn Văn Linh and fast roads",
+   "titleVi": "Đường tốc độ cao"
+  },
+  {
+   "id": 7,
+   "title": "Parking and U-turns",
+   "titleVi": "Dừng, đỗ và quay đầu"
+  },
+  {
+   "id": 8,
+   "title": "Mock road test",
+   "titleVi": "Thi thử đường trường"
+  }
+ ],
+ "ranks": [
+  {
+   "xp": 0,
+   "titleVi": "Người mới",
+   "title": "L plate"
+  },
+  {
+   "xp": 200,
+   "titleVi": "Học viên",
+   "title": "Learner, mostly in second gear"
+  },
+  {
+   "xp": 500,
+   "titleVi": "Biết xi nhan",
+   "title": "Knows what the stalk does"
+  },
+  {
+   "xp": 900,
+   "titleVi": "Tài non",
+   "title": "Junior driver, senior confidence"
+  },
+  {
+   "xp": 1400,
+   "titleVi": "Bạn của xe ôm",
+   "title": "Respected by at least one xe ôm"
+  },
+  {
+   "xp": 2000,
+   "titleVi": "Thổ địa Quận 7",
+   "title": "Local spirit of District 7"
+  },
+  {
+   "xp": 2700,
+   "titleVi": "Tay lái lụa",
+   "title": "Silk hands on the wheel"
+  },
+  {
+   "xp": 3500,
+   "titleVi": "Bác tài",
+   "title": "Veteran driver with a dashboard Buddha"
+  },
+  {
+   "xp": 4500,
+   "titleVi": "Sát hạch viên",
+   "title": "The examiner takes notes from you"
+  }
+ ],
+ "missions": [
+  {
+   "id": "c1_cockpit",
+   "chapter": 1,
+   "title": "Before you touch the pedals",
+   "titleVi": "Kiểm tra trước khi đi",
+   "map": "yard",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0,
+   "chaos": 0,
+   "brief": "Empty yard, no witnesses. Seat belt, engine, lights, handbrake, then roll forward, stop properly and reverse a little. The examiner starts watching here, not at the first corner.",
+   "teaches": [
+    "law:no_seatbelt",
+    "law:no_lights"
+   ],
+   "start": {},
+   "length": 800,
+   "course": [],
+   "steps": [
+    {
+     "type": "check",
+     "items": [
+      "belt"
+     ],
+     "text": "Fasten your seat belt",
+     "textVi": "Thắt dây an toàn"
+    },
+    {
+     "type": "check",
+     "items": [
+      "look_left",
+      "look_right"
+     ],
+     "text": "Check both side mirrors: look left, look right",
+     "textVi": "Quan sát gương hai bên"
+    },
+    {
+     "type": "check",
+     "items": [
+      "engine"
+     ],
+     "text": "Start the engine: foot on the brake, P or clutch down",
+     "textVi": "Nổ máy"
+    },
+    {
+     "type": "check",
+     "items": [
+      "lowbeam"
+     ],
+     "text": "Switch on low beam",
+     "textVi": "Bật đèn chiếu gần"
+    },
+    {
+     "type": "check",
+     "items": [
+      "left"
+     ],
+     "text": "Left indicator on: you are pulling out",
+     "textVi": "Bật xi nhan trái"
+    },
+    {
+     "type": "check",
+     "items": [
+      "drive",
+      "handbrake_off"
+     ],
+     "text": "Select D (or first gear) and release the handbrake",
+     "textVi": "Vào số, nhả phanh tay"
+    },
+    {
+     "type": "speed",
+     "min": 8,
+     "max": 22,
+     "hold": 4,
+     "text": "Roll forward at 10 to 20 km/h",
+     "textVi": "Đi chậm 10 đến 20 km/h"
+    },
+    {
+     "type": "check",
+     "items": [
+      "stopped"
+     ],
+     "text": "Brake gently to a full stop",
+     "textVi": "Phanh êm, dừng hẳn"
+    },
+    {
+     "type": "reverse",
+     "dist": 5,
+     "text": "Look back, then reverse 5 metres",
+     "textVi": "Quan sát phía sau, lùi 5 mét"
+    },
+    {
+     "type": "check",
+     "items": [
+      "stopped",
+      "handbrake_on",
+      "neutral"
+     ],
+     "text": "Stop, handbrake on, P or neutral",
+     "textVi": "Dừng, kéo phanh tay, về P hoặc N"
+    },
+    {
+     "type": "quiz",
+     "q": "You stop at the kerb and take your feet off the pedals. What must be on?",
+     "qVi": "Dừng xe sát lề, rời chân khỏi bàn đạp. Phải làm gì?",
+     "options": [
+      "Handbrake",
+      "High beam",
+      "Horn"
+     ],
+     "answer": 0,
+     "why": "Set the handbrake whenever the car is meant to stay where it is."
+    }
+   ],
+   "events": [],
+   "focus": [],
+   "fail": [
+    "collision"
+   ],
+   "cold": true
+  },
+  {
+   "id": "c1_firststreet",
+   "chapter": 1,
+   "title": "First street",
+   "titleVi": "Con phố đầu tiên",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.15,
+   "chaos": 0,
+   "brief": "A quiet residential street. Pull out from the kerb with the left indicator, take one right turn, then park against the right kerb. The speed limit applies even with nobody looking.",
+   "teaches": [
+    "law:turn_no_signal",
+    "law:illegal_park"
+   ],
+   "start": {
+    "cls": "residential"
+   },
+   "length": 450,
+   "course": [
+    {
+     "id": "r",
+     "want": "right",
+     "min": 120,
+     "max": 700
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "check",
+     "items": [
+      "belt",
+      "engine"
+     ],
+     "text": "Belt on, engine on",
+     "textVi": "Thắt dây, nổ máy"
+    },
+    {
+     "type": "check",
+     "items": [
+      "look_left",
+      "left"
+     ],
+     "text": "Look left and signal left before pulling out",
+     "textVi": "Quan sát, bật xi nhan trái"
+    },
+    {
+     "type": "go",
+     "at": "r",
+     "text": "Follow the ribbon and turn right. Signal 3 s before",
+     "textVi": "Xi nhan phải, rẽ phải"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "turn_no_signal"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c1_mirror",
+   "chapter": 1,
+   "title": "Mirror, signal, look",
+   "titleVi": "Gương, xi nhan, quan sát",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.25,
+   "chaos": 0.05,
+   "brief": "Two lefts and a right. Before each one: mirror, indicator for about three seconds, a look over the shoulder. In that order. The scooter you missed is always in the blind spot.",
+   "teaches": [
+    "law:turn_no_signal",
+    "law:lane_change_no_signal"
+   ],
+   "start": {
+    "cls": [
+     "residential",
+     "tertiary"
+    ]
+   },
+   "length": 700,
+   "course": [
+    {
+     "id": "a",
+     "want": "left",
+     "min": 90,
+     "max": 700
+    },
+    {
+     "id": "b",
+     "want": "right",
+     "min": 60,
+     "max": 600
+    },
+    {
+     "id": "c",
+     "want": "left",
+     "min": 60,
+     "max": 700
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Left turn: mirror, signal, shoulder check",
+     "textVi": "Rẽ trái: gương, xi nhan, liếc vai"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Right turn: right mirror for bikes, signal",
+     "textVi": "Rẽ phải: coi chừng xe máy bên phải"
+    },
+    {
+     "type": "quiz",
+     "q": "How long before turning should the indicator be on?",
+     "qVi": "Bật xi nhan trước khi rẽ khoảng bao lâu?",
+     "options": [
+      "As the wheel turns",
+      "About 3 seconds before",
+      "Only if a police officer is present"
+     ],
+     "answer": 1,
+     "why": "The signal is a warning, not a commentary. Give others time to react."
+    },
+    {
+     "type": "go",
+     "at": "c",
+     "text": "Left again, same routine",
+     "textVi": "Rẽ trái lần nữa"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "turn_no_signal",
+    "lane_change_no_signal"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c2_round",
+   "chapter": 2,
+   "title": "The round red ones",
+   "titleVi": "Biển báo cấm",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.35,
+   "chaos": 0.2,
+   "brief": "A red ring means no. Drive past no-parking and no-stopping signs, tell them apart, then park somewhere that is actually legal.",
+   "teaches": [
+    "P.130",
+    "P.131a",
+    "P.102",
+    "law:illegal_stop",
+    "law:illegal_park"
+   ],
+   "start": {},
+   "length": 950,
+   "course": [
+    {
+     "id": "a",
+     "want": "sign",
+     "code": "^P\\.131",
+     "min": 60
+    },
+    {
+     "id": "b",
+     "want": "sign",
+     "code": "^P\\.130",
+     "min": 60
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Drive until you pass a no-parking sign",
+     "textVi": "Đi qua biển cấm đỗ xe"
+    },
+    {
+     "type": "quiz",
+     "q": "One red diagonal on blue. What may you still do here?",
+     "qVi": "Biển P.131a: bạn vẫn được làm gì?",
+     "options": [
+      "Park for 10 minutes",
+      "Stop briefly to drop someone off",
+      "Nothing at all"
+     ],
+     "answer": 1,
+     "why": "P.131a bans parking (đỗ), not a short stop (dừng).",
+     "sign": "P.131a"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Now find a no-stopping sign",
+     "textVi": "Đi qua biển cấm dừng và đỗ xe"
+    },
+    {
+     "type": "quiz",
+     "q": "Two crossed red bars on blue. This means:",
+     "qVi": "Biển P.130 nghĩa là gì?",
+     "options": [
+      "No stopping and no parking",
+      "No entry",
+      "No overtaking"
+     ],
+     "answer": 0,
+     "why": "P.130 bans both.",
+     "sign": "P.130"
+    },
+    {
+     "type": "quiz",
+     "q": "Red disc with a white horizontal bar:",
+     "qVi": "Biển tròn đỏ, vạch trắng ngang:",
+     "options": [
+      "Road closed to trucks",
+      "No entry in this direction",
+      "End of restrictions"
+     ],
+     "answer": 1,
+     "why": "P.102: no entry. Driving in anyway is one of the most expensive mistakes on the list.",
+     "sign": "P.102"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park somewhere legal, by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "illegal_stop",
+    "illegal_park",
+    "no_entry"
+   ],
+   "fail": [
+    "collision",
+    "no_entry"
+   ]
+  },
+  {
+   "id": "c2_limits",
+   "chapter": 2,
+   "title": "Whatever the sign says",
+   "titleVi": "Đúng tốc độ",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.3,
+   "chaos": 0.2,
+   "brief": "In town the default is 60 on divided roads or one-way roads with two or more lanes, and 50 elsewhere. Signs beat defaults. Five over already costs money, so aim under, not at.",
+   "teaches": [
+    "P.127",
+    "law:speeding_5_10",
+    "law:speeding_10_20"
+   ],
+   "start": {
+    "cls": [
+     "secondary",
+     "tertiary",
+     "primary"
+    ],
+    "speed": [
+     50,
+     60
+    ]
+   },
+   "length": 1100,
+   "course": [
+    {
+     "id": "a",
+     "want": "road",
+     "speed": [
+      60,
+      60
+     ],
+     "len": 120,
+     "at": 40,
+     "min": 40
+    },
+    {
+     "id": "b",
+     "want": "road",
+     "speed": [
+      50,
+      50
+     ],
+     "len": 70,
+     "at": 20,
+     "min": 300
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Get onto a 60 km/h road",
+     "textVi": "Ra đường giới hạn 60"
+    },
+    {
+     "type": "speed",
+     "min": 45,
+     "max": 60,
+     "hold": 8,
+     "text": "Hold 45 to 60 km/h for 8 seconds",
+     "textVi": "Giữ 45 đến 60 km/h"
+    },
+    {
+     "type": "quiz",
+     "q": "Undivided two-way road in a built-up area, no signs. Limit for cars?",
+     "qVi": "Đường hai chiều không có dải phân cách trong khu dân cư, tối đa bao nhiêu?",
+     "options": [
+      "50 km/h",
+      "60 km/h",
+      "80 km/h"
+     ],
+     "answer": 0,
+     "why": "Built-up area: 60 with a median or on one-way roads with 2+ lanes, otherwise 50.",
+     "sign": "P.127"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Drop to 50 before the smaller road",
+     "textVi": "Giảm xuống 50"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "speeding_5_10",
+    "speeding_10_20",
+    "speeding_20_35",
+    "speeding_35"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c2_lanes",
+   "chapter": 2,
+   "title": "Pick a lane",
+   "titleVi": "Đi đúng làn đường",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.35,
+   "chaos": 0.2,
+   "brief": "A wide road with several lanes. Change lanes with a proper signal, then obey the arrows: the left turn belongs to the left lane. A solid white line means you are too late.",
+   "teaches": [
+    "R.411",
+    "law:lane_change_no_signal",
+    "law:wrong_lane",
+    "law:solid_line"
+   ],
+   "start": {
+    "lanes": 2,
+    "speed": [
+     50,
+     80
+    ]
+   },
+   "length": 1300,
+   "course": [
+    {
+     "id": "x",
+     "want": "left",
+     "control": "signal",
+     "fromLanes": 2,
+     "min": 400,
+     "max": 2600
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "lanes",
+     "count": 2,
+     "text": "Make 2 lane changes, one at a time, signalling each",
+     "textVi": "Chuyển làn 2 lần, mỗi lần có xi nhan"
+    },
+    {
+     "type": "quiz",
+     "q": "A solid white line starts between your lane and the next. You may:",
+     "qVi": "Vạch liền màu trắng giữa hai làn. Bạn được phép:",
+     "options": [
+      "Cross it if you signal",
+      "Stay in your lane",
+      "Cross it below 30 km/h"
+     ],
+     "answer": 1,
+     "why": "Solid means stay. Choose the lane while the line is still dashed.",
+     "sign": "R.411"
+    },
+    {
+     "type": "go",
+     "at": "x",
+     "text": "Move to the left lane early and turn left at the lights",
+     "textVi": "Vào làn trái, rẽ trái"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "lane_change_no_signal",
+    "wrong_lane",
+    "solid_line"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c3_lights",
+   "chapter": 3,
+   "title": "Red means red",
+   "titleVi": "Chấp hành đèn tín hiệu",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.4,
+   "chaos": 0.2,
+   "brief": "Traffic lights, timed to test you. Stop behind the line on red. Yellow means stop too, unless you are already past it. Your bumper counts, not your intentions.",
+   "teaches": [
+    "W.209",
+    "law:red_light",
+    "law:yellow_light",
+    "law:stop_line"
+   ],
+   "start": {},
+   "length": 1100,
+   "course": [
+    {
+     "id": "a",
+     "want": "through",
+     "control": "signal",
+     "min": 140
+    },
+    {
+     "id": "b",
+     "want": "left",
+     "control": "signal",
+     "min": 60
+    },
+    {
+     "id": "c",
+     "want": "junction",
+     "control": "signal",
+     "min": 60
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Stop behind the line, then cross on green",
+     "textVi": "Dừng trước vạch, đi khi đèn xanh"
+    },
+    {
+     "type": "quiz",
+     "q": "Yellow comes on and you can still stop before the line. You must:",
+     "qVi": "Đèn vàng bật, bạn vẫn dừng kịp trước vạch. Bạn phải:",
+     "options": [
+      "Speed up",
+      "Stop before the line",
+      "Sound the horn"
+     ],
+     "answer": 1,
+     "why": "Yellow is a stop signal unless you are already past the line."
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Left turn at the lights. Give way to oncoming traffic",
+     "textVi": "Rẽ trái, nhường xe ngược chiều"
+    },
+    {
+     "type": "go",
+     "at": "c",
+     "text": "One more set of lights",
+     "textVi": "Thêm một ngã tư có đèn"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 95,
+     "call": "light",
+     "args": {
+      "color": "red",
+      "secs": 9
+     }
+    },
+    {
+     "at": "c",
+     "dist": 75,
+     "call": "light",
+     "args": {
+      "color": "yellow"
+     }
+    }
+   ],
+   "focus": [
+    "red_light",
+    "yellow_light",
+    "stop_line"
+   ],
+   "fail": [
+    "collision",
+    "red_light"
+   ]
+  },
+  {
+   "id": "c3_right",
+   "chapter": 3,
+   "title": "From your right",
+   "titleVi": "Nhường đường bên phải",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.5,
+   "chaos": 0.15,
+   "brief": "Small junctions with no lights and no priority signs. The vehicle from your right goes first. It will not always use that right politely, so slow down and look.",
+   "teaches": [
+    "W.205",
+    "law:no_yield_right"
+   ],
+   "start": {
+    "cls": "residential"
+   },
+   "length": 700,
+   "course": [
+    {
+     "id": "a",
+     "want": "junction",
+     "control": "equal",
+     "yields": true,
+     "min": 80
+    },
+    {
+     "id": "b",
+     "want": "left",
+     "control": "equal",
+     "yields": true,
+     "min": 50
+    },
+    {
+     "id": "c",
+     "want": "junction",
+     "control": "equal",
+     "yields": true,
+     "min": 50
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Slow down, look right, give way, go",
+     "textVi": "Giảm tốc, nhìn phải, nhường đường"
+    },
+    {
+     "type": "quiz",
+     "q": "Unmarked crossroads. A car comes from your right, a scooter from your left. Who goes first?",
+     "qVi": "Ngã tư đồng cấp: ô tô bên phải, xe máy bên trái. Ai đi trước?",
+     "options": [
+      "You",
+      "The car on your right",
+      "The scooter on your left"
+     ],
+     "answer": 1,
+     "why": "You yield to the right. The scooter on your left yields to you, at least in theory.",
+     "sign": "W.205"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Left turn: right first, then oncoming",
+     "textVi": "Rẽ trái: nhường bên phải và xe ngược chiều"
+    },
+    {
+     "type": "go",
+     "at": "c",
+     "text": "One more unmarked junction",
+     "textVi": "Thêm một ngã tư đồng cấp"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "no_yield_right"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c3_main",
+   "chapter": 3,
+   "title": "Main road first",
+   "titleVi": "Nhường đường chính",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.5,
+   "chaos": 0.15,
+   "brief": "You are coming out of a side street. The big road owes you nothing. Slow, stop if needed, wait for a real gap, then merge without making anyone brake.",
+   "teaches": [
+    "W.208",
+    "law:no_yield_priority"
+   ],
+   "start": {
+    "cls": "residential"
+   },
+   "length": 900,
+   "course": [
+    {
+     "id": "a",
+     "want": "right",
+     "minor": true,
+     "cls": [
+      "secondary",
+      "tertiary",
+      "primary",
+      "trunk"
+     ],
+     "min": 70
+    },
+    {
+     "id": "b",
+     "want": "right",
+     "min": 80
+    },
+    {
+     "id": "c",
+     "want": "left",
+     "minor": true,
+     "min": 60
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Give way, then turn right onto the main road",
+     "textVi": "Nhường đường, rẽ phải ra đường chính"
+    },
+    {
+     "type": "quiz",
+     "q": "Upside-down triangle, red border, empty inside:",
+     "qVi": "Biển tam giác ngược viền đỏ:",
+     "options": [
+      "You have priority",
+      "Give way to the priority road",
+      "Road narrows"
+     ],
+     "answer": 1,
+     "why": "W.208: you are about to meet a priority road. Give way.",
+     "sign": "W.208"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Turn right off the main road",
+     "textVi": "Rẽ phải khỏi đường chính"
+    },
+    {
+     "type": "go",
+     "at": "c",
+     "text": "Side road again, this time left. Both directions matter",
+     "textVi": "Rẽ trái ra đường chính, quan sát hai phía"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "no_yield_priority"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c3_round",
+   "chapter": 3,
+   "title": "Round we go",
+   "titleVi": "Vòng xuyến",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.45,
+   "chaos": 0.2,
+   "brief": "Give way to traffic already circulating from your left, go round the island, and signal right before your exit. Nobody has ever finished one faster by honking.",
+   "teaches": [
+    "R.303",
+    "law:no_yield_roundabout"
+   ],
+   "start": {},
+   "length": 900,
+   "course": [
+    {
+     "id": "a",
+     "want": "roundabout",
+     "min": 80
+    },
+    {
+     "id": "b",
+     "want": "roundabout",
+     "min": 60,
+     "optional": true
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "quiz",
+     "q": "Entering a roundabout, you give way to vehicles:",
+     "qVi": "Vào vòng xuyến, bạn nhường xe đi từ phía nào?",
+     "options": [
+      "From the left",
+      "From the right",
+      "Behind you"
+     ],
+     "answer": 0,
+     "why": "At roundabouts it is the left. At unmarked junctions it is the right. The exam loves this swap.",
+     "sign": "R.303"
+    },
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Give way to the left, go round, signal right to exit",
+     "textVi": "Nhường xe bên trái, xi nhan phải khi ra"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "And another one",
+     "textVi": "Thêm một vòng xuyến"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "no_yield_roundabout"
+   ],
+   "fail": [
+    "collision"
+   ],
+   "altMap": "hx"
+  },
+  {
+   "id": "c4_blind",
+   "chapter": 4,
+   "title": "The mirror is full of scooters",
+   "titleVi": "Điểm mù",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.75,
+   "chaos": 0.35,
+   "brief": "Right turns across a stream of motorbikes. They will be on your right, in your blind spot, and entirely sure of themselves. Mirror, signal early, turn slowly, let them clear.",
+   "teaches": [
+    "law:no_yield_right",
+    "law:turn_no_signal"
+   ],
+   "start": {
+    "cls": [
+     "secondary",
+     "tertiary",
+     "primary"
+    ]
+   },
+   "length": 900,
+   "course": [
+    {
+     "id": "a",
+     "want": "right",
+     "min": 120
+    },
+    {
+     "id": "b",
+     "want": "right",
+     "min": 80
+    },
+    {
+     "id": "c",
+     "want": "right",
+     "min": 80
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Right turn: check the right mirror twice",
+     "textVi": "Rẽ phải: nhìn gương phải hai lần"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Again, bikes on the inside",
+     "textVi": "Rẽ phải lần nữa"
+    },
+    {
+     "type": "quiz",
+     "q": "Turning right, a scooter is beside your rear door going straight on. You:",
+     "qVi": "Bạn rẽ phải, xe máy đi thẳng ngay cạnh cửa sau. Bạn:",
+     "options": [
+      "Turn, it will stop",
+      "Wait and let it pass",
+      "Honk and turn"
+     ],
+     "answer": 1,
+     "why": "Turn only when you endanger and hinder nobody. You weigh over a tonne; they are wearing flip-flops."
+    },
+    {
+     "type": "go",
+     "at": "c",
+     "text": "Last one. Smooth and slow",
+     "textVi": "Lần cuối, thật chậm"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 60,
+     "call": "cutIn",
+     "args": {
+      "side": "right"
+     }
+    },
+    {
+     "at": "c",
+     "dist": 55,
+     "call": "cutIn",
+     "args": {
+      "side": "right"
+     }
+    }
+   ],
+   "focus": [
+    "no_yield_right",
+    "turn_no_signal"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c4_swarm",
+   "chapter": 4,
+   "title": "Swarm",
+   "titleVi": "Giữa dòng xe máy",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 1,
+   "chaos": 0.6,
+   "brief": "Rush hour. Hold your line, keep a steady speed, leave a gap in front and accept that it will be filled immediately. Predictable beats polite, and both beat fast.",
+   "teaches": [
+    "law:tailgating",
+    "law:lane_change_no_signal"
+   ],
+   "start": {
+    "cls": [
+     "secondary",
+     "tertiary",
+     "primary"
+    ]
+   },
+   "length": 1100,
+   "course": [
+    {
+     "id": "a",
+     "want": "through",
+     "control": "signal",
+     "min": 200
+    },
+    {
+     "id": "b",
+     "want": "junction",
+     "control": "signal",
+     "min": 150
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Hold your lane through the rush",
+     "textVi": "Giữ làn, đi đều"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Keep a gap. Rebuild it when someone takes it",
+     "textVi": "Giữ khoảng cách"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "every": 28,
+     "call": "cutIn",
+     "args": {
+      "side": "right"
+     }
+    },
+    {
+     "at": "b",
+     "dist": 140,
+     "call": "brakeAhead",
+     "args": {
+      "ahead": 22,
+      "time": 3
+     }
+    }
+   ],
+   "focus": [
+    "tailgating"
+   ],
+   "fail": [
+    "collision"
+   ],
+   "altMap": "d1"
+  },
+  {
+   "id": "c4_doors",
+   "chapter": 4,
+   "title": "The door zone",
+   "titleVi": "Coi chừng mở cửa xe",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.45,
+   "chaos": 0.3,
+   "brief": "Parked cars, impatient drivers and doors that open without warning. Pass with about a metre to spare or pass slowly. Ideally both. Someone will also reverse out without looking.",
+   "teaches": [
+    "law:collision"
+   ],
+   "start": {
+    "cls": [
+     "residential",
+     "tertiary"
+    ]
+   },
+   "length": 750,
+   "course": [
+    {
+     "id": "a",
+     "want": "road",
+     "min": 220,
+     "len": 60
+    },
+    {
+     "id": "b",
+     "want": "road",
+     "min": 220,
+     "len": 60
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Pass the parked cars with a metre of space",
+     "textVi": "Cách xe đỗ khoảng một mét"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Expect somebody to reverse out",
+     "textVi": "Coi chừng xe lùi ra"
+    },
+    {
+     "type": "quiz",
+     "q": "Before opening your own door on the street side you must:",
+     "qVi": "Trước khi mở cửa xe phía lòng đường, bạn phải:",
+     "options": [
+      "Check behind for traffic",
+      "Switch on hazards, then open quickly",
+      "Honk twice"
+     ],
+     "answer": 0,
+     "why": "Look back first, ideally opening with the far hand so your body turns."
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 150,
+     "call": "carDoor",
+     "args": {
+      "ahead": 38
+     }
+    },
+    {
+     "at": "b",
+     "dist": 120,
+     "call": "reverseOut",
+     "args": {
+      "ahead": 34
+     }
+    }
+   ],
+   "focus": [],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c5_zebra",
+   "chapter": 5,
+   "title": "Zebra etiquette",
+   "titleVi": "Vạch đi bộ",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.35,
+   "chaos": 0.2,
+   "brief": "Pedestrians on a crossing go first, including slow ones, brave ones and ones on the phone. Slow down before every zebra and stop short of the paint when someone is on it.",
+   "teaches": [
+    "W.224",
+    "law:no_yield_ped"
+   ],
+   "start": {},
+   "length": 700,
+   "course": [
+    {
+     "id": "a",
+     "want": "zebra",
+     "min": 140
+    },
+    {
+     "id": "b",
+     "want": "zebra",
+     "min": 120
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Approach the crossing ready to stop",
+     "textVi": "Giảm tốc trước vạch đi bộ"
+    },
+    {
+     "type": "quiz",
+     "q": "Someone steps onto the zebra. You are 25 m away at 40 km/h. You:",
+     "qVi": "Người đi bộ bước xuống vạch, bạn cách 25 m. Bạn:",
+     "options": [
+      "Flash and continue",
+      "Slow down and stop before the crossing",
+      "Swerve behind them"
+     ],
+     "answer": 1,
+     "why": "Slow down and give way at a pedestrian crossing.",
+     "sign": "W.224"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Another crossing, another pedestrian",
+     "textVi": "Nhường đường cho người đi bộ"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 42,
+     "call": "pedDart",
+     "args": {
+      "speed": 1.4,
+      "toAnchor": true
+     }
+    },
+    {
+     "at": "b",
+     "dist": 42,
+     "call": "pedDart",
+     "args": {
+      "speed": 1.3,
+      "side": "left",
+      "toAnchor": true
+     }
+    }
+   ],
+   "focus": [
+    "no_yield_ped"
+   ],
+   "fail": [
+    "collision",
+    "no_yield_ped"
+   ]
+  },
+  {
+   "id": "c5_school",
+   "chapter": 5,
+   "title": "Small humans",
+   "titleVi": "Khu vực trường học",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.35,
+   "chaos": 0.2,
+   "brief": "School zone. Children treat the road as an extension of the playground. Come down to about 30, cover the brake, and expect a small person from behind something parked.",
+   "teaches": [
+    "W.225",
+    "law:no_yield_ped",
+    "law:collision"
+   ],
+   "start": {},
+   "length": 600,
+   "course": [
+    {
+     "id": "a",
+     "want": "sign",
+     "code": "^W\\.225",
+     "min": 100
+    },
+    {
+     "id": "b",
+     "want": "road",
+     "min": 70,
+     "len": 25,
+     "at": 15
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Find the children warning sign and slow to 30",
+     "textVi": "Giảm tốc khi thấy biển trẻ em"
+    },
+    {
+     "type": "quiz",
+     "q": "Triangle with two children means:",
+     "qVi": "Biển tam giác hình trẻ em:",
+     "options": [
+      "Children often cross here: slow down",
+      "Playground parking",
+      "No children allowed"
+     ],
+     "answer": 0,
+     "why": "W.225 warns of children. Slow down before you see one.",
+     "sign": "W.225"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Cover the brake",
+     "textVi": "Rà chân phanh"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "b",
+     "dist": 48,
+     "call": "pedDart",
+     "args": {
+      "ahead": 24,
+      "speed": 2.4
+     }
+    }
+   ],
+   "focus": [],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c5_siren",
+   "chapter": 5,
+   "title": "Siren",
+   "titleVi": "Nhường đường xe cứu thương",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.4,
+   "chaos": 0.15,
+   "brief": "An ambulance is coming up behind. Slow down, move right, let it through. A siren behind you does not switch off the red light in front, so make space instead of panic.",
+   "teaches": [
+    "law:no_yield_emergency"
+   ],
+   "start": {
+    "cls": [
+     "secondary",
+     "tertiary",
+     "primary"
+    ]
+   },
+   "length": 1100,
+   "course": [
+    {
+     "id": "a",
+     "want": "road",
+     "min": 420,
+     "len": 80
+    },
+    {
+     "id": "b",
+     "want": "junction",
+     "control": "signal",
+     "min": 250,
+     "optional": true
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Drive on. When you hear the siren, move right and slow",
+     "textVi": "Nghe còi hụ: tấp phải, giảm tốc"
+    },
+    {
+     "type": "quiz",
+     "q": "Which of these comes first in the legal order of priority vehicles?",
+     "qVi": "Xe nào đứng đầu thứ tự xe ưu tiên?",
+     "options": [
+      "Ambulance",
+      "Fire truck",
+      "Funeral convoy"
+     ],
+     "answer": 1,
+     "why": "Fire trucks lead the list. Funeral convoys close it."
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Again, with worse timing",
+     "textVi": "Lần nữa"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 330,
+     "call": "ambulance",
+     "args": {
+      "behind": 90,
+      "speed": 15
+     }
+    },
+    {
+     "at": "b",
+     "dist": 200,
+     "call": "ambulance",
+     "args": {
+      "behind": 90,
+      "speed": 15
+     }
+    }
+   ],
+   "focus": [
+    "no_yield_emergency"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c5_bus",
+   "chapter": 5,
+   "title": "Bus stop ballet",
+   "titleVi": "Xe buýt ra vào trạm",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.45,
+   "chaos": 0.2,
+   "brief": "Buses pull out when they feel ready. Drivers ahead brake for reasons known only to them. Keep the gap, read the indicators and never pass blind at a bus stop.",
+   "teaches": [
+    "I.434a",
+    "law:tailgating",
+    "law:illegal_stop"
+   ],
+   "start": {
+    "cls": [
+     "secondary",
+     "tertiary",
+     "primary"
+    ]
+   },
+   "length": 950,
+   "course": [
+    {
+     "id": "a",
+     "want": "road",
+     "min": 260,
+     "len": 90
+    },
+    {
+     "id": "b",
+     "want": "road",
+     "min": 260,
+     "len": 60
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "A bus is about to leave its stop. Let it",
+     "textVi": "Nhường xe buýt rời trạm"
+    },
+    {
+     "type": "quiz",
+     "q": "May you stop at a bus stop to pick up a friend?",
+     "qVi": "Được dừng ở trạm xe buýt để đón bạn không?",
+     "options": [
+      "Yes, under 3 minutes",
+      "No",
+      "Only with hazards on"
+     ],
+     "answer": 1,
+     "why": "Bus stops are on the no-stopping list. Hazard lights are not a permit.",
+     "sign": "I.434a"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Keep a proper gap behind the car ahead",
+     "textVi": "Giữ khoảng cách"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 170,
+     "call": "busPull",
+     "args": {
+      "ahead": 46
+     }
+    },
+    {
+     "at": "b",
+     "dist": 170,
+     "call": "brakeAhead",
+     "args": {
+      "ahead": 24,
+      "time": 4
+     }
+    }
+   ],
+   "focus": [],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c5_rain",
+   "chapter": 5,
+   "title": "Four o’clock rain",
+   "titleVi": "Mưa chiều",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "rain"
+   },
+   "density": 0.45,
+   "chaos": 0.2,
+   "brief": "Every afternoon, on schedule. Low beam and wipers on, longer gaps, gentler inputs. The painted lines are the slippery bit, and everyone on two wheels is now wearing a poncho.",
+   "teaches": [
+    "law:no_lights",
+    "law:tailgating"
+   ],
+   "start": {
+    "cls": [
+     "secondary",
+     "tertiary",
+     "primary"
+    ]
+   },
+   "length": 950,
+   "course": [
+    {
+     "id": "a",
+     "want": "road",
+     "min": 250,
+     "len": 80
+    },
+    {
+     "id": "b",
+     "want": "junction",
+     "control": "signal",
+     "min": 150,
+     "optional": true
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "check",
+     "items": [
+      "lowbeam",
+      "wipers"
+     ],
+     "text": "Low beam and wipers on",
+     "textVi": "Bật đèn chiếu gần và gạt mưa"
+    },
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Leave a bigger gap than feels necessary",
+     "textVi": "Giữ khoảng cách xa hơn"
+    },
+    {
+     "type": "quiz",
+     "q": "In rain, your following distance should be:",
+     "qVi": "Trời mưa, khoảng cách an toàn phải:",
+     "options": [
+      "The same",
+      "Longer",
+      "Shorter, to see their lights"
+     ],
+     "answer": 1,
+     "why": "The minimum gaps assume a dry road. Wet means more."
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Brake early and in a straight line",
+     "textVi": "Phanh sớm, phanh thẳng"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 140,
+     "call": "brakeAhead",
+     "args": {
+      "ahead": 28,
+      "time": 3
+     }
+    }
+   ],
+   "focus": [
+    "no_lights",
+    "tailgating"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c5_night",
+   "chapter": 5,
+   "title": "After dark",
+   "titleVi": "Lái xe ban đêm",
+   "map": "d7",
+   "env": {
+    "time": "night",
+    "weather": "clear"
+   },
+   "density": 0.3,
+   "chaos": 0.2,
+   "brief": "Lights on from 18:00 to 06:00. Low beam in lit streets, no horn from 22:00 to 05:00 in town. Some riders have no lights, and one of them is coming the wrong way.",
+   "teaches": [
+    "law:no_lights",
+    "law:high_beam_urban",
+    "law:horn_night"
+   ],
+   "start": {},
+   "length": 850,
+   "course": [
+    {
+     "id": "a",
+     "want": "road",
+     "min": 280,
+     "len": 60
+    },
+    {
+     "id": "b",
+     "want": "junction",
+     "min": 150
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "check",
+     "items": [
+      "lowbeam"
+     ],
+     "text": "Low beam on before moving",
+     "textVi": "Bật đèn chiếu gần"
+    },
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Stay on low beam in lit streets",
+     "textVi": "Dùng đèn chiếu gần trong phố"
+    },
+    {
+     "type": "quiz",
+     "q": "23:00 in a residential street. Which of these is banned?",
+     "qVi": "23 giờ trong khu dân cư, điều nào bị cấm?",
+     "options": [
+      "Sounding the horn",
+      "Low beam",
+      "Indicators"
+     ],
+     "answer": 0,
+     "why": "No horn in populated areas from 22:00 to 05:00."
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Look for the ones without lights",
+     "textVi": "Chú ý xe không đèn"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [
+    {
+     "at": "a",
+     "dist": 150,
+     "call": "wrongWay",
+     "args": {
+      "ahead": 85
+     }
+    },
+    {
+     "at": "b",
+     "dist": 60,
+     "call": "pedDart",
+     "args": {
+      "ahead": 30,
+      "speed": 1.6
+     }
+    }
+   ],
+   "focus": [
+    "no_lights",
+    "high_beam_urban",
+    "horn_night"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c6_nvl",
+   "chapter": 6,
+   "title": "Nguyễn Văn Linh",
+   "titleVi": "Đường Nguyễn Văn Linh",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.4,
+   "chaos": 0.2,
+   "brief": "The fast one: 80 where posted, trucks everywhere. Faster means longer gaps. Keep right unless overtaking, overtake on the left, and let the impatient ones go.",
+   "teaches": [
+    "P.127",
+    "law:tailgating",
+    "law:overtake_right",
+    "law:speeding_10_20"
+   ],
+   "start": {
+    "road": "^Nguyễn Văn Linh$",
+    "speed": [
+     60,
+     80
+    ]
+   },
+   "length": 1700,
+   "course": [
+    {
+     "id": "a",
+     "want": "road",
+     "road": "^Nguyễn Văn Linh$",
+     "speed": [
+      80,
+      80
+     ],
+     "len": 60,
+     "min": 60
+    },
+    {
+     "id": "b",
+     "want": "road",
+     "road": "^Nguyễn Văn Linh$",
+     "speed": [
+      80,
+      80
+     ],
+     "len": 60,
+     "min": 700,
+     "max": 3500
+    },
+    {
+     "id": "x",
+     "want": "right",
+     "from": "^Nguyễn Văn Linh$",
+     "min": 60,
+     "max": 2600
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Build up to the traffic speed",
+     "textVi": "Tăng tốc theo dòng xe"
+    },
+    {
+     "type": "speed",
+     "min": 60,
+     "max": 80,
+     "hold": 10,
+     "text": "Hold 60 to 80 km/h for 10 seconds",
+     "textVi": "Giữ 60 đến 80 km/h"
+    },
+    {
+     "type": "quiz",
+     "q": "As your speed goes from 60 to 80 km/h, the minimum gap:",
+     "qVi": "Tốc độ tăng từ 60 lên 80 km/h, khoảng cách tối thiểu:",
+     "options": [
+      "Stays the same",
+      "Gets longer",
+      "Gets shorter"
+     ],
+     "answer": 1,
+     "why": "The faster you go, the longer the gap: roughly 35 m at 60 and 55 m by 80.",
+     "sign": "P.127"
+    },
+    {
+     "type": "lanes",
+     "count": 2,
+     "text": "Two signalled lane changes at speed",
+     "textVi": "Chuyển làn 2 lần"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Stay with the flow, keep the gap",
+     "textVi": "Giữ khoảng cách"
+    },
+    {
+     "type": "go",
+     "at": "x",
+     "text": "Signal early and leave to the right",
+     "textVi": "Xi nhan sớm, rẽ phải ra khỏi đường"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "tailgating",
+    "overtake_right",
+    "speeding_10_20",
+    "speeding_20_35"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c6_merge",
+   "chapter": 6,
+   "title": "Merge, exit, never stop",
+   "titleVi": "Nhập làn và ra khỏi đường nhanh",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.4,
+   "chaos": 0.2,
+   "brief": "Join a fast road from a side street, match its speed, then leave it cleanly. The same routine works on the expressway, where stopping or reversing is among the costliest mistakes.",
+   "teaches": [
+    "law:no_yield_priority",
+    "law:expressway_stop",
+    "law:hard_shoulder",
+    "law:too_slow"
+   ],
+   "start": {},
+   "length": 1400,
+   "course": [
+    {
+     "id": "a",
+     "want": "right",
+     "road": "^Nguyễn Văn Linh$",
+     "min": 70,
+     "max": 2500
+    },
+    {
+     "id": "b",
+     "want": "road",
+     "road": "^Nguyễn Văn Linh$",
+     "min": 350,
+     "len": 50,
+     "max": 3000
+    },
+    {
+     "id": "x",
+     "want": "right",
+     "from": "^Nguyễn Văn Linh$",
+     "min": 60,
+     "max": 2600
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Give way, then join in the right lane",
+     "textVi": "Nhường đường, nhập làn phải"
+    },
+    {
+     "type": "speed",
+     "min": 45,
+     "max": 80,
+     "hold": 6,
+     "text": "Match the flow, 45 km/h or more, within the limit",
+     "textVi": "Đi theo tốc độ dòng xe"
+    },
+    {
+     "type": "quiz",
+     "q": "Your car fails on an expressway. First:",
+     "qVi": "Xe hỏng trên cao tốc. Trước tiên:",
+     "options": [
+      "Stop in your lane, hazards on",
+      "Reach the emergency lane, hazards on, warn 150 m behind",
+      "Reverse to the last exit"
+     ],
+     "answer": 1,
+     "why": "Emergency lane, hazards, warning sign 150 m back, call for help. Never reverse."
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Hold the lane",
+     "textVi": "Giữ làn"
+    },
+    {
+     "type": "quiz",
+     "q": "Minimum speed on an expressway, unless signs say otherwise:",
+     "qVi": "Tốc độ tối thiểu trên cao tốc:",
+     "options": [
+      "40 km/h",
+      "60 km/h",
+      "80 km/h"
+     ],
+     "answer": 1,
+     "why": "60 minimum, 120 maximum, signs prevail."
+    },
+    {
+     "type": "go",
+     "at": "x",
+     "text": "Slow in the right lane, signal, exit",
+     "textVi": "Vào làn phải, xi nhan, ra"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "no_yield_priority",
+    "tailgating"
+   ],
+   "fail": [
+    "collision"
+   ],
+   "altMap": "ct",
+   "alt": {
+    "brief": "Onto the real Long Thành expressway approach. Match the flow before you merge, keep above 60, keep the gap, and do not even think about stopping or using the emergency lane.",
+    "start": {
+     "road": "^Lương Định Của$"
+    },
+    "length": 4200,
+    "course": [
+     {
+      "id": "a",
+      "want": "road",
+      "cls": "motorway",
+      "len": 2000,
+      "at": 350,
+      "min": 100,
+      "max": 5000
+     },
+     {
+      "id": "b",
+      "want": "road",
+      "cls": "motorway",
+      "len": 2000,
+      "at": 1900,
+      "min": 800,
+      "max": 5000,
+      "same": true
+     },
+     {
+      "id": "x",
+      "want": "road",
+      "cls": "motorway",
+      "len": 2000,
+      "at": 3000,
+      "min": 800,
+      "max": 5000,
+      "same": true
+     }
+    ],
+    "steps": [
+     {
+      "type": "go",
+      "at": "a",
+      "text": "Signal, give way, join the expressway at its speed",
+      "textVi": "Xi nhan, nhường đường, nhập làn cao tốc"
+     },
+     {
+      "type": "speed",
+      "min": 62,
+      "max": 80,
+      "hold": 12,
+      "text": "Hold 62 to 80 km/h for 12 seconds. The minimum is 60",
+      "textVi": "Giữ 62 đến 80 km/h, tối thiểu 60"
+     },
+     {
+      "type": "quiz",
+      "q": "Your car fails on an expressway. First:",
+      "qVi": "Xe hỏng trên cao tốc. Trước tiên:",
+      "options": [
+       "Stop in your lane, hazards on",
+       "Reach the emergency lane, hazards on, warn 150 m behind",
+       "Reverse to the last exit"
+      ],
+      "answer": 1,
+      "why": "Emergency lane, hazards, warning sign 150 m back, call for help. Never reverse."
+     },
+     {
+      "type": "lanes",
+      "count": 2,
+      "text": "Move left and back right, signalling both",
+      "textVi": "Chuyển làn trái rồi về làn phải"
+     },
+     {
+      "type": "go",
+      "at": "b",
+      "text": "Keep the gap behind the car ahead",
+      "textVi": "Giữ khoảng cách"
+     },
+     {
+      "type": "quiz",
+      "q": "Minimum speed on an expressway, unless signs say otherwise:",
+      "qVi": "Tốc độ tối thiểu trên cao tốc:",
+      "options": [
+       "40 km/h",
+       "60 km/h",
+       "80 km/h"
+      ],
+      "answer": 1,
+      "why": "60 minimum, 120 maximum, signs prevail."
+     },
+     {
+      "type": "go",
+      "at": "x",
+      "text": "Hold your lane to the end",
+      "textVi": "Giữ làn đến hết bài"
+     }
+    ]
+   }
+  },
+  {
+   "id": "c7_park",
+   "chapter": 7,
+   "title": "Twenty-five centimetres",
+   "titleVi": "Đỗ xe sát lề",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.3,
+   "chaos": 0.1,
+   "brief": "Legal parking: right side, facing with traffic, within 0.25 m of the kerb, 5 m clear of junctions, never on a crossing, bridge or bus stop. The scooter behind you is watching.",
+   "teaches": [
+    "P.131a",
+    "law:illegal_park",
+    "law:illegal_stop"
+   ],
+   "start": {
+    "cls": [
+     "residential",
+     "tertiary"
+    ]
+   },
+   "length": 800,
+   "course": [
+    {
+     "id": "p1",
+     "want": "spot",
+     "min": 120
+    },
+    {
+     "id": "p2",
+     "want": "spot",
+     "min": 200
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "park",
+     "at": "p1",
+     "text": "Park at the marker, within 0.5 m of the kerb",
+     "textVi": "Đỗ cách lề dưới 0,5 m",
+     "gap": 0.5
+    },
+    {
+     "type": "quiz",
+     "q": "How close to a junction may you park?",
+     "qVi": "Được đỗ cách nơi giao nhau tối thiểu:",
+     "options": [
+      "1 m",
+      "3 m",
+      "5 m"
+     ],
+     "answer": 2,
+     "why": "Five metres from the edge of the junction.",
+     "sign": "P.131a"
+    },
+    {
+     "type": "park",
+     "at": "p2",
+     "text": "Again, within 0.25 m this time",
+     "textVi": "Lần này dưới 0,25 m",
+     "gap": 0.25
+    },
+    {
+     "type": "quiz",
+     "q": "Parking on the left side of a one-way street is:",
+     "qVi": "Đỗ bên trái đường một chiều:",
+     "options": [
+      "Allowed",
+      "Forbidden",
+      "Allowed at night"
+     ],
+     "answer": 1,
+     "why": "Stop and park on the right in the direction of travel."
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Last one: tidy and legal",
+     "textVi": "Lần cuối",
+     "gap": 0.4
+    }
+   ],
+   "events": [],
+   "focus": [
+    "illegal_park",
+    "illegal_stop"
+   ],
+   "fail": [
+    "collision"
+   ]
+  },
+  {
+   "id": "c7_uturn",
+   "chapter": 7,
+   "title": "Other way, legally",
+   "titleVi": "Quay đầu xe",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.35,
+   "chaos": 0.15,
+   "brief": "Two U-turns where they are allowed. Slow, left lane, signal, yield to everyone, turn. Never on a crossing, a bridge, a one-way street or under a no U-turn sign.",
+   "teaches": [
+    "P.124a",
+    "law:illegal_uturn"
+   ],
+   "start": {},
+   "length": 1300,
+   "course": [
+    {
+     "id": "a",
+     "want": "uturn",
+     "min": 150,
+     "max": 3500
+    },
+    {
+     "id": "b",
+     "want": "uturn",
+     "min": 100,
+     "max": 3500
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "uturn",
+     "at": "a",
+     "text": "U-turn at the marked opening: left lane, signal, yield",
+     "textVi": "Quay đầu ở nơi được phép"
+    },
+    {
+     "type": "quiz",
+     "q": "A sign bans U-turns (P.124a). May you still turn left there?",
+     "qVi": "Biển cấm quay đầu P.124a: có được rẽ trái không?",
+     "options": [
+      "Yes",
+      "No",
+      "Only motorbikes"
+     ],
+     "answer": 0,
+     "why": "P.124a bans U-turns only. No left turn is a separate sign.",
+     "sign": "P.124a"
+    },
+    {
+     "type": "uturn",
+     "at": "b",
+     "text": "And back again",
+     "textVi": "Quay đầu lần nữa"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Park at the kerb by the marker",
+     "textVi": "Đỗ xe sát lề phải"
+    }
+   ],
+   "events": [],
+   "focus": [
+    "illegal_uturn",
+    "turn_no_signal"
+   ],
+   "fail": [
+    "collision",
+    "illegal_uturn"
+   ]
+  },
+  {
+   "id": "c8_mock",
+   "chapter": 8,
+   "title": "Mock road test",
+   "titleVi": "Thi thử đường trường",
+   "map": "d7",
+   "env": {
+    "time": "day",
+    "weather": "clear"
+   },
+   "density": 0.5,
+   "chaos": 0.3,
+   "brief": "Everything at once: belt, signals, lights, a turn each way, a U-turn if there is one, a pedestrian with poor timing, and a tidy finish. No ribbon on the road, just instructions.",
+   "teaches": [
+    "exam:roadTest"
+   ],
+   "start": {
+    "cls": [
+     "secondary",
+     "tertiary",
+     "primary",
+     "residential"
+    ]
+   },
+   "length": 1700,
+   "course": [
+    {
+     "id": "a",
+     "want": "right",
+     "min": 150
+    },
+    {
+     "id": "b",
+     "want": "left",
+     "control": "signal",
+     "min": 80
+    },
+    {
+     "id": "c",
+     "want": "junction",
+     "control": [
+      "equal",
+      "priority"
+     ],
+     "yields": true,
+     "min": 80
+    },
+    {
+     "id": "u",
+     "want": "uturn",
+     "min": 80,
+     "max": 2500,
+     "optional": true
+    },
+    {
+     "id": "e",
+     "want": "road",
+     "min": 150,
+     "len": 50
+    },
+    {
+     "id": "end",
+     "want": "spot",
+     "min": 60
+    }
+   ],
+   "steps": [
+    {
+     "type": "check",
+     "items": [
+      "belt",
+      "engine",
+      "look_left",
+      "left"
+     ],
+     "text": "Belt, engine, look, left indicator",
+     "textVi": "Thắt dây, nổ máy, quan sát, xi nhan trái"
+    },
+    {
+     "type": "go",
+     "at": "a",
+     "text": "Turn right as directed",
+     "textVi": "Rẽ phải"
+    },
+    {
+     "type": "go",
+     "at": "b",
+     "text": "Left at the lights",
+     "textVi": "Rẽ trái ở ngã tư có đèn"
+    },
+    {
+     "type": "go",
+     "at": "c",
+     "text": "Handle the junction by the rules",
+     "textVi": "Xử lý nơi giao nhau"
+    },
+    {
+     "type": "uturn",
+     "at": "u",
+     "text": "U-turn where permitted",
+     "textVi": "Quay đầu xe"
+    },
+    {
+     "type": "go",
+     "at": "e",
+     "text": "Watch for pedestrians",
+     "textVi": "Chú ý người đi bộ"
+    },
+    {
+     "type": "park",
+     "at": "end",
+     "text": "Pull over on the right, handbrake, P or N",
+     "textVi": "Đỗ xe sát lề phải",
+     "gap": 0.4
+    }
+   ],
+   "events": [
+    {
+     "at": "b",
+     "dist": 90,
+     "call": "light",
+     "args": {
+      "color": "red",
+      "secs": 8
+     }
+    },
+    {
+     "at": "e",
+     "dist": 70,
+     "call": "pedDart",
+     "args": {
+      "ahead": 28,
+      "speed": 2
+     }
+    }
+   ],
+   "focus": [],
+   "fail": [
+    "collision",
+    "red_light",
+    "wrong_way",
+    "no_entry",
+    "no_yield_ped"
+   ],
+   "ribbon": false
+  }
+ ]
+}

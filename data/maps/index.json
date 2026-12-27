@@ -1,0 +1,58 @@
+[
+ {
+  "id": "d7",
+  "name": "Phú Mỹ Hưng & Nguyễn Văn Linh",
+  "nameVi": "Phú Mỹ Hưng – Nguyễn Văn Linh, Quận 7",
+  "file": "d7.json",
+  "bounds": [
+   -1330,
+   -1080,
+   1450,
+   1290
+  ],
+  "source": "OpenStreetMap (Overpass)",
+  "inferredLanes": false
+ },
+ {
+  "id": "d1",
+  "name": "Bến Thành – Nguyễn Huệ",
+  "nameVi": "Bến Thành – Nguyễn Huệ, Quận 1",
+  "file": "d1.json",
+  "bounds": [
+   -900,
+   -900,
+   900,
+   900
+  ],
+  "source": "Overture Maps 2026-12-16 (OpenStreetMap)",
+  "inferredLanes": true
+ },
+ {
+  "id": "hx",
+  "name": "Hàng Xanh",
+  "nameVi": "Ngã tư Hàng Xanh, Bình Thạnh",
+  "file": "hx.json",
+  "bounds": [
+   -900,
+   -900,
+   900,
+   900
+  ],
+  "source": "Overture Maps 2026-12-16 (OpenStreetMap)",
+  "inferredLanes": true
+ },
+ {
+  "id": "ct",
+  "name": "Cao tốc Long Thành",
+  "nameVi": "Cao tốc TP.HCM – Long Thành – Dầu Giây",
+  "file": "ct.json",
+  "bounds": [
+   -2400,
+   -900,
+   3000,
+   700
+  ],
+  "source": "Overture Maps 2026-12-16 (OpenStreetMap)",
+  "inferredLanes": true
+ }
+]

@@ -10,7 +10,7 @@ ctx.renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'hi
 ctx.scene=new THREE.Scene();ctx.camera=new THREE.PerspectiveCamera(ctx.settings.get('fov'),innerWidth/innerHeight,.05,2500);ctx.scene.add(ctx.camera);
 ctx.assets=new Assets(ctx);
 const M={};const mapCache=new Map();let session=null,switching=false,last=0;const upd=(o,...a)=>{if(o?.update)try{o.update(...a)}catch(e){once(e)}};const seen=new Set();const once=e=>{const k=String(e?.stack||e).slice(0,200);if(!seen.has(k)){seen.add(k);console.error(e)}};
-const progress=(f,label)=>{ctx.ui?.setLoading?.(f,label);ctx.bus.emit('loading',{f,label})};
+const progress=(f,label)=>{ctx.ui?.progress?.(f,label);ctx.bus.emit('loading',{f,label})};
 const breathe=()=>new Promise(r=>setTimeout(r,0));
 
 async function boot(){
@@ -18,19 +18,21 @@ async function boot(){
  Object.assign(M,{LaneGraph:graph,City:city,Signals:sig,Traffic:trf,Yard:yard,YardExam:ex,Rules:rul,Missions:mis,RoadTest:rt,nav});
  const mk=async(K,key)=>{if(!K)return;try{const o=new K(ctx);ctx[key]=o;await o.init?.()}catch(e){console.error('init '+key,e)}};
  await mk(inp,'input');await mk(ui,'ui');ctx.ui?.show?.('loading',{});progress(.05,'Textures');
- await Promise.all([mk(mat,'materials'),mk(sg,'signs')]);progress(.3,'Sky and light');
- await mk(env,'env');ctx.env?.set?.({time:ctx.settings.get('time'),weather:ctx.settings.get('weather')});
- await mk(pipe,'pipeline');progress(.5,'Your car');await mk(pl,'player');await mk(au,'audio');await mk(rul,'rules');await mk(mis,'missions');
+ if(mat)ctx.materials=new mat(ctx);if(env)ctx.env=new env(ctx); // order required by js/render
+ await Promise.all([ctx.materials?.init?.().catch(e=>console.error('materials',e)),mk(sg,'signs')]);progress(.3,'Sky and light');
+ if(pipe)ctx.pipeline=new pipe(ctx);await ctx.env?.init?.().catch(e=>console.error('env',e));ctx.env?.set?.({time:ctx.settings.get('time'),weather:ctx.settings.get('weather')});
+ progress(.5,'Your car');await mk(pl,'player');if(au)ctx.audio=new au(ctx);await mk(rul,'rules');await mk(mis,'missions');
  ctx.bus.on('ui:action',a=>act(a).catch(e=>{console.error(e);switching=false;ctx.bus.emit('toast',{text:'That did not load: '+e.message,kind:'bad'});ctx.ui?.show?.('home')}));
- ctx.input?.on?.('pause',()=>{if(!session)return;ctx.mode==='drive'?pause():ctx.mode==='pause'&&resume()});ctx.input?.on?.('restart',()=>{if(ctx.mode==='drive'&&session)act({type:'restart'})});
+ if(!ctx.ui)ctx.input?.on?.('pause',()=>{if(session)ctx.mode==='drive'?pause():ctx.mode==='pause'&&resume()}); // otherwise the UI owns pause/back
+ ctx.input?.on?.('restart',()=>{if(ctx.mode==='drive'&&session)act({type:'restart'})});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx.mode==='drive')pause()});addEventListener('resize',resize);resize();
  progress(1,'Ready');requestAnimationFrame(frame);
  const auto=Q.get('go');if(auto)await act(JSON.parse(auto));else ctx.ui?.show?.(ctx.save.get('onboarded')||Q.has('skip')?'home':'onboard');
  window.READY=true;
 }
 function resize(){const w=innerWidth,h=innerHeight;ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();ctx.pipeline?.resize?ctx.pipeline.resize(w,h):ctx.renderer.setSize(w,h,false)}
-function pause(){ctx.mode='pause';ctx.input?.setForces?.({align:0,damper:0,friction:0,vibration:0,vibrationHz:0,bump:0,spring:0});ctx.ui?.show?.('pause',{session});ctx.audio?.suspend?.()}
-function resume(){ctx.mode='drive';ctx.ui?.show?.('hud',{session});ctx.audio?.resume?.();last=performance.now()}
+function pause(){if(ctx.mode!=='drive')return;ctx.mode='pause';ctx.input?.setForces?.({align:0,damper:0,friction:0,vibration:0,vibrationHz:0,bump:0,spring:0});ctx.ui?.show?.('pause',{session});ctx.audio?.suspend?.()}
+function resume(){if(!session)return;ctx.mode='drive';ctx.ui?.show?.('hud',{session});ctx.audio?.resume?.();last=performance.now()}
 function teardown(){for(const k of ['exam','roadtest','mission','traffic','signals','world']){const o=ctx[k];if(o){try{o.dispose?.()}catch(e){once(e)}if(k==='world'&&o.group)ctx.scene.remove(o.group);ctx[k]=null}}ctx.graph=null;if(ctx.rules)ctx.rules.enabled=false;session=null}
 async function loadCity(id){
  progress(.05,'Reading the streets');let map=mapCache.get(id);if(!map){map=await ctx.assets.json(`data/maps/${id}.json`);mapCache.set(id,map)}

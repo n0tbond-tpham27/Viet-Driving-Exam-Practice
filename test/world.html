@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;overflow:hidden;background:#222}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+// ?map=synth|<id> &time= &weather= &q= &view=<spawnId | x,z,yaw[,y[,pitch]]> &mini=1 &live=1 — SHOT(view) re-poses; INFO() draw stats
+import * as THREE from 'three';import {Assets} from '../js/core/assets.js';import {Bus} from '../js/core/bus.js';
+import {Materials} from '../js/render/materials.js';import {Env} from '../js/render/env.js';import {Pipeline} from '../js/render/pipeline.js';
+import {City,buildMinimap} from '../js/world/city.js';import {synthMap} from '../js/world/synth.js';
+const P=new URLSearchParams(location.search),g=(k,d)=>P.get(k)??d,S={quality:g('q','high'),time:g('time','day'),weather:g('weather','clear'),reflections:g('refl','1')==='1',bloom:.6};
+const renderer=new THREE.WebGLRenderer({antialias:false});document.body.append(renderer.domElement);renderer.setSize(innerWidth,innerHeight,false);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,2500);
+const ctx=window.ctx={THREE,renderer,scene,camera,bus:new Bus(),settings:{get:k=>S[k],onChange(){},set(){}}};ctx.assets=new Assets(ctx,'../');
+const id=g('map','synth'),map=id==='synth'?synthMap():await ctx.assets.json(`data/maps/${id}.json`);
+if(P.has('mini')){const c=buildMinimap(map,{px:1600});c.style.height='100vh';c.style.width='auto';document.body.replaceChildren(c);window.READY=true}
+else{const M=new Materials(ctx),E=new Env(ctx);await M.init();const pl=window.pl=new Pipeline(ctx);
+try{const m=await import('../js/signs/signs.js');if(m.SignLibrary){ctx.signs=new m.SignLibrary(ctx);await ctx.signs.init?.()}}catch(e){console.warn('no signs',e.message)}
+try{const m=await import('../js/traffic/signals.js');window.Sig=m}catch{}
+const w=ctx.world=window.w=new City(ctx,map);await w.init({onProgress:()=>{}});scene.add(w.group);
+const pose=v=>{let s=w.spawns.find(q=>q.id===v||q.name===v),x,z,yaw,y=1.25,p=-.02;if(s)({x,z,yaw}=s);else{const a=String(v).split(',').map(Number);if(a.length>2&&a.every(isFinite)){[x,z,yaw]=a;y=a[3]??1.25;p=a[4]??-.02}else{s=w.spawns[0];({x,z,yaw}=s)}}camera.rotation.set(p,yaw,0,'YXZ');camera.position.set(x,y,z);camera.updateMatrixWorld()};
+await E.init();pl.resize(innerWidth,innerHeight);pl.dynamic=false;const frame=dt=>{w.update(dt,camera.position);E.update(dt);M.update(dt);pl.render(dt)};
+window.INFO=()=>({...pl.stats,...w.stats,pool:w.pool.drawn,lamps:w.lamps.length,colliders:w.col.o.length});
+window.SHOT=async v=>{pose(v);frame(.02);frame(.02)};await window.SHOT(g('view',''));
+if(g('live','0')==='1'){let l=performance.now();const f=t=>{frame(Math.min(.1,(t-l)/1000)||.016);l=t;requestAnimationFrame(f)};requestAnimationFrame(f)}window.READY=true}
+</script>

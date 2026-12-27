@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;overflow:hidden;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {Nav} from '../js/missions/nav.js';import {indexFor} from '../js/missions/missions.js';import {LaneGraph} from '../js/world/graph.js';
+const map=await(await fetch('../data/maps/d7.json')).json(),r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db4c4);const cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,800),graph=new LaneGraph(map),world={id:'d7',map,graph};
+const g=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x4a4d50}));scene.add(g);
+const ctx={scene,world,player:{state:{x:0,z:0,yaw:0,speed:8}},bus:{emit(){},on(){}}},ix=indexFor(world),s=map.spawns[0],P=ctx.player.state;P.x=s.x;P.z=s.z;P.yaw=s.yaw;const nav=new Nav(ctx);
+const a=ix.ahead(nav.here(),{want:'right',min:40});nav.goTo(ix.ahead(a,{want:'spot',min:60}));const R=nav.plan,m=R.man.find(q=>q.type==='right');const at=m?Math.max(0,m.a-28):20;let i=R.cum.findIndex(c=>c>at);P.x=R.points[i][0];P.z=R.points[i][1];P.yaw=Math.atan2(-(R.points[i+1][0]-P.x),-(R.points[i+1][1]-P.z));nav.i=i;nav.update(.1);
+cam.position.set(P.x+Math.sin(P.yaw)*5,3.2,P.z+Math.cos(P.yaw)*5);cam.lookAt(P.x-Math.sin(P.yaw)*14,0,P.z-Math.cos(P.yaw)*14);r.render(scene,cam);window.INFO=[nav.turn,Math.round(nav.dist),nav.text,nav.textVi];window.READY=true;
+</script>

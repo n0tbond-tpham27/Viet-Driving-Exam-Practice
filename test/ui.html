@@ -1,0 +1,53 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;overflow:hidden;background:linear-gradient(#9fc4e0 0 48%,#8a8d86 48% 56%,#4a4d52 56%);width:100%;height:100%}</style>
+<script type="module">
+import { Bus } from '../js/core/bus.js';
+import { createSettings, createSave } from '../js/core/settings.js';
+import { UI } from '../js/ui/ui.js';
+localStorage.clear();
+const bus = new Bus(), settings = createSettings(), save = createSave();
+save.set('missions', { m1: { stars: 2 } }); save.set('last', { type: 'startYard', step: 'full' }); save.set('examDate', '2027-02-20');
+const handlers = {};
+const input = { state: { steer: .3, throttle: .6, brake: 0, clutch: 0, gearReq: null, device: 'g920' }, on: (a, f) => (handlers[a] ||= []).push(f), setForces() {} };
+const lanes = new Map([['a', { pts: [[0, -200], [0, 200]], width: 7, speed: 50, group: 's', next: [] }], ['b', { pts: [[-200, -40], [200, -40]], width: 7 }]]);
+const world = { id: 'd7', bounds: [-200, -200, 200, 200], graph: { lanes, locate: () => ({ lane: 'a', s: 1, distToStop: 12, road: { name: 'Đường Nguyễn Thị Thập' } }), speedLimitAt: () => 50 } };
+const player = { state: { x: 0, z: 0, yaw: 0, kmh: 0, speed: 0, trans: 'auto', selector: 'D', gear: 2, signal: 'left', seatbelt: false, engineOn: true, lowBeam: true, handbrake: false, wipers: 0 } };
+const missions = { nav: { turn: 'right', dist: 140, street: 'Lê Văn Lương' } };
+const ctx = { bus, settings, save, input, world, player, missions, signals: { state: () => ({ color: 'red', remaining: 23 }) } };
+const ui = new UI(ctx); await ui.init();
+const actions = []; bus.on('ui:action', (a) => actions.push(a));
+const press = (a) => handlers[a]?.forEach((f) => f());
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const viol = { code: 'red_light', title: 'Running a red light', titleVi: 'Không chấp hành đèn tín hiệu giao thông', explain: 'Red means stop behind the line.', article: 'NĐ 168/2024 Đ6 K9 đb', fineMin: 18000000, fineMax: 20000000, points: 4 };
+window.SHOT = async (v) => {
+  const [name, step] = v.split(':');
+  if (name === 'hud') {
+    ui.show('hud', { reset: true });
+    bus.emit('mission:start', { objective: 'Drive to the school gate and stop at the kerb.' });
+    bus.emit('violation', viol); bus.emit('toast', { text: 'Fasten your seatbelt', kind: 'warn' }); bus.emit('praise', { title: 'Good signal', amount: 10 });
+    bus.emit('say', { text: 'Rẽ phải', en: 'Turn right', lang: 'vi' });
+    for (let i = 0; i < 6; i++) ui.update(.1);
+  } else if (name === 'quizhud') { ui.show('hud', { reset: true }); bus.emit('quiz:show', { q: 'What does this sign require?', qVi: 'Biển này yêu cầu gì?', sign: 'P.102', options: ['No entry', 'No parking', 'No stopping'], index: 0, seconds: 10 }); ui.update(.2); }
+  else if (name === 'examhud') {
+    ui.show('hud', { reset: true }); bus.emit('say', { text: 'Xuất phát', lang: 'vi' }); bus.emit('exam:start', { kind: 'yard', mode: 'full', score: 100 }); bus.emit('exam:step', { kind: 'yard', index: 3, title: 'Hill stop and start', status: 'enter' });
+    bus.emit('exam:penalty', { title: 'Rolled back', titleVi: 'Xe bị tụt dốc', points: 5, step: 3 }); ui.update(.3);
+  } else if (name === 'examResult') {
+    const path = Array.from({ length: 60 }, (_, i) => [i * 2, Math.sin(i / 8) * 20]);
+    ui.show('examResult', { mode: 'full', score: 85, passed: true, path, penalties: [{ title: 'Stalled', titleVi: 'Để động cơ chết máy', points: 5, step: 1, x: 10, z: 18 }, { title: 'Rolled back', titleVi: 'Xe bị tụt dốc', points: 10, step: 3, x: 70, z: -18 }] });
+  } else if (name === 'result') ui.show('result', { id: 'm1', title: 'School run', stars: 1, passed: true, time: 184, violations: [viol, viol] });
+  else if (name === 'quiz') { ui.show('quiz', { mode: step || 'practice' }); await wait(600); if (step !== 'mock') { press('confirm'); } }
+  else if (name === 'theoryResult') { ui.show('quiz', { mode: 'mock' }); await wait(600); ui.view.keys[1](); document.querySelector('#lx .btn.pri').click(); await wait(50); document.querySelector('#lx .btn.pri').click(); }
+  else if (name === 'signs') { ui.show('signs'); await wait(900); }
+  else if (name === 'free') { ui.show('free'); await wait(2500); }
+  else if (name === 'onboard') ui.show('onboard', { step: +step });
+  else if (name === 'loading') ui.show('loading', { progress: .6, label: 'Laying out District 7' });
+  else if (name === 'why') ui.show('why', { violation: viol });
+  else ui.show(name);
+  await wait(400);
+};
+// which elements spill outside the viewport or their scroll-less parent
+window.CHECK = () => [...document.querySelectorAll('#lx *')].filter((e) => e.offsetParent && !e.closest('.scroll') && !e.closest('svg')).filter((e) => { const r = e.getBoundingClientRect(); return r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1 || r.top < -1 || (e.matches('.btn,.row') && e.scrollWidth > e.clientWidth + 2); }).slice(0, 6).map((e) => e.className + ' ' + e.textContent.slice(0, 30));
+window.ALL = async (list) => { const out = {}; for (const v of list) { try { await SHOT(v); const c = CHECK(); if (c.length) out[v] = c; } catch (e) { out[v] = String(e); } } return out; };
+window.NAV = async () => { ui.show('home'); const seen = [ui.focused.textContent]; for (let i = 0; i < 9; i++) { await wait(130); press('menuDown'); seen.push(ui.focused.textContent.slice(0, 14)); } await wait(130); press('menuRight'); seen.push('R:' + ui.focused.textContent.slice(0, 14)); await wait(130); press('confirm'); seen.push('screen ' + ui.screen); return seen; };
+window.UIT = ui;
+ui.show('home'); await document.fonts.ready; window.READY = true;
+</script>

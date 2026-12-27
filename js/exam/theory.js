@@ -1,0 +1,42 @@
+// theory.js — theory exam logic (no UI, no DOM). Owner: yard. Runs in node.
+// import {Theory, TOPICS} from './theory.js';  const T = new Theory({questions /*data/questions.json*/, exam /*data/exam.json*/, save /*ctx.save, optional*/, rng?, now?});
+//   question = {id, topic, critical, q, a:[..], correct /*0-based*/, img, en, why}.  All answer indices are 0-based positions in question.a.
+// T.formats()                -> {current:{questions,minutes,pass,critical,composition..}, '2027':{..}}
+// T.createExam(format)       -> {format, questions:[question], minutes, pass, total, critical /*1 = a wrong critical question fails the paper*/}
+//      'current' 30 q / 20 min / 27, one critical question; '2027' 50 q / 33 min / 45, no critical rule (topic mix NOT published: proportional, compositionVerified:false)
+// T.grade(paper, answers[], {seconds}?) -> {format, correct, total, pass, passed, criticalFailed, unanswered, wrong:[{index,question,chosen|null}], byTopic:{topic:{correct,total}}, seconds}
+//      records stats + Leitner boxes + save.theory.history (last 50)
+// T.startPractice({topic?, criticalOnly?, wrongOnly?, dueOnly?, limit?}) -> {next() -> question|null, answer(question, i) -> {correct, answer, explain, box}, remaining, done, right}
+//      order: due reviews, then new questions, then the rest; a wrong question comes back 4-6 questions later in the same session
+// T.stats()                  -> {topics:{topic:{seen,total,mastered,attempts,right,accuracy}}, critical:{seen,total,mastered}, seen, mastered, due, total, exams, passed, passRate, streak, weakest}
+// T.readiness(format)        -> 0..1 estimated chance to pass from per-topic accuracy (unseen questions count as a guess)
+// T.record(question, i)      -> {correct, answer, explain, box}   T.question(id)   T.search(text)   T.reset()
+export const TOPICS={rules:{en:'Traffic rules and concepts',vi:'Quy định chung và quy tắc giao thông'},culture:{en:'Culture, ethics, fire safety and rescue',vi:'Văn hóa giao thông, đạo đức người lái xe, PCCC và cứu nạn'},technique:{en:'Driving technique',vi:'Kỹ thuật lái xe'},repair:{en:'Vehicle structure and repair',vi:'Cấu tạo và sửa chữa'},signs:{en:'Road signs and markings',vi:'Báo hiệu đường bộ'},situations:{en:'Junction pictures and situations',vi:'Giải thế sa hình và xử lý tình huống'},critical:{en:'Critical questions',vi:'Câu điểm liệt'}};
+const DAY=864e5,WAIT=[0,0,1,3,7,21]; // days until a box is due again; box 1 = again today, box 5 = mastered
+const DEF={current:{questions:30,minutes:20,pass:27,critical:1,composition:{rules:8,critical:1,culture:1,technique_repair:2,signs:9,situations:9}},'2027':{questions:50,minutes:33,pass:45,critical:0,composition:null}};
+export class Theory{
+constructor({questions,exam,save=null,rng=Math.random,now=Date.now}={}){this.all=Array.isArray(questions)?questions:questions?.questions||[];this.byId=new Map(this.all.map(q=>[q.id,q]));this.rng=rng;this.now=now;this.save=save;this.fmt={};for(const k in DEF)this.fmt[k]={...DEF[k],...(exam?.theory?.[k]||{})};const t=save?.get?.('theory');this.d=t&&typeof t==='object'?t:{};this.d.q??={};this.d.history??=[]} // d.q[id]=[box,due,attempts,right]
+formats(){return this.fmt}
+question(id){return this.byId.get(id)||null}
+search(t){t=t.toLowerCase();return this.all.filter(q=>q.q.toLowerCase().includes(t)||q.en&&JSON.stringify(q.en).toLowerCase().includes(t))}
+_flush(){this.save?.set?.('theory',this.d)}
+_shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(this.rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+_pool(k,crit){const s=k.split('_');return this.all.filter(q=>k==='critical'?q.critical:s.includes(q.topic)&&(crit||!q.critical))}
+createExam(format='current'){const f=this.fmt[format]||this.fmt.current,used=new Set(),out=[];const take=(p,n)=>{for(const q of this._shuffle(p)){if(n<=0)break;if(used.has(q.id))continue;used.add(q.id);out.push(q);n--}return n};
+let c=f.composition;if(c){for(const k in c)take(this._pool(k,false),c[k])}else{const n=this.all.length||1,ks=['rules','culture','technique','repair','signs','situations'],w=ks.map(k=>this._pool(k,true).length/n*f.questions),r=w.map(Math.floor);let left=f.questions-r.reduce((a,b)=>a+b,0);ks.map((_,i)=>i).sort((a,b)=>w[b]-r[b]-w[a]+r[a]).forEach(i=>{if(left-->0)r[i]++});ks.forEach((k,i)=>take(this._pool(k,true),r[i]))}
+if(out.length<f.questions)take(this.all.filter(q=>!q.critical||!f.critical),f.questions-out.length);
+const order={rules:0,culture:1,technique:2,repair:3,signs:4,situations:5};out.sort((a,b)=>order[a.topic]-order[b.topic]||a.id-b.id);return{format,questions:out,minutes:f.minutes,pass:f.pass,total:out.length,critical:f.critical?1:0}}
+grade(paper,answers=[],{seconds=null}={}){let correct=0,criticalFailed=false,unanswered=0;const wrong=[],byTopic={};paper.questions.forEach((q,i)=>{const a=answers[i]??null,ok=a===q.correct,t=byTopic[q.topic]||(byTopic[q.topic]={correct:0,total:0});t.total++;if(a===null)unanswered++;if(ok){correct++;t.correct++}else{wrong.push({index:i,question:q,chosen:a});if(q.critical&&paper.critical)criticalFailed=true}this._mark(q,ok)});
+const passed=correct>=paper.pass&&!criticalFailed;this.d.history.push({t:this.now(),format:paper.format,correct,total:paper.total,passed,criticalFailed});if(this.d.history.length>50)this.d.history.shift();this._flush();return{format:paper.format,correct,total:paper.total,pass:paper.pass,passed,criticalFailed,unanswered,wrong,byTopic,seconds}}
+_mark(q,ok){const r=this.d.q[q.id]||(this.d.q[q.id]=[1,0,0,0]),first=r[2]===0;r[2]++;if(ok){r[3]++;r[0]=first?3:Math.min(5,r[0]+1)}else r[0]=1;r[1]=this.now()+WAIT[r[0]]*DAY;return r[0]}
+record(q,i){const ok=i===q.correct,box=this._mark(q,ok);this._flush();return{correct:ok,answer:q.correct,explain:q.why||null,box}}
+startPractice({topic=null,criticalOnly=false,wrongOnly=false,dueOnly=false,limit=Infinity}={}){const T=this,D=this.d.q,now=this.now();let p=this.all.filter(q=>(!topic||(topic==='critical'?q.critical:topic.split('_').includes(q.topic)))&&(!criticalOnly||q.critical)&&(!wrongOnly||(D[q.id]&&D[q.id][0]===1))&&(!dueOnly||(D[q.id]&&D[q.id][1]<=now)));
+const due=this._shuffle(p.filter(q=>D[q.id]&&D[q.id][1]<=now)).sort((a,b)=>D[a.id][0]-D[b.id][0]),fresh=this._shuffle(p.filter(q=>!D[q.id])),rest=p.filter(q=>D[q.id]&&D[q.id][1]>now).sort((a,b)=>D[a.id][1]-D[b.id][1]);const queue=[...due,...fresh,...rest].slice(0,limit);
+return{done:0,right:0,get remaining(){return queue.length},next(){return queue.shift()||null},answer(q,i){const r=T.record(q,i);this.done++;if(r.correct)this.right++;else queue.splice(Math.min(queue.length,4+Math.floor(T.rng()*3)),0,q);return r}}}
+stats(){const now=this.now(),mk=()=>({seen:0,total:0,mastered:0,attempts:0,right:0,accuracy:0}),topics={},critical=mk();for(const k in TOPICS)if(k!=='critical')topics[k]=mk();let seen=0,mastered=0,due=0;for(const q of this.all){const r=this.d.q[q.id],l=q.critical?[topics[q.topic]||(topics[q.topic]=mk()),critical]:[topics[q.topic]||(topics[q.topic]=mk())];for(const t of l){t.total++;if(r){t.seen++;t.attempts+=r[2];t.right+=r[3];if(r[0]>=5)t.mastered++}}if(r){seen++;if(r[0]>=5)mastered++;if(r[1]<=now)due++}}
+let weakest=null,wa=2;for(const k in topics){const t=topics[k];t.accuracy=t.attempts?t.right/t.attempts:0;if(t.attempts>=5&&t.accuracy<wa){wa=t.accuracy;weakest=k}}critical.accuracy=critical.attempts?critical.right/critical.attempts:0;const h=this.d.history,passed=h.filter(e=>e.passed).length;let streak=0;for(let i=h.length-1;i>=0&&h[i].passed;i--)streak++;return{topics,critical,seen,mastered,due,total:this.all.length,exams:h.length,passed,passRate:h.length?passed/h.length:0,streak,weakest}}
+readiness(format='current'){const f=this.fmt[format]||this.fmt.current,s=this.stats(),P=[];const p=ts=>{let r=0,n=0,g=0;for(const k of ts){const t=k==='critical'?s.critical:s.topics[k];if(!t)continue;const a=(t.right+1)/(t.attempts+3);r+=t.seen*a+(t.total-t.seen)*.36;n+=t.total;}return n?r/n:.36};
+const c=f.composition;if(c)for(const k in c)for(let i=0;i<c[k];i++)P.push([p(k.split('_')),k==='critical']);else for(let i=0;i<f.questions;i++){const ks=Object.keys(s.topics);P.push([p(ks),false])}
+let dp=new Float64Array(P.length+1);dp[0]=1;let must=1;for(const[a,cr]of P){if(cr&&f.critical){must*=a;const n=dp.slice();n.fill(0);for(let i=0;i<P.length;i++)n[i+1]=dp[i];dp=n;continue}const n=new Float64Array(P.length+1);for(let i=0;i<=P.length;i++)n[i]=dp[i]*(1-a)+(i?dp[i-1]*a:0);dp=n}let sum=0;for(let i=f.pass;i<=P.length;i++)sum+=dp[i];return sum*must}
+reset(){this.d={q:{},history:[]};this._flush()}
+}

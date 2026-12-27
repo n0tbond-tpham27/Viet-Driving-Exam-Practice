@@ -1,0 +1,15 @@
+<!doctype html><meta charset=utf-8><style>html,body{margin:0;overflow:hidden;background:#222}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+// ?night=1 ?mat=0 ; views: over hill s bay par start gear junction rail top cockpit
+import * as THREE from 'three';import {Bus} from '../js/core/bus.js';import {Assets} from '../js/core/assets.js';import {createSettings,createSave} from '../js/core/settings.js';import {Yard} from '../js/exam/yard.js';
+const Q=new URLSearchParams(location.search),r=new THREE.WebGLRenderer({antialias:false});r.setSize(innerWidth,innerHeight);r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.2,900),bus=new Bus();const ctx=window.ctx={THREE,renderer:r,scene,camera,bus,settings:createSettings(),save:createSave(),time:{now:0,dt:0,scale:1}};ctx.settings.d.quality='low';ctx.assets=new Assets(ctx,'../');
+const night=Q.get('night');if(Q.get('mat')!=='0'){try{const m=await import('../js/render/materials.js');ctx.materials=new m.Materials(ctx);await ctx.materials.init?.()}catch(e){console.warn('no materials',e)}}
+let env=null;if(Q.get('env')!=='0')try{const m=await import('../js/render/env.js');env=ctx.env=new m.Env(ctx);await env.init?.();env.set?.({time:night?'night':'day',weather:Q.get('weather')||'clear'})}catch(e){console.warn('no env',e);env=ctx.env=null}
+if(!env){scene.background=new THREE.Color(night?0x0a1020:0x9fc4e6);scene.fog=new THREE.Fog(scene.background,120,420);scene.add(new THREE.HemisphereLight(0xcfe4ff,0x6a6248,night?.25:2));const s=new THREE.DirectionalLight(0xfff0d8,night?.05:3);s.position.set(60,90,40);scene.add(s)}
+const yard=ctx.world=new Yard(ctx);await yard.init();scene.add(yard.group);
+const V={over:[-40,95,95,20,0,0],start:[-3,1.35,-62,-30,1.5,-61],hill:[-55,3.2,-55,-62,.8,-38],s:[52,14,30,33,0,10],bay:[-36,8,-40,-23,0,-28],par:[108,8,40,121,0,29],gear:[4,1.4,62.4,60,1,62],junction:[-20,3.2,3.6,4,1.5,-1],rail:[-2.3,1.4,20,-2,1,40],z:[-44,7,18,-35,0,5],cockpit:[-13,1.25,-62.35,-30,1.1,-62],top:[28,150,.1,28,0,0],b8:[118,1.4,52,119.5,1.9,40],b9:[-2,1.4,8,-1,1.9,20],b10:[1.5,1.4,60.6,14,1.9,64]};
+window.SHOT=async n=>{const[a,g]=n.split(':'),v=V[a]||V.over;camera.position.set(v[0],v[1],v[2]);camera.lookAt(v[3],v[4],v[5]);if(g)yard.guide.show(g==='all'?'all':+g);camera.updateMatrixWorld();yard.update(.05,camera.position);env?.update?.(.016);env?.renderField?.();r.render(scene,camera);r.render(scene,camera)};
+await window.SHOT('over');console.info(JSON.stringify(r.info.render));window.INFO=r.info.render;window.GRID=async l=>{const W=innerWidth,H=innerHeight;const c=document.createElement('canvas');c.width=W;c.height=H;c.style='position:fixed;left:0;top:0';const g=c.getContext('2d');let i=0;for(const n of l){await window.SHOT(n);g.drawImage(r.domElement,(i%2)*W/2,(i>>1)*H/2,W/2,H/2);i++}document.body.append(c)};window.READY=true;
+</script>

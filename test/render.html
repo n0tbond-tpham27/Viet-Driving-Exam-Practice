@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf-8><link rel=icon href="data:,"><style>html,body{margin:0;overflow:hidden;background:#222}canvas{display:block;width:100vw;height:100vh}</style>
+<script type="importmap">{"imports":{"three":"../vendor/three/build/three.module.js","three/addons/":"../vendor/three/examples/jsm/"}}</script>
+<script type="module">
+// ?time=day|dusk|night &weather=clear|overcast|rain &q=low..ultra &cam=street|low|facade|top &live=1
+import * as THREE from 'three';
+import {Assets} from '../js/core/assets.js';import {Bus} from '../js/core/bus.js';
+import {Materials} from '../js/render/materials.js';import {Env} from '../js/render/env.js';import {Pipeline,LAYERS} from '../js/render/pipeline.js';
+const P=new URLSearchParams(location.search),g=(k,d)=>P.get(k)??d;
+const S={quality:g('q','high'),time:g('time','day'),weather:g('weather','clear'),reflections:true,bloom:+g('bloom',.6)};
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});document.body.append(renderer.domElement);renderer.setSize(innerWidth,innerHeight,false);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,2500);
+const ctx=window.ctx={THREE,renderer,scene,camera,bus:new Bus(),settings:{get:k=>S[k],onChange(){},set(){}} };ctx.assets=new Assets(ctx,P.has('noassets')?'../none/':'../');
+const M=new Materials(ctx),E=new Env(ctx);await M.init();const pl=window.pl=new Pipeline(ctx);
+const plane=(w,l,x,y,z,m)=>{const ge=new THREE.PlaneGeometry(w,l,1,1).rotateX(-Math.PI/2);ge.translate(x,y,z);const p=ge.attributes.position,u=ge.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i),-p.getZ(i));const o=new THREE.Mesh(ge,m);o.receiveShadow=true;scene.add(o);return o};
+plane(16,400,0,0,-150,M.get('asphalt'));for(const s of[-1,1]){plane(5,400,s*10.6,.15,-150,M.get('sidewalk'));const c=new THREE.Mesh(new THREE.BoxGeometry(.2,.17,400),M.get('curb'));c.position.set(s*8.1,.08,-150);c.receiveShadow=true;scene.add(c)}
+for(let i=0;i<40;i++)plane(.15,3,0,.005,18-i*8,M.get('paint_yellow'));for(const x of[-4,4])for(let i=0;i<40;i++)plane(.12,2,x,.005,18-i*6,M.get('paint_white'));for(let i=0;i<12;i++)plane(.45,3,-6.6+i*1.2,.006,-14,M.get('paint_white'));
+// buildings
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const F=M.facade();
+const wall=(x0,z0,x1,z1,style,nominal,floors,fh,sd)=>{const len=Math.hypot(x1-x0,z1-z0),bay=len/Math.max(1,Math.round(len/nominal)),H=floors*fh,g2=new THREE.BufferGeometry();g2.setAttribute('position',new THREE.Float32BufferAttribute([x0,.15,z0,x1,.15,z1,x1,.15+H,z1,x0,.15+H,z0],3));const nx=-(z1-z0)/len,nz=(x1-x0)/len;g2.setAttribute('normal',new THREE.Float32BufferAttribute([nx,0,nz,nx,0,nz,nx,0,nz,nx,0,nz],3));g2.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,len,0,len,H,0,H],2));g2.setAttribute('aBld',new THREE.Float32BufferAttribute(Array(4).fill([floors+sd,style,bay,fh]).flat(),4));g2.setIndex([0,1,2,0,2,3]);const m=new THREE.Mesh(g2,F);m.castShadow=m.receiveShadow=true;scene.add(m)};
+for(const s of[-1,1]){let z=30;while(z>-230){const big=rnd()<.16,w=big?22:4+Math.floor(rnd()*2),st=big?[1,2,5,6][Math.floor(rnd()*4)]:0,fl=big?[12,16,4,5][[1,2,5,6].indexOf(st)]:2+Math.floor(rnd()*4),fh=3.4+rnd()*.3,x=s*13.1,sd=rnd()*.99,nom=[2,3.2,1.6,3,2,3.6,4][st],d=16;
+ if(s<0){wall(x,z,x,z-w,st,nom,fl,fh,sd);wall(x-d,z,x,z,4,4,fl,fh,sd);wall(x,z-w,x-d,z-w,4,4,fl,fh,sd)}else{wall(x,z-w,x,z,st,nom,fl,fh,sd);wall(x,z,x+d,z,4,4,fl,fh,sd);wall(x+d,z-w,x,z-w,4,4,fl,fh,sd)}z-=w}}
+// lamps
+const lamps=[];for(let i=0;i<9;i++)for(const s of[-1,1]){const x=s*6.4,z=12-i*28+(s>0?14:0);lamps.push({x,y:8.5,z,yaw:0});const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,8.6,8),M.get('metal'));p.position.set(s*8.6,4.3,z);p.castShadow=true;scene.add(p);const a=new THREE.Mesh(new THREE.BoxGeometry(2.4,.07,.07),M.get('metal'));a.position.set(s*7.5,8.6,z);scene.add(a);const h=new THREE.Mesh(new THREE.BoxGeometry(.7,.08,.28),M.get('lamp_glow'));h.position.set(x,8.52,z);scene.add(h)}
+ctx.world={lamps};
+// cars (boxes) with lights, traffic light
+const agents=[],red=M.emissive(0xff1208,9),white=M.emissive(0xfff2dd,22);const car=(x,z,yaw,col)=>{const c=new THREE.Group(),b=new THREE.MeshPhysicalMaterial({color:col,roughness:.35,metalness:.3,clearcoat:1,clearcoatRoughness:.05});const bd=(w,h,l,y,z0,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),m);o.position.set(0,y,z0);o.castShadow=o.receiveShadow=true;c.add(o)};bd(1.8,.6,4.3,.65,0,b);bd(1.6,.55,2.2,1.2,.2,M.get('glass'));bd(1.5,.05,1.8,1.5,.2,b);for(const s of[-1,1]){bd(.32,.12,.04,.78,2.16,s?red:red);bd(.32,.14,.04,.7,-2.16,white);c.children.at(-1).position.x=s*.7;c.children.at(-2).position.x=s*.7}c.position.set(x,0,z);c.rotation.y=yaw;scene.add(c);agents.push({id:agents.length,kind:'car',x,z,yaw,hl:2.15,hw:.9,speed:0})};
+car(2,-9,0,0x8a1010);car(6,-24,0,0xd8d8d8);car(-2.2,-30,Math.PI,0x10264a);car(-6,-52,Math.PI,0x222222);car(2,-60,0,0xb0b4b8);ctx.traffic={agents};
+const tl=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),M.emissive(0xff1a0a,16));tl.position.set(7.8,5,-17);scene.add(tl);const nb=new THREE.Mesh(new THREE.BoxGeometry(.2,3.2,.9),M.get('neon_pink'));nb.position.set(-12.6,7,-26);scene.add(nb);const n2=nb.clone();n2.material=M.get('neon_blue');n2.position.set(12.6,6,-38);scene.add(n2);
+const cams={street:[2,1.35,3,1.2,1.25,-20],low:[-1,.5,-2,1,.9,-20],facade:[-2,3.5,-14,-13,4.6,-23],top:[-10,14,14,2,0,-24]};
+const pose=n=>{const c=cams[n]||cams.street;camera.position.set(c[0],c[1],c[2]);camera.lookAt(c[3],c[4],c[5]);camera.updateMatrixWorld()};pose(g('cam','street'));
+if(g('head','1')==='1')ctx.player={view:'cockpit',state:{x:2,y:0,z:1.5,yaw:0,pitch:0,hl:2.1,lowBeam:S.time!=='day',highBeam:g('high','0')==='1'}};
+await E.init();pl.resize(innerWidth,innerHeight);pl.dynamic=g('live','0')==='1';window.LAYERS=LAYERS;
+const frame=window.frame=(dt=1/60)=>{E.update(dt);M.update(dt);pl.render(dt)};
+for(let i=0;i<3;i++)frame(i?1/60:7.3);const gl=renderer.getContext();window.INFO=()=>({...pl.stats,err:gl.getError(),programs:renderer.info.programs.length});
+window.SHOT=async n=>{pose(n);frame();frame()};
+const mt=pl.createMirrorTarget(),mc=new THREE.PerspectiveCamera(40,2,.1,300),mq=new THREE.Mesh(new THREE.PlaneGeometry(.5,.25),new THREE.MeshBasicMaterial({map:mt.texture}));mc.position.set(2,1.4,1);mc.lookAt(1,1,40);mt.texture.wrapS=THREE.RepeatWrapping;mt.texture.repeat.x=-1;mq.position.set(.45,.32,-1);mq.layers.set(2);mq.visible=false;camera.add(mq);scene.add(camera);
+if(P.has('sheet')){const it=g('sheet').split(','),n=it.length,cols=n>1?2:1,W=innerWidth/cols|0,H=W*9/16|0,sh=document.createElement('canvas');sh.width=innerWidth;sh.height=innerHeight;sh.style.cssText='position:fixed;inset:0';const c2=sh.getContext('2d');renderer.domElement.style.width=W+'px';renderer.domElement.style.height=H+'px';camera.aspect=W/H;camera.updateProjectionMatrix();pl.resize();const st=ctx.player?.state;
+ for(let i=0;i<n;i++){const[t,w,c,q,o,dy]=it[i].split('.');if(q&&q!==pl.quality){pl.setQuality(q)}await E.set({time:t,weather:w});if(st){st.lowBeam=t!=='day';st.highBeam=o==='high'}pose(c||'street');pl.dyn=dy?+dy/100:1;mq.visible=o==='mirror';for(let k=0;k<4;k++){if(mq.visible)pl.renderMirror(mc,mt,1);frame()}c2.drawImage(renderer.domElement,(i%cols)*W,(i/cols|0)*H,W,H)}document.body.append(sh)}
+window.STRESS=async()=>{await E.set({time:'night',weather:'rain'});await pl.warmup();const st=ctx.player.state;st.lowBeam=st.highBeam=false;frame();frame();pl.renderMirror(mc,mt,1);frame();const a=renderer.info.programs.length;const v=[...renderer.info.programs].map(p=>p.id).join();for(let i=0;i<8;i++){st.z-=12;st.lowBeam=i%2>0;st.highBeam=i%3==0;camera.position.z-=12;pl.dyn=1-i*.04;pl.renderMirror(mc,mt,1);frame()}const same=v===[...renderer.info.programs].map(p=>p.id).join();return{before:a,after:renderer.info.programs.length,same,...INFO()}};
+window.READY=true;if(g('live','0')==='1'){let l=performance.now();const f=t=>{frame(Math.min(.1,(t-l)/1000)||1/60);l=t;requestAnimationFrame(f)};requestAnimationFrame(f)}
+</script>

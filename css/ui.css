@@ -1,0 +1,147 @@
+@import url(fonts.css);
+#lx{--blue:#0b4ea2;--blue2:#083a7a;--red:#c8102e;--yellow:#ffcc00;--white:#f6f8f5;--asphalt:#23262a;--road:#2e3237;--green:#00703c;--dim:#c3c8cc;
+  position:fixed;inset:0;z-index:10;pointer-events:none;color:var(--white);font:400 16px/1.45 'LX Text',system-ui,sans-serif;font-size:clamp(13px,1.78vh,22px)}
+#lx *{box-sizing:border-box;margin:0;padding:0}
+#lx button,#lx input,#lx select{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}
+#lx h1,#lx h2,#lx h3,#lx .sg,#lx .num{font-family:'LX Sign','LX Text',sans-serif;font-weight:700;line-height:1.1}
+#lx h2{font-size:1.75em}#lx h3{font-size:1.35em}
+#lx .dim{color:var(--dim)}#lx .vi{color:var(--dim);font-size:.85em}#lx .sm{font-size:.85em}
+#lx svg{display:block;flex:none}
+
+/* screens */
+#lx .screen{position:absolute;inset:0;pointer-events:auto;background:var(--asphalt);display:flex;flex-direction:column;padding:2.6vh 3vw;gap:2vh;overflow:hidden}
+#lx .screen.over{background:rgba(20,22,25,.82)}
+#lx .head{display:flex;align-items:center;gap:1.2em;border-bottom:3px dashed rgba(246,248,245,.35);padding-bottom:1.6vh}
+#lx .plate{background:var(--blue);border:2px solid var(--white);box-shadow:0 0 0 3px var(--blue);border-radius:4px;padding:.18em .8em;margin:3px}
+#lx .head .tail{margin-left:auto;display:flex;gap:1em;align-items:center}
+#lx .body{flex:1;min-height:0;display:flex;gap:2vw}
+#lx .col{display:flex;flex-direction:column;gap:1.2vh;min-width:0;min-height:0}
+#lx .scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#666 transparent;padding:4px}
+#lx .grow{flex:1}
+#lx .foot{display:flex;gap:1.8em;color:var(--dim);font-size:.85em}
+#lx .foot b{display:inline-block;border:1.5px solid var(--dim);border-radius:1em;padding:0 .55em;margin-right:.45em;color:var(--white);font-weight:600}
+
+/* buttons: sign plates */
+#lx .btn{background:var(--road);border:2px solid #555b62;border-radius:5px;padding:.55em 1em;display:flex;align-items:center;gap:.8em;min-width:0}
+#lx .btn.pri{background:var(--blue);border-color:var(--white)}
+#lx .btn.danger{border-color:var(--red)}
+#lx [data-nav]:focus{outline:none}
+#lx [data-nav].f{background:var(--yellow);border-color:#111;color:#161616;box-shadow:0 0 0 3px var(--yellow)}
+#lx [data-nav].f .vi,#lx [data-nav].f .dim{color:#2c2a1d}
+#lx .btns{display:flex;gap:1em;flex-wrap:wrap}
+
+/* home: the menu is a direction sign */
+#lx .home{flex-direction:row;gap:0;padding:0}
+#lx .home .left{width:52%;padding:5vh 3vw 3vh;display:flex;flex-direction:column;gap:3vh;border-right:.5em double var(--yellow)}
+#lx .home .right{flex:1;padding:5vh 3vw 3vh;display:flex;flex-direction:column;gap:2.5vh;min-width:0}
+#lx .brand{display:flex;align-items:flex-end;gap:1.1em}
+#lx .brand h1{font-size:4.4em;background:var(--blue);border:3px solid var(--white);box-shadow:0 0 0 5px var(--blue);border-radius:6px;padding:0 .3em;margin:5px}
+#lx .gantry{background:var(--blue);border-radius:10px;padding:6px;flex:1;min-height:0;display:flex}
+#lx .gantry>div{border:3px solid var(--white);border-radius:7px;flex:1;display:flex;flex-direction:column;overflow:hidden}
+#lx .gantry .row{flex:1;display:flex;align-items:center;gap:1em;padding:0 1.2em;border-bottom:2px solid rgba(246,248,245,.55);min-height:0;width:100%}
+#lx .gantry .row:last-child{border:0}
+#lx .gantry .row .t{font:700 1.85em/1.05 'LX Sign',sans-serif}
+#lx .gantry .row .vi{color:#dbe7f7}
+#lx .gantry .row>svg{margin-left:auto;width:2em;height:2em}
+#lx .gantry [data-nav].f{box-shadow:none;border-color:var(--yellow)}
+#lx .gantry [data-nav].f .vi{color:#2c2a1d}
+#lx .about{font-size:1.15em;max-width:34em}
+
+/* cards, lists */
+#lx .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:1em;align-content:start}
+#lx .card{flex-direction:column;align-items:flex-start;gap:.2em;min-height:5.6em}
+#lx .card .n{font:700 1.7em 'LX Sign',sans-serif}
+#lx .stars{display:flex;gap:2px;color:var(--yellow)}#lx .stars svg{width:1.1em;height:1.1em}
+#lx [data-nav].f .stars{color:#161616}
+#lx .panel{background:var(--road);border-radius:6px;padding:1.2em 1.4em}
+#lx .rows{display:flex;flex-direction:column;gap:.5em}
+#lx .opt{display:flex;justify-content:space-between;width:100%;padding:.38em 1em}
+#lx .opt .v{display:flex;gap:.7em;align-items:center;font-weight:600}
+#lx .opt .v svg{width:.9em;height:.9em}
+#lx .tbl{width:100%;border-collapse:collapse}
+#lx .tbl td,#lx .tbl th{border-bottom:1px solid #4a5057;padding:.45em .6em;text-align:left;vertical-align:top}
+#lx .tbl th{color:var(--dim);font-weight:600}
+#lx .neg{color:#ff8a98;font-weight:600}#lx .pos{color:#6fe0a0;font-weight:600}
+
+/* road sign roundels */
+#lx .limit{width:4.6em;height:4.6em;border-radius:50%;background:var(--white);border:.55em solid var(--red);color:#111;display:flex;align-items:center;justify-content:center;font:700 1em 'LX Sign',sans-serif;flex:none}
+#lx .limit span{font-size:2.1em}
+#lx .shield{background:var(--green);border:2px solid var(--white);border-radius:5px;padding:0 .5em;font:700 1.1em 'LX Sign',sans-serif}
+#lx .fig{width:5em;height:5em;display:flex;align-items:center;justify-content:center;flex:none}
+#lx .fig>*{max-width:100%;max-height:100%}
+#lx .code{width:100%;height:100%;border-radius:50%;border:.4em solid var(--red);background:var(--white);color:#111;display:flex;align-items:center;justify-content:center;font:700 1em 'LX Sign',sans-serif}
+
+/* theory */
+#lx .q{font-size:1.3em;font-weight:600;max-width:40em}
+#lx .qimg{max-height:28vh;max-width:100%;align-self:flex-start;background:#fff;border-radius:6px}
+#lx .ans{width:100%;align-items:flex-start;max-width:60em}
+#lx .ans i{font:700 1.25em 'LX Sign',sans-serif;font-style:normal;min-width:1em}
+#lx .ans.ok{background:var(--green);border-color:var(--white)}
+#lx .ans.bad{background:var(--red);border-color:var(--white)}
+#lx .ans.sel{border-color:var(--white);background:var(--blue)}
+#lx .ans[data-nav].f.ok,#lx .ans[data-nav].f.bad,#lx .ans[data-nav].f.sel{color:var(--white)}
+#lx .ans[data-nav].f.ok{background:var(--green)}#lx .ans[data-nav].f.bad{background:var(--red)}#lx .ans[data-nav].f.sel{background:var(--blue)}
+#lx .ans[data-nav].f.ok .vi,#lx .ans[data-nav].f.bad .vi,#lx .ans[data-nav].f.sel .vi{color:#e6ecf2}
+#lx .qnav{display:grid;grid-template-columns:repeat(5,2.3em);gap:.35em;align-content:start}
+#lx .qnav button{border:1.5px solid #60666d;border-radius:4px;text-align:center;height:1.9em}
+#lx .qnav .done{background:var(--blue);border-color:var(--blue)}#lx .qnav .cur{border:2.5px solid var(--white)}
+#lx .qnav .done.f{background:var(--yellow)}
+#lx .note{border-left:5px solid var(--yellow);padding:.4em 0 .4em 1em;max-width:52em}
+
+/* GPLX-style card */
+#lx .gplx{width:31em;height:19.6em;border-radius:14px;background:#f7e7a6;color:#1b1b1b;padding:1.1em 1.3em;display:flex;flex-direction:column;gap:.6em;position:relative;overflow:hidden;flex:none}
+#lx .gplx:after{content:'PRACTICE — not a real licence';position:absolute;left:-10%;right:-10%;top:46%;transform:rotate(-17deg);text-align:center;font:700 2em 'LX Sign',sans-serif;color:rgba(200,16,46,.3);border-block:3px solid rgba(200,16,46,.3)}
+#lx .gplx h3{color:var(--red)}#lx .gplx .vi{color:#4d4833}
+#lx .dots{display:flex;gap:.3em}#lx .dots i{width:1.45em;height:1.45em;border-radius:50%;background:var(--green);border:2px solid #1b1b1b}#lx .dots i.off{background:transparent}
+
+/* bars, wheel setup */
+#lx .bar{height:1.1em;background:#14161a;border-radius:3px;position:relative;overflow:hidden;flex:1}
+#lx .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--yellow);width:0}
+#lx .barrow{display:flex;align-items:center;gap:1em}#lx .barrow span{width:7em}
+#lx .steps{display:flex;gap:.4em}#lx .steps i{width:2.4em;height:.45em;background:#555b62}#lx .steps i.on{background:var(--yellow)}
+
+#lx .loading{justify-content:flex-end;padding:6vh 7vw}
+#lx .road{height:14px;background:#111;position:relative;overflow:hidden;border-radius:2px}
+#lx .road i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--yellow) 0 34px,transparent 34px 52px);width:0}
+
+/* HUD */
+#lx .hud{position:absolute;inset:0}
+#lx .box{background:rgba(22,24,28,.88);border-radius:8px;padding:.55em .9em}
+#lx .dash{position:absolute;left:1.6vw;bottom:2vh;display:flex;align-items:flex-end;gap:.8em}
+#lx .speed{display:flex;align-items:center;gap:.9em}
+#lx .speed .num{font-size:4.4em;min-width:1.55em;text-align:right;font-variant-numeric:tabular-nums}
+#lx .speed .num.hot{color:#ff6b7d}
+#lx .gear{font:700 2.6em 'LX Sign',sans-serif;min-width:1.6em;text-align:center;line-height:1}
+#lx .gear small{display:block;font-size:.38em;color:var(--dim)}
+#lx .tells{display:flex;gap:.45em;align-items:center;margin-top:.3em}
+#lx .tell{opacity:.22;font:700 .95em 'LX Sign',sans-serif;border:1.5px solid currentColor;border-radius:4px;padding:0 .35em}
+#lx .tell.on{opacity:1}
+#lx .tell.arr{border:0;padding:0}#lx .tell svg{width:1.7em;height:1.7em}
+#lx .tell.on.blink{animation:lxb .7s steps(1) infinite}
+@keyframes lxb{50%{opacity:.22}}
+#lx .map{position:absolute;right:1.6vw;bottom:2vh;width:26vh;height:26vh;border-radius:8px;border:3px solid var(--white);background:#1b1e22}
+#lx .top{position:absolute;left:50%;top:1.6vh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6em}
+#lx .turn{display:flex;align-items:center;gap:.8em}#lx .turn svg{width:2.6em;height:2.6em}#lx .turn .num{font-size:1.9em}
+#lx .street{font:700 1.25em 'LX Sign',sans-serif;white-space:nowrap}
+#lx .light{display:flex;align-items:center;gap:.6em}#lx .light i{width:1.3em;height:1.3em;border-radius:50%}#lx .light .num{font-size:1.9em;min-width:1.4em}
+#lx .obj{position:absolute;left:1.6vw;top:1.6vh;max-width:24vw;display:flex;flex-direction:column;gap:.5em;align-items:flex-start}
+#lx .score{display:flex;gap:.6em;align-items:baseline}#lx .score .num{font-size:2em}
+#lx .side{position:absolute;right:1.6vw;top:1.6vh;width:min(27em,28vw);display:flex;flex-direction:column;gap:.7em;max-height:64vh;overflow:hidden}
+#lx .viol{border-top:5px solid var(--red);display:flex;gap:.9em;flex:none}
+#lx .viol .fig{width:3.8em;height:3.8em}
+#lx .viol h3{font-size:1.25em}
+#lx .fine{display:flex;gap:.9em;flex-wrap:wrap;font-weight:600;margin-top:.25em}
+#lx .chip{background:var(--red);border-radius:4px;padding:.1em .6em;font:700 1.25em 'LX Sign',sans-serif}
+#lx .toast{border-left:5px solid var(--white);flex:none}
+#lx .toast.warn{border-color:var(--yellow)}#lx .toast.bad{border-color:var(--red)}#lx .toast.good{border-color:#35b56f}
+#lx .bottom{position:absolute;left:50%;bottom:2vh;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6em;width:max-content;max-width:44vw;text-align:center}
+#lx .praise{background:var(--green);border:2px solid var(--white);border-radius:2em;padding:.15em 1em;font-weight:600}
+#lx .sub{font-size:1.2em;font-weight:600}
+#lx .brief,#lx .quiz{position:absolute;left:50%;top:24vh;transform:translateX(-50%);width:min(34em,44vw);display:flex;flex-direction:column;gap:.5em}
+#lx .quiz{pointer-events:auto}#lx .brief{top:30vh}#lx .quiz .fig{width:3.6em;height:3.6em}
+#lx .obj .box{white-space:pre-line}
+#lx .danger{position:absolute;left:50%;top:40vh;transform:translateX(-50%);background:var(--red);border:3px solid var(--white);text-align:center}
+#lx .minimal .map,#lx .minimal .street,#lx .minimal .tells .opt2{display:none}
+#lx [hidden]{display:none!important}
+@media (max-width:800px){#lx .home{flex-direction:column;overflow:auto}#lx .home .left{width:100%;border:0}#lx .body{flex-direction:column;overflow:auto}#lx .side{width:60vw}}
+@media (prefers-reduced-motion:reduce){#lx .tell.on.blink{animation:none}}
