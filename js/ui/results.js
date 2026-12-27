@@ -7,6 +7,7 @@ const violRow = (ui, v) => h('div.panel', { style: 'display:flex;gap:1em;flex:no
     h('p.sm', [v.article, penalty(v)].filter(Boolean).join('. '))));
 
 const again = (ui, fallback) => btn('Drive again', () => { const l = ui.lastStart || fallback; ui.show('hud'); const { type, ...d } = l; ui.emit(type, d); }, 'pri', { 'data-autofocus': '' });
+const next = (ui, id) => (id ? btn('Next mission', () => { ui.show('hud'); ui.emit('startMission', { id }); }, 'pri', { 'data-autofocus': '' }) : null);
 const toMenu = (ui) => btn('Main menu', () => { ui.emit('quit'); ui.show('home'); });
 const mins = (s) => (s ? `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}` : null);
 
@@ -16,7 +17,7 @@ function result(ui, r = {}) {
   return ui.page(passed ? 'Mission complete' : 'Mission failed', r.title || '', [
     h('div.col', { style: 'width:32%' }, stars(r.stars || 0), h('h2', passed ? (v.length ? 'Passed, with notes.' : 'Clean run.') : 'Not this time.'),
       r.reason ? h('p', r.reason) : null, mins(r.time) ? h('p.dim', `Time ${mins(r.time)}`) : null,
-      r.xp ? h('p', `+${r.xp} XP`) : null, r.rankUp ? h('p.pos', `New rank: ${r.rank?.title || r.rank?.name || r.rank}`) : null, h('div.grow'), h('div.btns', again(ui, { type: 'startMission', id: r.id }), toMenu(ui))),
+      r.xp ? h('p', `+${r.xp} XP`) : null, r.rankUp ? h('p.pos', `New rank: ${r.rank?.title || r.rank?.name || r.rank}`) : null, h('div.grow'), h('div.btns', passed ? next(ui, r.next) : null, again(ui, { type: 'startMission', id: r.id }), toMenu(ui))),
     h('div.col.grow.scroll', v.length ? v.map((x) => violRow(ui, x)) : h('p', 'No violations. The traffic police have nothing to do with you today.')),
   ], { back: leave });
 }

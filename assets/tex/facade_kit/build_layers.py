@@ -56,6 +56,7 @@ def streak(nx,seed,lo,hi):
 w2=1-w.mean(2);w2=np.clip((w2-w2.min())/(w2.max()-w2.min())*1.5-.18,0,1)
 add(np.dstack([streak(16,21,.42,.80),w2,streak(48,22,.40,.75)]),np.dstack([np.full((S,S),.5)]*2+[np.full((S,S),.9)]).astype(np.float32))
 for A,fn,q in((C,'color',88),(N,'nrm',90)):
+    if fn=='nrm':A=[np.asarray(Image.fromarray((x*255+.5).astype(np.uint8)).resize((256,256),Image.BOX),np.float32)/255 for x in A]
     Image.fromarray((np.vstack(A)*255+.5).astype(np.uint8)).save(f'{H}/{fn}.webp',quality=q,method=5)
 print(len(C),[os.path.getsize(f'{H}/{f}.webp')//1024 for f in('color','nrm')])
 P=Image.new('RGB',(256*12,512))

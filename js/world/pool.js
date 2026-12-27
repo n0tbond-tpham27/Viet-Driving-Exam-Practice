@@ -3,6 +3,8 @@ import * as THREE from 'three';
 const CS=48,CR=34;
 // a ring LOD has nothing inside the small shadow cascades: draw zero instances there (three issues no call for 0)
 function ringSkip(r,o,cam,sc){this._n=this.count;if(sc.right*1.9<this.userData.r0())this.count=0}
+// very detailed near LODs only cast into the sharpest cascade
+function nearOnly(r,o,cam,sc){this._n=this.count;if(sc.right>24)this.count=0}
 function ringBack(){this.count=this._n}
 export class Pool{
 constructor(group){this.group=group;this.types=new Map();this.px=1e9;this.pz=1e9;this.fx=0;this.fz=0;this.scale=1;this.dirty=true;this.drawn=0}
@@ -12,7 +14,7 @@ has(n){return this.types.has(n)}
 add(name,x,y,z,yaw=0,s=1,sy=s,tint=null){const t=this.types.get(name);if(!t)return;const k=Math.floor(x/CS)+','+Math.floor(z/CS);let c=t.cells.get(k);if(!c)t.cells.set(k,c={x:(Math.floor(x/CS)+.5)*CS,z:(Math.floor(z/CS)+.5)*CS,m:[],c:[]});const a=Math.cos(yaw),b=Math.sin(yaw);c.m.push(a*s,0,-b*s,0,0,sy,0,0,b*s,0,a*s,0,x,y,z,1);if(tint)t.tint=true;c.c.push(tint?tint[0]:1,tint?tint[1]:1,tint?tint[2]:1);t.n++}
 finalize(){for(const t of this.types.values()){t.list=[...t.cells.values()];for(const c of t.list){c.m=new Float32Array(c.m);c.c=new Float32Array(c.c);c.n=c.m.length/16}if(!t.n)continue;t.lods.forEach((l,i)=>{l.cap=Math.min(t.n,256);l.count=0;l.im=[];this._alloc(t,l,i)})}this.dirty=true}
 _alloc(t,l,i){const old=l.a;l.a=new THREE.InstancedBufferAttribute(new Float32Array(l.cap*16),16);l.a.setUsage(THREE.DynamicDrawUsage);if(t.tint)l.ca=new THREE.InstancedBufferAttribute(new Float32Array(l.cap*3).fill(1),3);if(old)l.a.array.set(old.array);
-for(const m of l.im){this.group.remove(m);m.dispose()}l.im=l.parts.map(p=>{const m=new THREE.InstancedMesh(p.geo,p.mat,1);m.instanceMatrix=l.a;if(t.tint)m.instanceColor=l.ca;m.frustumCulled=false;m.castShadow=l.cast!==undefined?(typeof l.cast==='function'?l.cast(p):l.cast):!!t.shadow&&i<t.shadow;if(m.castShadow&&i){m.onBeforeShadow=ringSkip;m.onAfterShadow=ringBack;m.userData.r0=()=>t.lods[i-1].max*this.scale}m.receiveShadow=i===0;m.layers.set(p.layer??t.layer??0);m.count=0;m.visible=false;m.name='pool:'+t.name+i;this.group.add(m);return m})}
+for(const m of l.im){this.group.remove(m);m.dispose()}l.im=l.parts.map(p=>{const m=new THREE.InstancedMesh(p.geo,p.mat,1);m.instanceMatrix=l.a;if(t.tint)m.instanceColor=l.ca;m.frustumCulled=false;m.castShadow=l.cast!==undefined?(typeof l.cast==='function'?l.cast(p):l.cast):!!t.shadow&&i<t.shadow;if(m.castShadow&&i){m.onBeforeShadow=ringSkip;m.onAfterShadow=ringBack;m.userData.r0=()=>t.lods[i-1].max*this.scale}if(m.castShadow&&l.castNear){m.onBeforeShadow=nearOnly;m.onAfterShadow=ringBack}m.receiveShadow=i===0;m.layers.set(p.layer??t.layer??0);m.count=0;m.visible=false;m.name='pool:'+t.name+i;this.group.add(m);return m})}
 /** camera position + horizontal view dir */
 refresh(x,z,fx,fz,force){if(!force&&!this.dirty&&(x-this.px)**2+(z-this.pz)**2<9&&fx*this.fx+fz*this.fz>.975)return false;this.dirty=false;this.px=x;this.pz=z;this.fx=fx;this.fz=fz;const q=this.scale;this.drawn=0;
 for(const t of this.types.values()){if(!t.n)continue;const L=t.lods,nl=L.length;for(let i=0;i<nl;i++)L[i].count=0;const far=L[nl-1].max*q,bk=t.back||60;

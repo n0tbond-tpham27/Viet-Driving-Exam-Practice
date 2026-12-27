@@ -8,6 +8,7 @@ import {rasterize,buildGround,buildMarkings,buildWear,isRoadCode,SURF} from './g
 import {buildBuildings} from './buildings.js';
 import {registerProps,placeProps} from './props.js';
 import {grime,wearAtlas,detailAtlas,signAtlas} from './textures.js';
+import {foliageMaterials} from './trees.js';
 import {Colliders} from './collide.js';
 import {Pool,Stream} from './pool.js';
 export {buildMinimap} from './minimap.js';
@@ -26,7 +27,7 @@ _mats(){const M=this.ctx.materials,g=grime(),white=new THREE.MeshStandardMateria
 const get=n=>{if(M)try{return n==='facade'?M.facade():n==='facadeC'?M.facade({vertexColors:true}):M.get(n)}catch(e){console.warn('world: material',n,e.message)}return cache[n]||(cache[n]=n.startsWith('facade')?new THREE.MeshStandardMaterial({color:0xd9cfb8}):fb[n]!==undefined?new THREE.MeshStandardMaterial({color:fb[n],roughness:.9,...(n.startsWith('paint')?{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}:{})}):white)};
 const det=new THREE.MeshStandardMaterial({map:detailAtlas(),vertexColors:true,alphaTest:.5,side:THREE.DoubleSide,roughness:.78}),st=signAtlas(),sign=new THREE.MeshStandardMaterial({map:st,vertexColors:true,emissiveMap:st,emissive:0xffffff,emissiveIntensity:0,roughness:.55}),vc=new THREE.MeshStandardMaterial({map:g,vertexColors:true,roughness:.88});
 const wear=new THREE.MeshStandardMaterial({map:wearAtlas(),transparent:true,depthWrite:false,roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
-for(const m of[det,sign,vc,wear])m.userData.world=true;return{get,det,sign,vc,wear,cable:det}}
+for(const m of[det,sign,vc,wear])m.userData.world=true;const F=foliageMaterials(this),lamp=new THREE.MeshStandardMaterial({color:0xcfd2cf,emissive:0xffd9a0,emissiveIntensity:0,roughness:.35});this._foliage=F;return{get,det,sign,vc,wear,cable:det,leaf:F.leaf,bark:F.bark,lamp}}
 async init({onProgress}={}){const t0=performance.now(),say=(p,l)=>(onProgress||this.onProgress)?.(p,l);let last=performance.now();const pause=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
 const run=async(gen,a,b,label)=>{const t=performance.now();say(a,label);let i=0;for(const v of gen){i++;if(performance.now()-last>24){say(typeof v==='number'?a+(b-a)*v:a+(b-a)*(1-1/(1+i*.12)),label);await pause();last=performance.now()}}this.stats[label]=Math.round(performance.now()-t)};
 if(!this.graph)try{const {LaneGraph}=await import('./graph.js');this.graph=new LaneGraph(this.map)}catch(e){console.warn('world: LaneGraph',e.message)}
@@ -48,13 +49,13 @@ try{await add(S.streetPlates?.(this.plates()))}catch(e){console.warn('world: pla
 /** street-name plates at junction corners: [{text,x,z,yaw}] — yaw = way the face looks (toward approaching traffic) */
 plates(){const o=[],seen=new Set();for(const j of this.map.junctions){for(const r of this.map.roads){if(!r.name||r.pts.length<2)continue;for(const e of[0,1]){const p=e?r.pts[r.pts.length-1]:r.pts[0],q=e?r.pts[r.pts.length-2]:r.pts[1];if(Math.abs(p[0]-j.x)>40||Math.abs(p[1]-j.z)>40)continue;const k=j.id+r.name;if(seen.has(k))continue;let near=1e9;for(const v of j.poly)near=Math.min(near,Math.hypot(v[0]-p[0],v[1]-p[1]));if(near>r.width/2+4)continue;seen.add(k);const l=Math.hypot(q[0]-p[0],q[1]-p[1])||1,dx=(q[0]-p[0])/l,dz=(q[1]-p[1])/l,sd=r.width/2+.6;for(const s of[1,-1]){const x=p[0]+dx*1.6-dz*sd*s,z=p[1]+dz*1.6+dx*sd*s;if(this.isRoad(x,z))continue;o.push({text:r.name,x,z,yaw:Math.atan2(-dx,-dz)+Math.PI/2,junction:j.id});break}}}}return o}
 setQuality(v){this.q=Q[v]||Q.high;this.pool.scale=this.q.d;this.pool.dirty=true;this.stream.scale=Math.max(.8,this.q.d);this.stream.x=1e9;this._cx=1e9}
-_night(){const e=this.ctx.env,t=e?.time??this.ctx.settings?.get?.('time'),n=e?.isNight?1:t==='dusk'?.45:0;this.mats.sign.emissiveIntensity=n*.95;this.night=n}
+_night(){const e=this.ctx.env,t=e?.time??this.ctx.settings?.get?.('time'),n=e?.isNight?1:t==='dusk'?.45:0;this.mats.sign.emissiveIntensity=n*.95;this.mats.lamp.emissiveIntensity=n*14;this.night=n}
 isRoad(x,z){return isRoadCode(this.ras.get(x,z))}
 groundHeight(x,z){const v=this.ras.get(x,z);return isRoadCode(v)?0:v===5?-.9:.15}
 groundNormal(x,z,out){if(!out)return null;out.x=0;out.y=1;out.z=0;return out}
 surface(x,z){const v=this.ras.get(x,z);return v===0&&this.veg?.(x,z)?'grass':SURF[v]}
 collide(o){return this.col.hit(o)}
-update(dt,p){if(!this.ready)return;this.wind.value+=dt;const rc=this.ctx.pipeline?.reflection?.cam;if(rc)rc.layers.noGround=true;const c=this.ctx.camera;let x=p?.x??0,z=p?.z??0,fx=0,fz=-1;if(c){const e=c.matrixWorld.elements;x=e[12];z=e[14];const l=Math.hypot(e[8],e[10]);if(l>.05){fx=-e[8]/l;fz=-e[10]/l}}
+update(dt,p){if(!this.ready)return;this.wind.value+=dt;const rc=this.ctx.pipeline?.reflection?.cam;if(rc)rc.layers.noGround=true;const sun=this.ctx.env?.sun,lu=this.leafU;if(sun&&lu){lu.uSunD.value.copy(sun.position).normalize();lu.uSunC.value.copy(sun.color).multiplyScalar(this.ctx.env.isNight?0:sun.intensity)}const c=this.ctx.camera;let x=p?.x??0,z=p?.z??0,fx=0,fz=-1;if(c){const e=c.matrixWorld.elements;x=e[12];z=e[14];const l=Math.hypot(e[8],e[10]);if(l>.05){fx=-e[8]/l;fz=-e[10]/l}}
 this.pool.refresh(x,z,fx,fz);this.stream.refresh(x,z);
 if((x-this._cx)**2+(z-this._cz)**2>64){this._cx=x;this._cz=z;const q=this.q;for(const m of this.meshes){const u=m.userData,d=Math.hypot(u.x-x,u.z-z)-u.r;m.visible=d<(u.far?Math.min(q.far,u.far*q.d):q.far)}}}
-dispose(){for(const f of this.off)f?.();this.pool.dispose();for(const m of this.meshes)m.geometry.dispose();for(const k of['det','sign','vc','wear']){const m=this.mats[k];m.map?.dispose();m.dispose()}this.group.removeFromParent();this.meshes.length=0;this.ras.t.length=0}}
+dispose(){for(const f of this.off)f?.();this._foliage?.dispose();this.pool.dispose();for(const m of this.meshes)m.geometry.dispose();for(const k of['det','sign','vc','wear','lamp']){const m=this.mats[k];m.map?.dispose();m.dispose()}this.group.removeFromParent();this.meshes.length=0;this.ras.t.length=0}}

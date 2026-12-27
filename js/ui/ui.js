@@ -31,7 +31,7 @@ export class UI {
     this.onKey = (e) => {
       const a = KEYS[e.key] || (this.view?.keys?.[e.key.toLowerCase()] ? e.key.toLowerCase() : null);
       if (!a || e.repeat && a === 'confirm') return;
-      if (!this.blocking && a !== 'back') return;
+      if (!this.blocking && (a !== 'back' || e.key === 'Backspace')) return; // Backspace restarts while driving
       e.preventDefault();
       this.nav(a, 'kb');
     };
@@ -40,7 +40,7 @@ export class UI {
     for (const [ev, a] of Object.entries(map)) ctx.input?.on?.(ev, (v) => { if (v !== false) this.nav(a, 'in'); });
     const b = ctx.bus;
     if (b) {
-      this.off.push(b.on('env:change', () => {}), b.on('input:connected', () => this.screen === 'wheel' && this.show('wheel', this.params)));
+      this.off.push(b.on('env:change', () => {}), b.on('input:connected', () => (this.screen === 'wheel' || (this.screen === 'onboard' && !this.params?.step)) && this.show(this.screen, this.params)));
       this.off.push(b.on('mission:end', (d) => this.autoResult('result', d)), b.on('exam:end', (d) => { if (d?.kind === 'yard' && d.mode === 'full' && d.reason !== 'Stopped') ctx.save?.set('lastYard', { score: d.score, passed: d.passed }); }), b.on('exam:end', (d) => this.autoResult(d?.kind === 'road' || d?.mode === 'road' ? 'roadResult' : 'examResult', d)));
       this.hud.listen(b);
       this.off.push(b.on('licence:empty', () => { this.emit('pause'); this.show('suspended'); }));
@@ -123,7 +123,7 @@ export class UI {
     l.a = action; l.src = src; l.t = now;
     if (this.screen === 'hud') {
       if (action === 'back') { this.emit('pause'); this.show('pause'); }
-      else if (action === 'confirm') this.hud.why();
+      else if (action === 'confirm' && !this.ctx.missions?.quiz) this.hud.why(); // during a quiz the same button answers it
       return;
     }
     if (!this.blocking) return;
@@ -150,7 +150,17 @@ export class UI {
       if (d > 4) { const s = d + gap * 4 + off * .1; if (s < bs) { bs = s; best = n; } }
       else if (vert && d < -4 && d + gap * 4 < ws) { ws = d + gap * 4; wrap = n; }
     }
+    if (vert && !best && this.scrollText(sign)) return;
     this.focus(best || wrap || cur);
+  }
+  // panels of plain text have nothing to focus: at the end of the list up/down scrolls them
+  scrollText(sign) {
+    for (const s of this.layer.querySelectorAll('.scroll')) {
+      if (s.querySelector('[data-nav]') || s.scrollHeight <= s.clientHeight + 4) continue;
+      const y = s.scrollTop; s.scrollTop += sign * s.clientHeight * .6;
+      if (Math.abs(s.scrollTop - y) > 1) return true;
+    }
+    return false;
   }
 
   toast(text, kind) { this.hud.toast(text, kind); }

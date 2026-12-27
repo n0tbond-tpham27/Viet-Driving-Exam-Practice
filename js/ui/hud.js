@@ -168,6 +168,7 @@ export class HUD {
 
   paint() {
     this.set('inset', !!this.ctx.exam?.state?.inset, (on) => this.el.classList.toggle('inset', on)); // the overhead view takes the bottom right
+    this.set('min', this.ctx.settings?.get('hud') === 'minimal', (on) => this.el.classList.toggle('minimal', on));
     this.show('danger', this.danger, this.exam && this.ctx.exam?.state?.danger);
     const p = this.ctx.player?.state;
     if (p) {

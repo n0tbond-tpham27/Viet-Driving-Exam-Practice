@@ -65,10 +65,18 @@ export class TrafficAudio {
     glide(this.ac, this.bellVol.gain, active ? 0.4 : 0, 0.05);
   }
 
+  /** somebody in the simulation really hooted (random city hooting then stays quiet for a while) */
+  npcHorn(m, p) {
+    if (!m || (p && (m.x - p.x) ** 2 + (m.z - p.z) ** 2 > 4900) || this.t - (this.hornT ?? -9) < 1.2) return;
+    this.hornT = this.t; this.hornWait = 6 + Math.random() * 8; this.honk(m);
+  }
+  setSiren(m) { if (m?.on) this.sirenAgent = m.agent || null; else if (!m || !this.sirenAgent || this.sirenAgent.id === m.id) this.sirenAgent = null; }
+
   update(dt, traffic, lx, lz, lvx, lvz, night, density) {
     this.t += dt; this.acc += dt;
     glide(this.ac, this.ambVol.gain, (night ? 0.05 : 0.13) * (0.4 + density), 0.8);
     this.hornWait -= dt;
+    if (this.sirenAgent && traffic?.get?.(this.sirenAgent.id) !== this.sirenAgent) this.sirenAgent = null;
     if (this.acc < 0.09) return;
     this.acc = 0;
     const ac = this.ac, out = this.found;
@@ -80,7 +88,7 @@ export class TrafficAudio {
     let count = 0, amb = null, ambD = 1e9;
     for (let i = 0; i < list.length; i++) {
       const g = list[i], d = (g.x - lx) * (g.x - lx) + (g.z - lz) * (g.z - lz);
-      if (g.kind === 'ambulance' && d < ambD) { amb = g; ambD = d; }
+      if (g.kind === 'ambulance' && g.siren !== false && d < ambD) { amb = g; ambD = d; }
       if (g.kind === 'ped' || g.kind === 'bicycle' || (count === N && d >= this.dist[N - 1])) continue;
       let j = count < N ? count++ : N - 1;
       for (; j > 0 && this.dist[j - 1] > d; j--) { this.dist[j] = this.dist[j - 1]; this.near[j] = this.near[j - 1]; }
@@ -115,6 +123,7 @@ export class TrafficAudio {
       glide(ac, s.vol.gain, k[2] * (0.6 + Math.min(1, speed / 10) * 0.4), 0.1);
       place(ac, s.pan, g.x, 0.8, g.z);
     }
+    if (this.sirenAgent) amb = this.sirenAgent; // audible before it is within query range
     if (amb) {
       place(ac, this.sirenPan, amb.x, 2, amb.z);
       glide(ac, this.sirenVol.gain, 0.35, 0.2);

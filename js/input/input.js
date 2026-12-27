@@ -216,6 +216,7 @@ export class Input {
         this._down[t] = 1; this._t0[t] = now; this._holdDone[t] = 0; this._swallow[t] = 0;
         this._kb = false;
         if (!this._hold[t].length) this._fire(t);
+        else if (this.menuActive) { this._fire(t); this._swallow[t] = 1; } // menus react on press, not on release
         else for (const a of this._tap[t]) if (HELD.has(a)) this._emit(a, true);
       } else if (!c && this._down[t]) this._release(t, false);
       else if (c && !this._holdDone[t] && !this._swallow[t] && this._hold[t].length && now - this._t0[t] >= HOLD_S) {

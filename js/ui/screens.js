@@ -245,10 +245,10 @@ function licence(ui) {
   ]);
 }
 
-function pause(ui) {
+function pause(ui, { note } = {}) {
   const resume = () => { ui.show('hud'); ui.emit('resume'); };
   const el = h('div.screen.over', { style: 'align-items:center;justify-content:center' },
-    h('div.panel.col', { style: 'min-width:22em' }, h('h2', 'Paused'),
+    h('div.panel.col', { style: 'min-width:22em' }, h('h2', 'Paused'), note ? h('p.note', { style: 'max-width:26em' }, note) : null,
       btn('Resume', resume, 'pri', { 'data-autofocus': '' }),
       btn('Restart', () => { ui.show('hud'); ui.emit('restart'); }),
       btn('Settings', () => ui.show('settings2')),

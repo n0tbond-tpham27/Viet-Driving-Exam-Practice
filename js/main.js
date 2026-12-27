@@ -26,15 +26,16 @@ async function boot(){
  ctx.bus.on('ui:action',a=>act(a).catch(e=>{console.error(e);switching=false;ctx.bus.emit('toast',{text:'That did not load: '+e.message,kind:'bad'});ctx.ui?.show?.('home')}));
  if(!ctx.ui)ctx.input?.on?.('pause',()=>{if(session)ctx.mode==='drive'?pause():ctx.mode==='pause'&&resume()}); // otherwise the UI owns pause/back
  ctx.input?.on?.('restart',()=>{if(ctx.mode==='drive'&&session)act({type:'restart'})});
+ ctx.bus.on('input:disconnected',()=>pause('The wheel was unplugged. Plug it back in, press any button on it, then resume.'));
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&ctx.mode==='drive')pause()});addEventListener('resize',resize);resize();
  progress(1,'Ready');requestAnimationFrame(frame);
  const auto=Q.get('go');if(auto)await act(JSON.parse(auto));else ctx.ui?.show?.(ctx.save.get('onboarded')||Q.has('skip')?'home':'onboard');
  window.READY=true;
 }
 function resize(){const w=innerWidth,h=innerHeight;ctx.camera.aspect=w/h;ctx.camera.updateProjectionMatrix();ctx.pipeline?.resize?ctx.pipeline.resize(w,h):ctx.renderer.setSize(w,h,false)}
-function pause(){if(ctx.mode!=='drive')return;ctx.mode='pause';ctx.input?.setForces?.({align:0,damper:0,friction:0,vibration:0,vibrationHz:0,bump:0,spring:0});ctx.ui?.show?.('pause',{session});ctx.audio?.suspend?.()}
+function pause(note){if(ctx.mode!=='drive'||!session||ctx.ui?.blocking)return;ctx.mode='pause';ctx.input?.setForces?.({align:0,damper:0,friction:0,vibration:0,vibrationHz:0,bump:0,spring:0});ctx.ui?.show?.('pause',{session,note});ctx.audio?.suspend?.()}
 function resume(){if(!session)return;ctx.mode='drive';ctx.ui?.show?.('hud',{session});ctx.audio?.resume?.();last=performance.now()}
-function teardown(){for(const k of ['exam','roadtest','mission','traffic','signals','world']){const o=ctx[k];if(o){try{o.dispose?.()}catch(e){once(e)}if(k==='world'&&o.group)ctx.scene.remove(o.group);ctx[k]=null}}ctx.graph=null;if(ctx.rules)ctx.rules.enabled=false;session=null}
+function teardown(){ctx.missions?.stop?.();ctx.audio?.voice?.clear?.();for(const k of ['exam','roadtest','mission','traffic','signals','world']){const o=ctx[k];if(o){try{o.dispose?.()}catch(e){once(e)}if(k==='world'&&o.group)ctx.scene.remove(o.group);ctx[k]=null}}ctx.graph=null;if(ctx.rules)ctx.rules.enabled=false;session=null}
 async function loadCity(id){
  progress(.05,'Reading the streets');let map=mapCache.get(id);if(!map){map=await ctx.assets.json(`data/maps/${id}.json`);mapCache.set(id,map)}
  const c=new M.City(ctx,map);c.map=map;c.onProgress=(f,l)=>progress(.1+.75*f,l||'Building the street');ctx.world=c;await c.init?.();c.graph??=new M.LaneGraph(map);ctx.graph=c.graph;ctx.scene.add(c.group);

@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {U,LAYERS} from '../render/shared.js';
 import {kitMaterials} from '../render/facade.js';
 import {pieces} from './kit_geo.js';
-const CS=32,STR=16,MARG=38,BASE=.15;
+const CS=32,STR=16,MARG=46,BASE=.15;
 export const KIT_Q={low:{near:0,far:0},medium:{near:42,far:150},high:{near:68,far:215},ultra:{near:95,far:300}};
 export class Kit{
 constructor(ctx,group,q='high'){this.ctx=ctx;this.group=new THREE.Group();this.group.name='facade-kit';group.add(this.group);this.chunks=new Map();this.list=[];this.def=pieces();this.names=Object.keys(this.def);const{mat,depth}=kitMaterials();this.mat=mat;this.depth=depth;this.meshes=[];this.slots=[];
@@ -15,7 +15,7 @@ for(const k of this.names){const d=this.def[k];d.id={near:-1,far:-1};if(d.near&&
 this.R=[0,0];this.setQuality(q);this.px=this.pz=1e9;this.fx=0;this.fz=0;this.qx=this.qz=1e9;this.stats={inst:0,tris:0,draws:0,expand:0,compose:0};this.queue=[];this._emit=(...a)=>this._put(...a)}
 _mesh(k,g,shadow){const G=new THREE.InstancedBufferGeometry(),A=(n,s)=>G.setAttribute(n,new THREE.BufferAttribute(g[n],s));A('position',3);A('normal',3);A('aA',3);A('aM',1);A('uv',2);G.setIndex(new THREE.BufferAttribute(g.index,1));const s={G,n:0,cap:0,tris:g.tris,sh:0,arr:null,buf:null};this._cap(s,64);
 const m=s.m=new THREE.Mesh(G,this.mat);m.name='kit:'+k;m.frustumCulled=false;m.matrixAutoUpdate=false;m.layers.set(LAYERS.DETAIL);m.receiveShadow=true;m.castShadow=!!shadow;m.customDepthMaterial=this.depth;m.visible=false;
-if(shadow){m.onBeforeShadow=(r,o,c,sc)=>{G.instanceCount=sc.isOrthographicCamera&&sc.right<30?s.sh:s.n};m.onAfterShadow=()=>{G.instanceCount=s.n}}this.group.add(m);this.slots.push(s);return this.slots.length-1}
+if(shadow){m.onBeforeShadow=(r,o,c,sc)=>{G.instanceCount=!sc.isOrthographicCamera?s.sh:sc.right<30?s.sh:sc.right<100||s.tier?s.n:0};m.onAfterShadow=()=>{G.instanceCount=s.n}}this.group.add(m);this.slots.push(s);return this.slots.length-1}
 _cap(s,cap){const a=new Float32Array(cap*STR);if(s.arr)a.set(s.arr);if(s.buf)s.G.dispose();s.arr=a;s.cap=cap;const b=s.buf=new THREE.InstancedInterleavedBuffer(a,STR,1);b.setUsage(THREE.DynamicDrawUsage);['iP','iS','iC','iD'].forEach((n,i)=>s.G.setAttribute(n,new THREE.InterleavedBufferAttribute(b,4,i*4)));s.G.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e5)}
 setQuality(q){const r=KIT_Q[q]||KIT_Q.high;this.want=r;this.qx=1e9;this.px=1e9;if(!r.near){for(const s of this.slots)s.m.visible=false;U.uKit.value.w=0;U.uKitF.value=0}}
 add(rec){const i=Math.floor(rec.x/CS),j=Math.floor(rec.z/CS),k=i*65536+j;let c=this.chunks.get(k);if(!c){this.chunks.set(k,c={x:(i+.5)*CS,z:(j+.5)*CS,b:[],d:0,state:0,near:null,far:null});this.list.push(c)}c.b.push(rec)}

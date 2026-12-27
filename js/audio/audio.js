@@ -26,6 +26,9 @@ export class AudioSys {
     on('exam:start', () => this.beep('start'));
     on('praise', () => this.beep('praise'));
     on('rail:crossing', m => this.setCrossingBell(m?.active, m?.x, m?.z));
+    on('railway', m => this.setCrossingBell(m?.active, m?.x, m?.z));
+    on('npcHorn', m => this.traffic?.npcHorn(m, ctx.player?.state));
+    on('npcSiren', m => this.traffic?.setSiren(m));
     on('mission:end', () => this.voice.clear());
     for (const k of ['master', 'engine', 'traffic', 'voice', 'ui']) {
       const u = ctx.settings?.onChange?.('volume.' + k, () => this.volumes());
@@ -198,7 +201,7 @@ export class AudioSys {
   update(dt) {
     const ac = this.ac, s = this.ctx.player?.state;
     if (!ac) return;
-    const paused = !s || this.ctx.time?.scale === 0;
+    const paused = !s || this.ctx.time?.scale === 0 || this.ctx.ui?.blocking || (this.ctx.mode ?? 'drive') !== 'drive';
     glide(ac, this.engineBus.gain, paused ? 0 : this.ctx.settings?.get('volume.engine') ?? .7, .08);
     glide(ac, this.outBus.gain, paused ? 0 : this.ctx.settings?.get('volume.traffic') ?? .7, .08);
     if (paused) {

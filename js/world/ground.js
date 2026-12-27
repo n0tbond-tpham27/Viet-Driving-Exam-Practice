@@ -23,7 +23,7 @@ const runs=[];let cur=null;let po=null;
 for(let i=0;i<pts.length;i++){const o=!isRoad(pts[i],nn[i]);if(po!==null&&o!==po){const a=pts[i-1],b=pts[i];let lo=0,hi=1;const L=t=>[[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],[nn[i-1][0]+(nn[i][0]-nn[i-1][0])*t,nn[i-1][1]+(nn[i][1]-nn[i-1][1])*t]];for(let k=0;k<6;k++){const m=(lo+hi)/2,q=L(m);if(!isRoad(q[0],q[1])===po)lo=m;else hi=m}const q=L((lo+hi)/2);if(o)cur={p:[q[0]],n:[q[1]]};else{cur.p.push(q[0]);cur.n.push(q[1]);runs.push(cur);cur=null}}if(o){cur=cur||{p:[],n:[]};cur.p.push(pts[i]);cur.n.push(nn[i])}po=o}
 if(cur&&cur.p.length>1)runs.push(cur);
 const P=(p,n,d,y)=>[p[0]+n[0]*d,y,p[1]+n[1]*d],q2=(p,n,d)=>[p[0]+n[0]*d,p[1]+n[1]*d],M=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
-const strip=(G,A,NA,B,NB,u0,u1)=>{G.quad(P(A,NA,0,-.03),P(B,NB,0,-.03),P(B,NB,.012,KH-.035),P(A,NA,.012,KH-.035),u0,0,u1,.18);G.quad(P(A,NA,.012,KH-.035),P(B,NB,.012,KH-.035),P(B,NB,.05,KH),P(A,NA,.05,KH),u0,.18,u1,.24);G.quad(P(A,NA,.05,KH),P(B,NB,.05,KH),P(B,NB,.2,KH),P(A,NA,.2,KH),u0,.24,u1,.4)};
+const strip=(G,A,NA,B,NB,u0,u1)=>{const q=(d0,y0,d1,y1,v0,v1)=>G.quad(P(B,NB,d0,y0),P(A,NA,d0,y0),P(A,NA,d1,y1),P(B,NB,d1,y1),u1,v0,u0,v1);q(0,-.03,.012,KH-.035,0,.18);q(.012,KH-.035,.05,KH,.18,.24);q(.05,KH,.2,KH,.24,.4)};
 for(const r of runs){const s=cumLen(r.p),L=s[s.length-1];if(L<.15)continue;
 // pavement narrows where another carriageway lies behind it
 const w=r.p.map((p,i)=>{const n=r.n[i];for(let k=.3;k<sw;k+=.4)if(road(ras.get(p[0]+n[0]*k,p[1]+n[1]*k)))return Math.max(.25,k-.45);return sw});

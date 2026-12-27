@@ -3,3 +3,6 @@ shots/
 *.log
 .DS_Store
 package-lock.json
+__pycache__/
+*.pyc
+vendor/

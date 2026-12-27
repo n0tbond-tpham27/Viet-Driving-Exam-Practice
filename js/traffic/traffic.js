@@ -27,6 +27,6 @@ _events(){const E=this.sim.events,b=this.ctx.bus;if(!E.length)return;for(const e
 query(x,z,r,out=[]){const n=this.sim.query(x,z,r,this._q);let k=0;for(let q=0;q<n;q++){const i=this._q[q],a=this._objs[i];if(a&&a.id===this.sim.id[i])out[k++]=a}out.length=k;return out}
 collide(obb){const S=this.sim,n=S.query(obb.x,obb.z,obb.hl+1,this._q),fx=-Math.sin(obb.yaw),fz=-Math.cos(obb.yaw);let best=null,bd=0;for(let q=0;q<n;q++){const i=this._q[q],a=this._objs[i];if(!a)continue;if(Sim.sat(obb.x,obb.z,fx,fz,obb.hw,obb.hl,a.x,a.z,-Math.sin(a.yaw),-Math.cos(a.yaw),a.hw,a.hl,this._o)&&this._o.depth>bd){bd=this._o.depth;best=this._best;best.nx=this._o.nx;best.nz=this._o.nz;best.depth=bd;best.agent=a}}return best}
 /** player physics reports a contact; (nx,nz) points toward the agent */
-onHit(a,nx,nz,speed){const i=this.slotOf(a.id);if(i<0)return;this.sim.extHit=true;this.sim.knock(i,nx,nz,Math.max(0,speed))}
+onHit(a,nx,nz,speed,depth=0){const i=this.slotOf(a.id);if(i<0)return;this.sim.extHit=true;this.sim.knock(i,nx,nz,Math.max(0,speed),Math.min(depth,.3))}
 dispose(){this.off.forEach(f=>f());this.render?.dispose?.();this.agents.length=0;this.sim?.clear(1e9,0,0,true)}
 }

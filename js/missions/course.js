@@ -75,5 +75,6 @@ export function resolveCourse(ix, mission, { tries = 36 } = {}) {
 }
 /** random kerbside destination 500-1500 m away for free driving */
 export function randomDestination(ix, from, R = Math.random, near = 450, far = 1500) {
-  const want = near + R() * (far - near); return ix.ahead(from, { want: 'spot', min: want, max: want + 1200 }) || ix.ahead(from, { want: 'spot', min: 120, max: 4000 }) || ix.ahead(from, { want: 'road', min: 80, max: 4000, len: 30 });
+  const want = near + R() * (far - near), road = '.'; // named streets only: "head for Lê Văn Lương" is an instruction, a nameless alley is not
+  return ix.ahead(from, { want: 'spot', road, min: want, max: want + 1200 }) || ix.ahead(from, { want: 'spot', road, min: 120, max: 4000 }) || ix.ahead(from, { want: 'road', road, min: 80, max: 4000, len: 30 });
 }

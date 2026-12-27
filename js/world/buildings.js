@@ -3,7 +3,7 @@
 import {area2,clean,hash2,rng,triangulate,centroid,offset} from './util.js';
 import {isRoadCode,S} from './ground.js';
 import {markLandmarks} from './landmarks.js';
-import {CellStore,CF,LAYER as T,OP,opening,cellSeed,facadePatch,loadFacadeTextures} from '../render/facade.js';
+import {CellStore,CF,LAYER as T,OP,opening,cellSeed,shutAtNight,facadePatch,loadFacadeTextures} from '../render/facade.js';
 import {U} from '../render/shared.js';
 import {Kit} from './kit.js';
 import {RoadNames,zoneOf,isMain,rowHouse,block,design,resetSigns} from './kit_grammar.js';
@@ -16,6 +16,8 @@ const P=(F,u,v,d)=>[F.x+F.tx*u+F.nx*d,BASE+v,F.z+F.tz*u+F.nz*d];
 const shift=(F,d,l=F.l)=>({x:F.x+F.nx*d,z:F.z+F.nz*d,tx:F.tx,tz:F.tz,nx:F.nx,nz:F.nz,l});
 const tx=(G,l,hex,tile=2.6)=>G.bld(l,7,hex,tile);
 function sbox(G,F,u0,u1,v0,v1,d0,d1,back=false,bottom=true){const a=P(F,u0,v0,d0),b=P(F,u1,v0,d0),c=P(F,u1,v0,d1),d=P(F,u0,v0,d1),e=P(F,u0,v1,d0),f=P(F,u1,v1,d0),g=P(F,u1,v1,d1),h=P(F,u0,v1,d1);G.quad(d,c,g,h);G.quad(c,b,f,g);G.quad(a,d,h,e);G.quad(h,g,f,e);if(bottom)G.quad(a,b,c,d);if(back)G.quad(b,a,e,f)}
+// blade sign that belongs to each fascia sign
+const BLADE={0:0,1:1,3:3,5:8,6:5,8:14,9:12,12:1,13:14,14:6,16:4,18:13,20:10,21:2,25:10,29:9,32:17,33:16,34:18,35:18,36:19,37:20,40:22,42:21,45:18,47:23};
 const mute=c=>{const r=c>>16&255,g=c>>8&255,b=c&255,l=r*.3+g*.5+b*.2,q=v=>Math.round(l+(v-l)*.62);return q(r)<<16|q(g)<<8|q(b)};
 const ROOFC=[0x9a968e,0xa8a399,0x87847d,0xb0aa9e],TILEC=[0xb0603e,0x9c4a30,0xa65238],METAL=[0x8aa0aa,0xa35a48,0x6a9079,0xaab0b2,0x7590ae,0xb7b2a6];
 
@@ -41,7 +43,7 @@ const u=c.update,d=c.dispose;c.update=function(dt,p){u.call(c,dt,p);if(c.ready)e
 function wall(o,F,s,style,y0=0,off=null){const{G,cells,sb,seed}=o;const k=off??cells.wall({...s.hdr,sb},s.cells||[]);G.bld(s.fl+Math.min(.998,seed),style+16*(k+1),F.l,s.st);G.quad(P(F,0,y0,0),P(F,F.l,y0,0),P(F,F.l,y0+s.H,0),P(F,0,y0+s.H,0),0,0,F.l,s.H);return k}
 const blank=(wall,layer,age,gh)=>({nG:1,nU:1,rows:1,flags:1,wall,wallL:layer,trim:wall,age,frame:0x888888,gh,ground:wall,groundL:layer});
 function flat(G,q,y,l,col,tile=3){let t;try{t=triangulate(q)}catch{return}tx(G,l,col,tile);for(const k of t)G.tri(q[k[0]],q[k[1]],q[k[2]],BASE+y,1,0)}
-function parapet(G,E,v,ph,wallC,wl,cap){const pw=.13;for(const F of E){if(F.l<.5)continue;tx(G,wl,wallC);G.quad(P(F,0,v,0),P(F,F.l,v,0),P(F,F.l,v+ph,0),P(F,0,v+ph,0));G.quad(P(F,F.l,v,-pw),P(F,0,v,-pw),P(F,0,v+ph,-pw),P(F,F.l,v+ph,-pw));tx(G,2,cap);if(F.d<40)sbox(G,F,-.02,F.l+.02,v+ph,v+ph+.07,-pw-.03,.05);else G.quad(P(F,0,v+ph,0),P(F,F.l,v+ph,0),P(F,F.l,v+ph,-pw),P(F,0,v+ph,-pw))}}
+function parapet(G,E,v,ph,wallC,wl,cap){const pw=.13;for(const F of E){if(F.l<.5)continue;tx(G,wl,wallC);G.quad(P(F,0,v,0),P(F,F.l,v,0),P(F,F.l,v+ph,0),P(F,0,v+ph,0));if(F.party)continue;G.quad(P(F,F.l,v,-pw),P(F,0,v,-pw),P(F,0,v+ph,-pw),P(F,F.l,v+ph,-pw));tx(G,2,cap);if(F.d<40)sbox(G,F,-.02,F.l+.02,v+ph,v+ph+.07,-pw-.03,.05);else G.quad(P(F,0,v+ph,0),P(F,F.l,v+ph,0),P(F,F.l,v+ph,-pw),P(F,0,v+ph,-pw))}}
 /** hip or gable roof over a quad footprint, ridge parallel to edge F */
 function pitched(G,p,y,F,rise,layer,col,hip,wallC,over=.45){const i=p.length===4?[0,1,2,3].reduce((b,k)=>{const f=frame(p[(k+1)%4],p[k]),d=1-(f.nx*F.nx+f.nz*F.nz);return d<b[1]?[k,d]:b},[0,9])[0]:0;const q=offset(p,-over,true),a=q[(i+1)%4],b=q[i],cc=q[(i+3)%4],d=q[(i+2)%4],mid=(u,v)=>[(u[0]+v[0])/2,(u[1]+v[1])/2];let m=mid(a,d),n=mid(b,cc);const dep=Math.hypot(d[0]-a[0],d[1]-a[1]),L=Math.hypot(b[0]-a[0],b[1]-a[1]),r=dep*rise,yy=BASE+y-.05;if(hip){const k=Math.min(.46,dep*.5/L);m=[m[0]+(n[0]-m[0])*k,m[1]+(n[1]-m[1])*k];n=[n[0]+(mid(a,d)[0]-n[0])*k,n[1]+(mid(a,d)[1]-n[1])*k]}
 const V=(s,h)=>[s[0],yy+h,s[1]],A1=V(a,0),B1=V(b,0),C1=V(cc,0),D1=V(d,0),M1=V(m,r),N1=V(n,r),sl=Math.hypot(dep/2,r);const face=(...v)=>{const e=[v[1][0]-v[0][0],v[1][1]-v[0][1],v[1][2]-v[0][2]],l=Math.hypot(...e)||1;tx(G,layer,col,2.6);const t=v.length===3?[v[0],v[1],v[2],v[2]]:v;const g=[v[2][0]-v[0][0],v[2][1]-v[0][1],v[2][2]-v[0][2]];let nn=[e[1]*g[2]-e[2]*g[1],e[2]*g[0]-e[0]*g[2],e[0]*g[1]-e[1]*g[0]];const nl=Math.hypot(...nn)||1;nn=nn.map(x=>x/nl);const uv=w=>[(w[0]-v[0][0])*e[0]/l+(w[2]-v[0][2])*e[2]/l,w[1]>yy+.1?sl:0];const s0=t.map(w=>G.v(w[0],w[1],w[2],...nn,...uv(w)));G.t(s0[0],s0[1],s0[2]);if(v.length===4)G.t(s0[0],s0[2],s0[3])};
@@ -66,23 +68,24 @@ let TF=null,top=null;if(setb){const dep=E[(E.indexOf(mf)+1)%4]?.l||9,bkD=Math.mi
 const a=P(mf,0,0,-setb),b=P(mf,L,0,-setb),e=P(mf,0,0,-bkD),f=P(mf,L,0,-bkD),k=wall(o,frame([e[0],e[2]],[a[0],a[2]]),{...side,fl:1,H:s.st},0,Hb);wall(o,frame([b[0],b[2]],[f[0],f[2]]),{...side,fl:1,H:s.st},0,Hb,k);wall(o,frame([f[0],f[2]],[e[0],e[2]]),{...side,fl:1,H:s.st},0,Hb,k);
 const y=Hb+s.st;tx(G,T.corr,pick(METAL,R),2.4);const o1=setb*(R()<.6?.75:.2);G.quad(P(TF,-.05,y+.03,o1),P(TF,L+.05,y+.03,o1),P(TF,L+.05,y+.5,-(bkD-setb)),P(TF,-.05,y+.5,-(bkD-setb)));tx(G,T.corr,0x9a9a96,2.4);G.quad(P(TF,L+.05,y,o1),P(TF,-.05,y,o1),P(TF,-.05,y+.47,-(bkD-setb)),P(TF,L+.05,y+.47,-(bkD-setb)))}
 else if(roofK==='flat'&&!pmh&&fl>=2&&R()<.62){const d0=-(3.5+R()*3.5),w1=L*(.45+R()*.2);tx(G,0,s.wall);sbox(G,mf,.15,w1,Hb,Hb+2.35,d0-2.9,d0,true,false);tx(G,T.corr,pick(METAL,R),2.4);sbox(G,mf,0,w1+.3,Hb+2.35,Hb+2.42,d0-3.1,d0+.5,true)}
-if(mf.d<30)o.kit.add({x:cx,z:cz,make:e=>houseKit(e,o,s,body,{setb,TF,top,Hb,roofK,main,L})});
+if(mf.d<30)o.kit.add({x:mf.x+mf.tx*L/2-mf.nx*3,z:mf.z+mf.tz*L/2-mf.nz*3,make:e=>houseKit(e,o,s,body,{setb,TF,top,Hb,roofK,main,L})});
 if(pmh&&zone!=='shop'&&mf.d>5.2&&mf.d<30){const y=Math.min(4,mf.d-3);const a=P(mf,0,0,y),b=P(mf,L,0,y);c.col.seg(a[0],a[2],b[0],b[2],'building')}}
 
 /** 3D units for all openings of a coded wall, read back from the cell store */
-function openings(e,o,F,s,y0,maxFl=99){const{cells,sb}=o,A=cells.a,off=F.off+7,L=F.l;for(let f=0;f<Math.min(s.fl,maxFl);f++){const g=f===0,n=g?s.hdr.nG:s.hdr.nU,bay=L/n,fh=g?s.gh:s.st,y=y0+(g?0:s.gh+(f-1)*s.st);for(let i=0;i<n;i++){const k=(off+(g?i:s.hdr.nG+((f-1)%s.hdr.rows)*n+i))*4,t=A[k];if(!t)continue;const q=opening(t,bay,fh),fl=A[k+2],sd=cellSeed(A[k+1],i,f,sb),u=(i+.5)*bay,col=g?s.hdr.ground:s.hdr.wall;
-e('o'+t,F,u-q.hw,y+q.y0,0,q.hw*2,q.y1-q.y0,q.dep,col,t===10||t===12?(s.shutter||s.hdr.frame):s.hdr.frame,s.hdr.trim,sd,t,fl>>2&1,bay,fh);
+function openings(e,o,F,s,y0,maxFl=99,ua=-1e9,ub=1e9){const{cells,sb}=o,A=cells.a,off=F.off+7,L=F.l;for(let f=0;f<Math.min(s.fl,maxFl);f++){const g=f===0,n=g?s.hdr.nG:s.hdr.nU,bay=L/n,fh=g?s.gh:s.st,y=y0+(g?0:s.gh+(f-1)*s.st);for(let i=0;i<n;i++){if((i+.5)*bay<ua||(i+.5)*bay>=ub)continue;const k=(off+(g?i:s.hdr.nG+((f-1)%s.hdr.rows)*n+i))*4,t=A[k];if(!t)continue;const q=opening(t,bay,fh),fl=A[k+2],sd=cellSeed(A[k+1],i,f,sb),u=(i+.5)*bay,col=g?s.hdr.ground:s.hdr.wall;
+e('o'+t,F,u-q.hw,y+q.y0,0,q.hw*2,q.y1-q.y0,q.dep,col,s.hdr.frame,s.hdr.trim,sd,t,OP[t][7]===1||OP[t][7]===7?A[k+3]:fl>>2&1,bay,fh);
 if(fl&CF.GRILLE&&!g)e('grille',F,u-q.hw-.02,y+q.y0,0,q.hw*2+.04,q.y1-q.y0,.05,0,s.hdr.rail||0x2b2d2f,0,sd);if(fl&CF.HOOD&&!g)e('box',F,u-q.hw-.18,y+q.y1+.12,0,q.hw*2+.36,.07,.42,s.hdr.trim,0,0,sd,0,0,0,.6);
 if(fl&CF.AC&&!g)e('ac',F,u+(fl&CF.ACR?1:-1)*Math.min(q.hw+.55,bay*.5-.5)-.41,y+.33,0,.82,.54,.34,0,0,0,sd)}}}
 
 function houseKit(e,o,s,body,k){const{mf:F,seed,sb,zone}=o,R=rng(99+Math.floor(seed*9e5)),{L,setb,Hb,main}=k,pmh=s.pmh,A=o.cells.a,room=Math.max(.5,Math.min(2.5,F.d-.8)),J=()=>Math.floor(R()*251);openings(e,o,F,body,0);for(const w of o.E)if(w.spec)openings(e,o,w,w.spec,0);if(k.TF)openings(e,o,k.TF,k.top,Hb);
 const bay=L/s.nG,sy=s.hdr.signY,sh=s.hdr.signH;
-for(let i=0;i<s.nG;i++){const c=(F.off+7+i)*4,id=A[c+3],u=(i+.5)*bay;if(id){const sd=cellSeed(A[c+1],i,0,sb),w=Math.min(bay-.12,sh*4.4);e('signH',F,u-w/2,sy,0,w,sh,pmh?.12:.14+R()*.16,0,0,0,sd,id-1,sd%4?1:0);
+for(let i=0;i<s.nG;i++){const c=(F.off+7+i)*4,id=A[c+3],u=(i+.5)*bay;if(id){const sd=cellSeed(A[c+1],i,0,sb),w=Math.min(bay-.12,sh*4.4);e('signH',F,u-w/2,sy,0,w,sh,pmh?.12:.14+R()*.16,0,0,0,sd,id-1,sd%4&&A[c]!==12?1:0);
 if(pmh){if(R()<.4)e('awF',F,u-bay/2+.1,sy-.02,.02,bay-.2,.32,Math.min(room,1.2),0,pick([0x7a2222,0x23483a,0x2a3f63,0x8a6a3a],R),0,J())}
 else{const a=R();if(a<.34)e('awC',F,.04,sy-.02,.02,L-.08,.3+R()*.3,Math.min(room,1.2+R()*1.2),0,pick(METAL,R),0,J());else if(a<.56)e('awF',F,.05,sy-.02,.02,L-.1,.4+R()*.25,Math.min(room,1.2+R()),0,pick([0xa32b26,0x24568f,0x2a7046,0xb06a20],R),0,J());else if(a<.66)e('awC',F,.04,sy+sh+.35,.02,L-.08,.3,Math.min(room,1.5),0,pick(METAL,R),0,J());
-if(R()<.5)e('tube',F,u-.6,sy-.10,.25,1.2,.035,.05,0,0,0,J())}}}
-if(s.shop&&s.fl>1&&R()<(pmh?.28:main?.46:.22)){const H=1.7+R()*1.0;e('signV',F,R()<.5?.18:L-.32,s.gh+.25+R()*.3,.28,.14,H,H/3,0,0,0,J(),Math.floor(pmh?16+R()*8:R()*16),R()<.8?1:0)}
-if(s.shop&&!pmh&&main&&s.fl>2&&R()<.13){const w=L-.3;e('signH',F,.15,s.gh+s.st*1+.1,s.bal?s.railD:0,w,w/4,.12,0,0,0,J(),Math.floor(R()*32),1)}
+if(R()<.5&&A[c]!==12&&!shutAtNight(sd,id))e('tube',F,u-.6,sy-.10,.25,1.2,.035,.05,0,0,0,J())}}}
+const shopId=A[(F.off+7)*4+3]-1,vs=BLADE[shopId]??(!pmh&&R()<.35?pick([11,7,15,12],R):-1);
+if(s.shop&&s.fl>1&&vs>=0&&R()<(pmh?.45:main?.70:.35)){const H=1.7+R()*1.0;e('signV',F,R()<.5?.18:L-.32,s.gh+.25+R()*.3,.28,.14,H,H/3,0,0,0,J(),vs,R()<.7&&A[(F.off+7)*4]!==12?1:0)}
+if(s.shop&&!pmh&&main&&s.fl>2&&R()<.13){const w=L-.3;e('signH',F,.15,s.gh+s.st*1+.1,s.bal?s.railD:0,w,w/4,.12,0,0,0,cellSeed(A[(F.off+7)*4+1],0,0,sb),Math.max(0,shopId),1)}
 if(s.shop&&!pmh&&R()<.4)e('poster',F,.06,1.2+R()*.7,.0,.8,.4,.02,0,0,0,J(),Math.floor(R()*10),0,0,.3);
 // balconies
 if(s.bal)for(let f=1;f<body.fl;f++){const y=s.gh+(f-1)*s.st,d=s.railD,cage=s.cage&&f<=2;e('b'+(cage?3:s.railT),F,.07,y,0,L-.14,cage?s.st-.22:1.02,d,s.wall,s.rail,s.trim,J(),0,0,0,.3+s.age*.5);
@@ -116,10 +119,11 @@ if(style===2&&h>14){tx(G,2,accent);for(const F of ex)if(D.fin==='v'){const n=Mat
 if(style===6)for(const F of ex){if(F.l<14)continue;const n=Math.max(2,Math.round(F.l/18));for(let i=0;i<n;i++){const k=B(),u=F.l*(i+.12)/n,w=F.l*.72/n,y0=D.gh+.6,y1=H-(k<.5?.6:st*.7);tx(G,k<.55?0:T.granite,k<.33?accent:k<.7?0xe9e7e1:0xb7b9b8,3);sbox(G,F,u,u+w,y0,y1,0,.35+k*.9)}
 tx(G,2,0xd9d9d6);sbox(G,F,0,F.l,D.gh-.25,D.gh+.1,0,F.front?3.2:.5)}
 if(lm?.vault&&p.length<30)vault(G,p,H,lm.accent);
-kit.add({x:mf.x+mf.tx*mf.l/2,z:mf.z+mf.tz*mf.l/2,make:e=>{const R=rng(77+Math.floor(seed*7e5)),J=()=>Math.floor(R()*251),A=o.cells.a;for(const[F,s,shops]of fronts){openings(e,o,F,s,0,24);if(style===5||!shops)continue;const bay=F.l/s.nG,sy=s.hdr.signY,sh=s.hdr.signH;
-for(let i=0;i<s.nG;i++){const c=(F.off+7+i)*4,id=A[c+3],u=(i+.5)*bay;if(id){const sd=cellSeed(A[c+1],i,0,sb),w=Math.min(bay-.12,sh*4.4);e('signH',F,u-w/2,sy,.0,w,sh,.14,0,0,0,sd,id-1,sd%4?1:0);if(style===1&&R()<.4)e('awF',F,u-bay*.44,sy-.02,.03,bay*.88,.34,1.3,0,pick([0x7a2222,0x23483a,0x2a3f63,0x8a6a3a],R),0,J());if(R()<.2)e('signV',F,u+bay*.5-.07,sy+.1,.2,.12,1.5,.5,0,0,0,J(),16+Math.floor(R()*8),1)}}
-if(style===1){e('box',F,0,sy+sh+.1,0,F.l,.2,1.5,D.trim,0,0,J(),0,0,0,.4);for(let i=0;i<=s.nG;i++)e('boxC',F,Math.max(0,Math.min(F.l-.5,i*bay-.25)),0,0,.5,sy+sh+.1,.42,D.ground,0,0,J(),0,0,5,.2)}
+for(const[F,s,shops]of fronts){const n=Math.ceil(F.l/28);for(let q=0;q<n;q++){const ua=q?F.l*q/n:-1,ub=q<n-1?F.l*(q+1)/n:1e9,um=F.l*(q+.5)/n;
+kit.add({x:F.x+F.tx*um,z:F.z+F.tz*um,make:e=>{const R=rng(77+Math.floor(seed*7e5)+q*131+Math.floor(F.l*10)),J=()=>Math.floor(R()*251),A=o.cells.a;{openings(e,o,F,s,0,24,ua,ub);if(style===5||!shops)return;const bay=F.l/s.nG,sy=s.hdr.signY,sh=s.hdr.signH;
+for(let i=0;i<s.nG;i++){if((i+.5)*bay<ua||(i+.5)*bay>=ub)continue;const c=(F.off+7+i)*4,id=A[c+3],u=(i+.5)*bay;if(id){const sd=cellSeed(A[c+1],i,0,sb),w=Math.min(bay-.12,sh*4.4);e('signH',F,u-w/2,sy,.0,w,sh,.14,0,0,0,sd,id-1,sd%4&&A[c]!==12?1:0);if(style===1&&R()<.4)e('awF',F,u-bay*.44,sy-.02,.03,bay*.88,.34,1.3,0,pick([0x7a2222,0x23483a,0x2a3f63,0x8a6a3a],R),0,J());if(R()<.2)e('signV',F,u+bay*.5-.07,sy+.1,.2,.12,1.5,.5,0,0,0,J(),16+Math.floor(R()*8),1)}}
+if(q&&style!==1)return;if(style===1){if(!q)e('box',F,0,sy+sh+.1,0,F.l,.2,1.5,D.trim,0,0,J(),0,0,0,.4);for(let i=0;i<=s.nG;i++)if(i*bay>=ua&&i*bay<ub)e('boxC',F,Math.max(0,Math.min(F.l-.5,i*bay-.25)),0,0,.5,sy+sh+.1,.42,D.ground,0,0,J(),0,0,5,.2)}
 else if(style===6&&F.l>16)for(let i=0;i<Math.min(4,Math.floor(F.l/16));i++){if(R()<.35)continue;const w=6+R()*5;e('signH',F,F.l*(i+.5)/Math.min(4,Math.floor(F.l/16))-w/2,Math.min(H-w/4-.6,D.gh+1+R()*(H-D.gh)*.5),1.3,w,w/4,.25,0,0,0,J(),32+Math.floor(R()*16),1)}
-else if(style===2)e('box',F,0,D.gh-.35,0,F.l,.25,2.2,0x8d9294,0,0,J(),0,0,0,.3)}}})}
+else if(style===2)e('box',F,0,D.gh-.35,0,F.l,.25,2.2,0x8d9294,0,0,J(),0,0,0,.3)}}})}}}
 /** low barrel roof over the bounding rectangle (halls, market) */
 function vault(G,p,y,col){let L=0,F=null;for(let i=0;i<p.length;i++){const f=frame(p[(i+1)%p.length],p[i]);if(f.l>L){L=f.l;F=f}}let a=1e9,b=-1e9,d0=1e9,d1=-1e9;for(const q of p){const u=(q[0]-F.x)*F.tx+(q[1]-F.z)*F.tz,d=(q[0]-F.x)*F.nx+(q[1]-F.z)*F.nz;a=Math.min(a,u);b=Math.max(b,u);d0=Math.min(d0,d);d1=Math.max(d1,d)}const n=12,r=Math.min(9,(d1-d0)*.16);tx(G,T.corr,0xc6cbce,2.4);for(let i=0;i<n;i++){const f=k=>[d1+1-(d1-d0+2)*k/n,y+Math.sin(Math.PI*k/n)*r+.4],[x0,h0]=f(i),[x1,h1]=f(i+1);G.quad(P(F,a-1,h0,x0),P(F,b+1,h0,x0),P(F,b+1,h1,x1),P(F,a-1,h1,x1));G.quad(P(F,b+1,h0-.3,x0),P(F,a-1,h0-.3,x0),P(F,a-1,h1-.3,x1),P(F,b+1,h1-.3,x1))}}

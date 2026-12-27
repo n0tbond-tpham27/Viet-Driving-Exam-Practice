@@ -490,9 +490,9 @@ export class Rules {
   _stopping(p, dt) {
     if (Math.abs(p.speed) > .15) { this.tm.still = 0; this.stopSaid = 0; return; }
     if (this.hold || this.sinceSpawn < 6 || this.crashAt) return;
-    const col = this.app ? this.appCol : null, stopD = this.app ? this.toStop : 99; let wait = false;
+    const col = this.app ? this.appCol : null, stopD = this.app ? this.toStop : Math.max(0, this._walk(1) - p.hl); // roundabout and side-road entries have no painted stop line let wait = false;
     for (const k of this.near) if ((k.a.kind === 'ped' && k.f > 0 && k.f < 12 && Math.abs(k.r) < 4) || (k.f > 0 && k.f < 25 && Math.abs(k.hf) < .7 && k.v > 1.5 && (this.inJ || stopD < 15))) { wait = true; break; }
-    if (wait || (this.leader && this.leadGap < 12) || col === 'red' || col === 'yellow' || (stopD < 12 && !col && (this.tm.still || 0) < 11) || this.t - this.emergT < 4 || this.J?.blocked || (this.express && p.signal === 'hazard' && this.lane.kind === 'shoulder')) { this.tm.still = Math.max(0, (this.tm.still || 0) - dt); return; }
+    if (wait || (this.leader && this.leadGap < 12) || col === 'red' || col === 'yellow' || (stopD < 12 && !col && (this.tm.still || 0) < 25 && p.engineOn) || this.t - this.emergT < 4 || this.J?.blocked || (this.express && p.signal === 'hazard' && this.lane.kind === 'shoulder')) { this.tm.still = Math.max(0, (this.tm.still || 0) - dt); return; }
     const s = this.tm.still = (this.tm.still || 0) + dt, parked = s > 60 || (!p.engineOn && !p.stalled && s > 4) || (p.handbrake && s > 20);
     if (s < (this.express ? 5 : this.inJ ? 8 : 12) || this.stopSaid >= (parked ? 2 : 1)) return;
     const q = this.stopProblem(parked, p); if (!q) return;

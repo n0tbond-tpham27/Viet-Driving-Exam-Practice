@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {GB,area2,clean,cumLen,at,hash2,inPoly,rng,polyLen} from './util.js';
 import {DET} from './textures.js';
+import {treeGeos,palmGeos,tuftGeo} from './trees.js';
 import {bake} from './pool.js';
 import {isRoadCode,S} from './ground.js';
 const W=[DET.white[0],DET.white[1]],DO={col:true};
@@ -31,12 +32,12 @@ g.color(0x151515);for(const[y,r]of[[6.95,.36],[6.35,.28]])for(let k=0;k<3;k++){c
 {const g=gb();g.color(0x6d5a44);g.tube([0,-.1,0],[0,3.4,0],.2,.13,7);g.tube([0,3.2,0],[.9,5,.5],.1,.04,5);g.tube([0,3.2,0],[-.8,5.2,.2],.1,.04,5);g.tube([0,3.2,0],[.1,5.4,-.8],.1,.04,5);g.fu=null;g.color(0xffffff);const R=rng(4);for(let i=0;i<34;i++){const a=R()*6.283,r=Math.sqrt(R())*2.4,y=4.2+R()*2.6*(1-r/4),s=1.9+R()*.9,q=R()*6.283,t=(R()-.5)*1.2,cx=Math.cos(a)*r,cz=Math.sin(a)*r,ux=Math.cos(q)*s/2,uz=Math.sin(q)*s/2,k0=g.nv;g.quad([cx-ux,y-s/2,cz-uz],[cx+ux,y-s/2,cz+uz],[cx+ux+uz*t,y+s/2,cz+uz-ux*t],[cx-ux+uz*t,y+s/2,cz-uz-ux*t],...DET.leaf);for(let k=k0;k<g.nv;k++){const nx=cx,ny=y-3.2,nz=cz,l=Math.hypot(nx,ny,nz);g.n[k*4]=nx/l*127;g.n[k*4+1]=ny/l*127;g.n[k*4+2]=nz/l*127}}o.tree=g}
 const r={};for(const k in o)r[k]=o[k].geometry();return r}
 
-const HEIGHTS={tree_dipterocarp:1.28,tree_tamarind:1.12,tree_palm_tall:1,tree_palm_date:1,tree_banana:1};
+const HEIGHTS={tree_dipterocarp:1.05,tree_tamarind:1,tree_palm_tall:1,tree_palm_date:1,tree_banana:1};
 export async function registerProps(c){const {pool,ctx,mats}=c,G=geos(),A=ctx.assets;let man={};try{man=await A?.manifest?.()||{}}catch{/* fallbacks below */}
 const own=(geo,mat=mats.det)=>[{geo,mat}];
 const load=async(id,opt)=>{if(!man[id])return null;try{return bake((await A.model(id)).scene,opt)}catch(e){console.warn('world: model',id,e.message);return null}};
 const both=async(id,opt)=>{const[a,b]=await Promise.all([load(id,opt),load(id+'_lod',opt)]);return[a,b]};
-const glow=mats.get('lamp_glow');
+const glow=mats.lamp;
 pool.type('lamp',{lods:[{parts:[{geo:G.lamp,mat:mats.det},{geo:G.lampGlow,mat:glow}],max:420}],back:120,shadow:1});
 pool.type('lampS',{lods:[{parts:[{geo:G.lampS,mat:mats.det},{geo:G.lampSGlow,mat:glow}],max:300}],back:90,shadow:1});
 pool.type('pole',{lods:[{parts:own(G.pole),max:45},{parts:own(G.poleFar),max:230,cast:false}],back:60,shadow:1});
@@ -44,12 +45,14 @@ const simple=(n,far,o={})=>pool.type(n,{lods:[{parts:own(G[n]),max:far}],back:30
 simple('cabinet',130);simple('hydrant',70,{layer:1});simple('planter',110);simple('pot',70,{layer:1});simple('shrub',150,{back:60,shadow:0});simple('flower',130,{back:60,shadow:0});simple('umbrella',130,{shadow:1,layer:0});simple('table',60,{layer:1});simple('board',60,{layer:1});
 const jobs=[];
 const paintable=parts=>{for(const p of parts||[])repaint(p.mat)};
-const withAsset=(n,id,far,near,o={},fb=n)=>jobs.push(both(id).then(([a,b])=>{if(o.repaint){paintable(a);paintable(b)}const lods=a&&b?[{parts:a,max:near},{parts:b,max:far}]:a?[{parts:a,max:far}]:[{parts:own(G[fb]),max:far}];pool.type(n,{lods,back:40,thin:true,shadow:0,...o})}));
+const withAsset=(n,id,far,near,o={},fb=n)=>jobs.push(both(id).then(([a,b])=>{if(o.repaint){paintable(a);paintable(b)}const lods=a&&b?[{parts:a,max:near,castNear:true},{parts:b,max:far}]:a?[{parts:a,max:far}]:[{parts:own(G[fb]),max:far}];pool.type(n,{lods,back:40,thin:true,shadow:0,...o})}));
 withAsset('stoolR','prop_stool_red',45,45,{layer:1,shadow:0},'stool');withAsset('stoolB','prop_stool_blue',45,45,{layer:1,shadow:0},'stool');withAsset('cart','prop_cart',70,70,{shadow:1});withAsset('bin','prop_bin',70,70,{layer:1});withAsset('moto0','prop_moto_parked',120,13,{repaint:true,shadow:2},'moto');withAsset('moto1','prop_scooter_parked',120,13,{repaint:true,shadow:2},'moto');withAsset('bench','prop_bench',70,70,{layer:1},'cabinet');withAsset('busstop','prop_bus_stop',220,220,{thin:false,shadow:1},'cabinet');withAsset('barrier','prop_barrier',120,120,{thin:false},'cabinet');
 c.treeTypes=[];
-for(const id of Object.keys(man).filter(k=>man[k].kind==='tree'&&!k.endsWith('_lod')))jobs.push(both(id).then(([a,b])=>{if(!a)return;for(const p of[...a,...(b||[])])windy(c,p.mat);const near=/banana|date/.test(id),heavy=man[id].tris>1500,leaf=p=>p.mat.alphaTest>0||(b||[]).length<2;pool.type(id,{lods:!b?[{parts:a,max:300,cast:true}]:near?[{parts:a,max:18,cast:true},{parts:b,max:140,cast:false}]:[{parts:a,max:heavy?28:70,cast:true},{parts:b,max:170,cast:leaf},{parts:b,max:380,cast:false}],back:110});c.treeTypes.push(id)}));
-await Promise.all(jobs);
-if(!c.treeTypes.length){windy(c,mats.det);pool.type('tree',{lods:[{parts:own(G.tree),max:420}],back:110,shadow:1});c.treeTypes.push('tree')}}
+for(const[id,g]of[['tree_dipterocarp',treeGeos('dau')],['tree_tamarind',treeGeos('me')],['tree_palm_tall',palmGeos(true)],['tree_palm_date',palmGeos(false)]]){const lf=mats.leaf;pool.type(id,{lods:[{parts:[{geo:g.bark,mat:mats.bark},{geo:g.leaf,mat:lf}],max:46,cast:true},{parts:[{geo:g.mid,mat:lf}],max:170,cast:true},{parts:[{geo:g.far,mat:lf}],max:480,cast:false}],back:110});c.treeTypes.push(id)}
+pool.type('tuft',{lods:[{parts:[{geo:tuftGeo('grass',2.5,1.15,3),mat:mats.leaf}],max:34},{parts:[{geo:tuftGeo('grass',3,1.1,1),mat:mats.leaf}],max:120}],back:30,thin:true,layer:1});
+pool.type('reed',{lods:[{parts:[{geo:tuftGeo('reed',1.5,2.3,3),mat:mats.leaf}],max:150}],back:40,thin:true});
+for(const id of Object.keys(man).filter(k=>man[k].kind==='tree'&&!k.endsWith('_lod')&&!c.treeTypes.includes(k)))jobs.push(both(id).then(([a,b])=>{if(!a)return;for(const p of[...a,...(b||[])])windy(c,p.mat);const near=/banana|date/.test(id),heavy=man[id].tris>1500,leaf=p=>p.mat.alphaTest>0||(b||[]).length<2;pool.type(id,{lods:!b?[{parts:a,max:300,cast:true}]:near?[{parts:a,max:18,cast:true},{parts:b,max:140,cast:false}]:[{parts:a,max:heavy?28:70,cast:true},{parts:b,max:170,cast:leaf},{parts:b,max:380,cast:false}],back:110});c.treeTypes.push(id)}));
+await Promise.all(jobs);}
 /** cheap instanced sway for foliage; keeps the global light-field patch */
 function windy(c,m){if(!m||m.userData.windy)return;m.userData.windy=true;if(m.transparent||m.alphaTest>0||m.alphaMode==='MASK'){m.transparent=false;m.alphaTest=m.alphaTest||.5;m.side=THREE.DoubleSide}const U=c.wind;m.onBeforeCompile=function(s){THREE.MeshStandardMaterial.prototype.onBeforeCompile.call(this,s);s.uniforms.uWind=U;s.vertexShader='uniform float uWind;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
@@ -81,11 +84,15 @@ for(const l of map.lamps||[]){if(c.laneOcc.has(l[0],l[1]))continue;const x=l[0],
 yield;
 // trees
 const tt=c.treeTypes,has=t=>tt.includes(t),street=['tree_dipterocarp','tree_tamarind'].filter(has),palms=['tree_palm_tall','tree_palm_date'].filter(has),park=[...street,...street,...palms,'tree_banana'].filter(has);
-const tree=(x,z,s,list)=>{const L=list.length?list:tt,t=L[Math.floor(R()*L.length)],k=s*(HEIGHTS[t]||1)*(.9+R()*.25);if(bad(x,z))return;pool.add(t,x,ras.get(x,z)===S.GRASS?Y-.02:Y,z,R()*6.283,k,k*(.92+R()*.2));col.circ(x,z,.28*k,'prop');occ.mark(x,z,.9)};
+const tree=(x,z,s,list)=>{const L=list.length?list:tt,t=L[Math.floor(R()*L.length)],k=s*(HEIGHTS[t]||1)*(.9+R()*.25);if(bad(x,z))return;pool.add(t,x,ras.get(x,z)===S.GRASS?Y-.02:Y,z,R()*6.283,k,k*(.92+R()*.2),[.84+R()*.26,.90+R()*.16,.80+R()*.22]);col.circ(x,z,.28*k,'prop');occ.mark(x,z,.9)};
 for(const t of map.trees||[]){const v=ras.get(t[0],t[1]),z=hash2(Math.floor(t[0]/140),Math.floor(t[1]/140));const list=v===S.GRASS?park:v===S.MEDIAN?(z<.5&&palms.length?palms:street):z<.12&&palms.length?palms:z<.62?street.slice(0,1):street;tree(t[0],t[1],Math.min(1.7,Math.max(.5,t[2]||1)),list);if(++n%400===0)yield}
 for(const k of map.parks||[]){const p=clean(k.poly);if(p.length<3)continue;const A=Math.abs(area2(p));let have=0;for(const t of map.trees||[])if(inPoly(p,t[0],t[1]))have++;let need=Math.min(500,A/110-have);if(need<=0)continue;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}for(let i=0;i<need*4&&need>0;i++){const x=x0+R()*(x1-x0),z=z0+R()*(z1-z0);if(ras.get(x,z)!==S.GRASS||!inPoly(p,x,z)||!occ.free(x,z,2))continue;need--;if(R()<.7)tree(x,z,.8+R()*.6,park);else pool.add(R()<.5?'shrub':'flower',x,Y,z,R()*6,1.2)}yield}
 // overgrown open land
-if(c.vegN){const b=map.bounds,[nx,nz]=c.vegN,wild=['tree_tamarind','tree_banana','tree_dipterocarp','tree_palm_tall'].filter(has);for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=b[0]+(i+R())*8,z=b[1]+(j+R())*8;if(ras.get(x,z)!==0||!c.veg(x,z))continue;const u=R();if(u<.1&&occ.free(x,z,2))tree(x,z,.6+R()*.6,wild);else if(u<.42)pool.add('shrub',x,Y-.03,z,R()*6,1+R()*1.3)}if(j%30===0)yield}}
+if(c.vegN){const b=map.bounds,[nx,nz]=c.vegN,wild=['tree_tamarind','tree_banana','tree_dipterocarp','tree_palm_tall'].filter(has);for(let j=0;j<nz;j++){for(let i=0;i<nx;i++){const x=b[0]+(i+R())*8,z=b[1]+(j+R())*8;if(ras.get(x,z)!==0||!c.veg(x,z))continue;const u=R();if(u<.1&&occ.free(x,z,2))tree(x,z,.6+R()*.6,wild);else if(u<.24)pool.add('shrub',x,Y-.03,z,R()*6,1+R()*1.3);
+let near=99;for(let a=0;a<8&&near>16;a++)for(let q=8;q<near&&q<56;q+=8)if(isRoadCode(ras.get(x+Math.cos(a*.785)*q,z+Math.sin(a*.785)*q))){near=q;break}
+if(near<56){const m=near<18?4:near<34?2:1;for(let k=0;k<m;k++){const tx=x+(R()-.5)*8,tz=z+(R()-.5)*8;if(ras.get(tx,tz)===0&&c.veg(tx,tz)&&!bad(tx,tz))pool.add('tuft',tx,Y-.02,tz,R()*6.28,.7+R()*.7,.6+R()*.9,[.8+R()*.35,.85+R()*.25,.75+R()*.2])}}}if(j%30===0)yield}}
+// reeds along the canals
+for(const k of map.water||[]){const p=clean(k.poly);for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let d=R()*2;d<l;d+=1.3+R()*2.6){const x=a[0]+(b[0]-a[0])*d/l+(R()-.5)*1.4,z=a[1]+(b[1]-a[1])*d/l+(R()-.5)*1.4,v=ras.get(x,z);if(isRoadCode(v)||v===S.BLD||v===S.SIDEWALK||c.laneOcc.has(x,z))continue;pool.add('reed',x,v===S.WATER?-.55:Y-.05,z,R()*6.28,.8+R()*.6,.7+R()*.7)}}}yield;
 // bus stops at their mapped positions
 for(const b of map.pois||[]){if(b.kind!=='bus_stop')continue;let best=null,bd=26;for(const r of map.roads){const p=r.pts;for(let i=1;i<p.length;i++){const ax=p[i-1][0],az=p[i-1][1],dx=p[i][0]-ax,dz=p[i][1]-az,l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((b.x-ax)*dx+(b.z-az)*dz)/l2)),x=ax+dx*t,z=az+dz*t,d=Math.hypot(b.x-x,b.z-z)-r.width/2;if(d<bd){bd=d;const l=Math.sqrt(l2),sd=(b.x-x)*-dz+(b.z-z)*dx>=0?1:-1;best={r,x,z,rx:-dz/l*sd,rz:dx/l*sd,sd}}}}
 if(!best)continue;const sw=(best.r.sidewalk||[2,2])[best.sd>0?1:0],off=best.r.width/2+Math.max(1.3,sw-1),x=best.x+best.rx*off,z=best.z+best.rz*off;if(bad(x,z)||c.busStops.some(q=>Math.hypot(q.x-x,q.z-z)<15))continue;const yaw=Math.atan2(best.rx,best.rz);pool.add('busstop',x,Y,z,yaw);occ.mark(x,z,2.4);c.busStops.push({x,z,yaw,road:best.r.id,name:b.name});const tx=best.rz*2,tz=-best.rx*2,bx=best.rx*.6,bz=best.rz*.6;col.seg(x-tx+bx,z-tz+bz,x+tx+bx,z+tz+bz,'prop')}yield;
@@ -98,7 +105,7 @@ const Pt=(d,off,sd)=>{at(p,s,d,o);const rx=-o.dz*sd,rz=o.dx*sd;return[o.x+rx*(h+
 if(r.width<17&&!r.divided&&!/trunk|primary|link/.test(r.cls)){const sd=hash2(p[0][0],p[0][1])<.5?1:-1,off=Math.min(.45,(sd>0?sw[1]:sw[0])*.5),line=[];const sp=alley?26:32;for(let d=Math.min(8,L/3);d<L-4;d+=sp){let q=Pt(d,off,sd);if(!occ.free(q[0],q[1],.3))q=Pt(d+2.4,off,sd);if(isRoadCode(ras.get(q[0],q[1])))continue;pool.add('pole',q[0],ground(q[0],q[1]),q[1],q[2]);col.circ(q[0],q[1],.17,'prop');occ.mark(q[0],q[1],.6);line.push(q)}cables(c,line,R,alley);
 // drops to houses opposite
 for(const q of line)if(R()<.8){const fx=-Math.sin(q[2]),fz=-Math.cos(q[2]),k=h*2+(sd>0?sw[0]:sw[1])+off;const e=[q[0]+fx*k+fz*(R()-.5)*8,q[1]+fz*k-fx*(R()-.5)*8];for(let i=0;i<2;i++)cable(c,[q[0],6.6-i*.4,q[1]],[e[0]+R(),4.6+R()*1.6,e[1]+R()],.5+R()*.5,.011,4)}}
-for(const sd of[-1,1]){const w=sd>0?sw[1]:sw[0];if(w<1.3)continue;const wall=w-.95;let d=7+R()*6;while(d<L-8){let u=R();{const q=Pt(d,wall,sd);if(!behind(q)){if(u<.66){// open land: hedge along the back of the pavement
+for(const sd of[-1,1]){const w=sd>0?sw[1]:sw[0];if(w<1.3)continue;const wall=w-.95;let d=7+R()*6;const site=/primary|secondary|tertiary|trunk/.test(r.cls)&&L>50&&hash2(p[0][0]+sd,p[0][1])<.6;let hoard=site?24+R()*90:0;while(d<L-8){let u=R();{const q=Pt(d,wall,sd);if(!behind(q)){if(hoard>0){const n=hoarding(c,Pt(d,w+.7,sd),Pt(Math.min(L-7,d+8.8),w+.7,sd),bad,R);d+=8.8;hoard=n?hoard-8.8:0;continue}if(site&&R()<.05)hoard=20+R()*60;if(u<.66){// open land: hedge along the back of the pavement
 if(u<.45){const m=4+Math.floor(R()*14),ty=R()<.75?'shrub':'flower';for(let k=0;k<m&&d<L-6;k++,d+=.95){const e=Pt(d,w+.5,sd);if(!bad(e[0],e[1])&&ras.get(e[0],e[1])!==S.SIDEWALK&&occ.free(e[0],e[1],.2))pool.add(ty,e[0],Y,e[1],R()*6,.9+R()*.4)}}d+=6+R()*14;continue}}}
 if(u<.52){// a row of parked motorbikes, noses to the wall
 let k=2+Math.floor(R()*(w>3?9:5));while(k-->0&&d<L-7){const q=w>2.2?Pt(d,Math.max(1.2,w-1.25),sd):Pt(d,w-.5,sd);if(occ.free(q[0],q[1],.35)&&!bad(q[0],q[1])){const yaw=w>2.2?q[2]+Math.PI+.35*(hash2(d,sd)-.3)+(R()-.5)*.14:q[2]+Math.PI/2;pool.add(R()<.55?'moto0':'moto1',q[0],Y,q[1],yaw,1,1,TINT[Math.floor(R()*TINT.length)]);col.circ(q[0],q[1],.42,'moto');occ.mark(q[0],q[1],.4)}d+=w>2.2?.72+R()*.12:2.05}d+=2+R()*5}
@@ -109,6 +116,13 @@ else if(u<.93&&w>3.2){const q=Pt(d,w*.55,sd);if(occ.free(q[0],q[1],1)){pool.add(
 if(w>2.4&&r.width>=12&&L>110){const q=Pt(L*.55,w-.95,sd);let ok=true;for(const f of[-1.8,0,1.8]){const z=Pt(L*.55+f,w-.95,sd);if(!occ.free(z[0],z[1],.4))ok=false}if(ok&&R()<.6){pool.add('busstop',q[0],Y,q[1],q[2]);const a=Pt(L*.55-2,w-.5,sd),b=Pt(L*.55+2,w-.5,sd);col.seg(a[0],a[1],b[0],b[1],'prop');c.busStops.push({x:q[0],z:q[1],yaw:q[2],road:r.id})}}}
 if(++n%12===0)yield}
 }
+// construction-site hoarding: corrugated sheets with a printed panel now and then
+const SHEET=[0x4d7f9c,0x57866a,0x8d9698];
+function hoarding(c,a,b,bad,R){const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(l<3)return false;for(const t of[0,.25,.5,.75,1]){const x=a[0]+dx*t,z=a[1]+dz*t;if(bad(x,z)||c.ras.get(x,z)!==S.NONE)return false}
+const G=c.d.get((a[0]+b[0])/2,(a[1]+b[1])/2,'det',DO),art=R()<.3,n=art?1:Math.round(l/2.9),h=2.25;G.fu=null;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,A=[a[0]+dx*t0,.13,a[1]+dz*t0],B=[a[0]+dx*t1,.13,a[1]+dz*t1];
+// text must read from the road: a→b runs left→right only on one side
+const u=(-Math.sin(a[2])*dz+Math.cos(a[2])*dx)>0,[P,Q]=u?[B,A]:[A,B];G.color(art?0xffffff:SHEET[Math.floor(hash2(Math.round(a[0]/60),Math.round(a[1]/60))*3)]);G.quad(P,Q,[Q[0],h,Q[2]],[P[0],h,P[2]],...(art?DET.hoard:DET.corr))}
+G.fu=W;G.color(0x7d7f7c);const yaw=Math.atan2(-dx,-dz);G.box((a[0]+b[0])/2,(a[1]+b[1])/2,h-.03,h+.05,.035,l/2,yaw,true);for(let i=0;i<=3;i++)G.box(a[0]+dx*i/3,a[1]+dz*i/3,.1,h,.03,.03,yaw);G.fu=null;c.col.seg(a[0],a[1],b[0],b[1],'prop');return true}
 function railing(c,m){const s=cumLen(m),L=s[s.length-1],o={},q={};for(let d=0;d<L-.4;d+=2){const e=Math.min(L,d+2);at(m,s,d,o);at(m,s,e,q);if(c.laneOcc.has((o.x+q.x)/2,(o.z+q.z)/2))continue;const G=c.d.get(o.x,o.z,'det',DO);G.color(0xdfe3e4);G.quad([o.x,.15,o.z],[q.x,.15,q.z],[q.x,1.05,q.z],[o.x,1.05,o.z],...DET.rail0);G.fu=W;const yaw=Math.atan2(-o.dx,-o.dz);G.color(0x3d6fa5);G.box((o.x+q.x)/2,(o.z+q.z)/2,1.02,1.1,.035,(e-d)/2,yaw,true);G.color(0xe8e8e4);G.box(o.x,o.z,.15,1.18,.045,.045,yaw);G.fu=null;c.col.seg(o.x,o.z,q.x,q.z,'prop')}}
 function cable(c,a,b,sag,r,n=6){const G=c.d.get((a[0]+b[0])/2,(a[2]+b[2])/2,'cable',DO);G.color(0x121214);G.fu=W;const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz)||1,rx=-dz/l,rz=dx/l,k=G.nv;for(let i=0;i<=n;i++){const t=i/n,x=a[0]+dx*t,y=a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),z=a[2]+dz*t;G.v(x,y+r,z,0,1,0,0,0);G.v(x+rx*r*.87,y-r*.5,z+rz*r*.87,rx,-.3,rz,0,0);G.v(x-rx*r*.87,y-r*.5,z-rz*r*.87,-rx,-.3,-rz,0,0);if(i)for(let e=0;e<3;e++){const p=k+(i-1)*3+e,q=k+(i-1)*3+(e+1)%3;G.t(p,q,p+3);G.t(q,q+3,p+3)}}}
 function cables(c,l,R,alley){for(let i=1;i<l.length;i++){const a=l[i-1],b=l[i];if(Math.hypot(a[0]-b[0],a[1]-b[1])>48)continue;const ax=Math.cos(a[2]),az=-Math.sin(a[2]);

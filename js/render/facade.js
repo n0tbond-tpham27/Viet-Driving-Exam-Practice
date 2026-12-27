@@ -22,6 +22,12 @@ export const OP = [null,
   /*15 arcade opening    */[99, .44, 3.0, 0, 2.2, 3, .8, 7], /*16 blind panel      */[99, .47, 2.6, .4, .05, 0, 0, 4]];
 /** per-cell seed 0..250, identical to the shader's (integers only) */
 export const cellSeed = (s, cx, fy, sb) => (s * 7 + cx * 37 + fy * 101 + sb * 13) % 251;
+/** trade behind each fascia sign (index = atlas sign 0..47): 1 grocery 2 eatery 3 office/clinic/school 4 café 5 phones/gold/optics 6 pharmacy 7 clothes 8 workshop 9 salon 10 florist 11 lounge/gym */
+export const TRADE = [2,4,1,6,8,2,9,2, 2,5,7,8,4,2,3,3, 11,8,5,7,2,3,5,2, 10,2,8,1,1,2,8,8, 2,9,4,4,3,4,3,3, 3,1,9,1,6,4,3,11];
+/** share of each trade that is shut at night */
+export const SHUT_AT_NIGHT = [0, .15, .05, .60, .10, .25, .15, .35, .55, .30, .50, 0];
+/** same rule as fxShut() in the shader; sd = cellSeed 0..250, id = sign index + 1 */
+export const shutAtNight = (sd, id) => id > 0 && (sd * 73 % 251) < 251 * SHUT_AT_NIGHT[TRADE[id - 1]];
 /** opening rectangle inside a cell: {hw, y0, y1, dep}; same arithmetic as fxDim() below */
 export function opening(type, bay, st) { const o = OP[type]; const hw = o[0] > 9 ? bay * o[1] : Math.min(o[0] * .5, bay * (o[1] > .5 ? o[1] * .5 : o[1])), top = type >= 10 && type !== 14 && type !== 16 ? Math.min(o[2], st - 1.08) : Math.min(o[3] + o[2], st - .26); return { hw, y0: o[3], y1: top, dep: o[4] }; }
 export const HDR = 7;   // header texels per wall
@@ -61,6 +67,9 @@ uniform highp sampler2D uCells; uniform sampler2DArray uFacC, uFacN; uniform sam
 vec3 fxAlb, fxEmit, fxN; float fxRough, fxMetal, fxAO, fxRib; vec2 gX, gY;
 ${arr('OT', o => o.slice(0, 4))}
 ${arr('OU', o => o.slice(4, 8))}
+const int TR[48]=int[48](${TRADE.join(',')}); const float SN[12]=float[12](${SHUT_AT_NIGHT.map(v => v.toFixed(2)).join(',')});
+int fxTrade(float id){ return id>.5?TR[int(clamp(id-.5,0.,47.))]:3; }
+bool fxShut(float s, float id){ return uNight>.6&&id>.5&&mod(floor(s*251.+.5)*73.,251.)<251.*SN[fxTrade(id)]; }
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }
 float h21(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float fxIGN(){ return fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); }
@@ -88,29 +97,54 @@ float fxNear(vec3 wp){ return uKit.w<1.||!fxMain()?0.:1.-smoothstep(uKit.w*.84,u
 float fxFar(vec3 wp){ return uKitF<1.||!fxMain()?0.:1.-smoothstep(uKitF*.86,uKitF,distance(wp,uKit.xyz)); }
 // opening of type t in a cell bay x st → half width, y0, y1, recess
 vec4 fxDim(int t, float bay, float st){ vec4 o=OT[t]; float hw=o.x>9.5?bay*o.y:min(o.x*.5,bay*(o.y>.5?o.y*.5:o.y)); if(o.x==9.) hw=min(4.5,bay*o.y); float top=(t>=10&&t!=14&&t!=16)?min(o.z,st-1.08):min(o.w+o.z,st-.26); return vec4(hw,o.w,top,OU[t].x); }
-// ray/box room. q on the opening (x centred, y above the floor), d into the wall. theme: 0 home/office 1 shelves 2 eatery 3 showroom. rgb = radiance-ish colour
-vec3 fxRoom(vec2 p, vec3 d, vec3 sz, float s, int theme, float far){
-  vec3 q=vec3(p.x+sz.x*.5,p.y,0.); vec3 id=1./(d+vec3(1e-4)); vec3 t=(step(0.,d)*sz-q)*id; float m=min(t.x,min(t.y,t.z)); vec3 h=clamp(q+d*m,vec3(0.),sz);
-  vec3 wall=theme==0?mix(vec3(.74,.70,.62),pal(fract(s*7.3)),.45):theme==2?vec3(.66,.70,.62):vec3(.78,.77,.73), c; float z=h.z/sz.z;
-  bool back=m==t.z, vert=m!=t.y; float u=back?h.x:h.z+s*3.;
-  if(!vert) c=d.y<0.?mix(vec3(.45,.41,.36),vec3(.62,.60,.56),step(.5,fract(floor(h.x/.6)*.5+floor(h.z/.6)*.5)))*.8:vec3(.72)+(theme==0?.4:2.2)*step(abs(fract(h.z/1.8)-.5),.05)*step(abs(h.x-sz.x*.5),.6);
-  else {
-    c=wall*(back?1.:.82);
-    if(theme==1&&h.y<2.15){ float sh=h.y/.36, row=floor(sh), fy=fract(sh); float grp=h21(vec2(floor(u/.42),row)+floor(s*99.)), it=h21(vec2(floor(u/.085),row)+s*31.); vec3 pc=mix(vivid(grp),vec3(.62,.57,.48),.35+.3*it)*(.65+.5*it);
-      c=mix(vec3(.13,.11,.09),pc,step(fy,.45+.38*grp+.12*it)*step(.1,fract(u/.085))); c=mix(c,vec3(.55,.52,.48),step(.93,fy)); c*=.55+.45*fy; }
-    else if(theme==2){ if(h.y<1.35) c=vec3(.74,.76,.74)*(.9+.1*step(.05,fract(u/.3))*step(.05,fract(h.y/.3))); vec2 b=vec2(u-1.2,h.y-1.95); if(back&&abs(b.x)<.7&&abs(b.y)<.38) c=mix(vec3(.75,.65,.35),vivid(s),step(.12,b.y)); if(h.y<.78) c=mix(c,vec3(.34,.07,.05),step(.45,fract(u/1.1))*.85); }
-    else if(theme==3){ c=mix(c,vivid(fract(s*3.7)),back?step(abs(h.y-1.6),.5)*step(abs(h.x-sz.x*.5),sz.x*.28)*.75:0.); if(h.y<1.) c=mix(c,vec3(.32,.31,.30),step(.3,fract(u/1.7))); }
-    else if(h.y<1.0) c*=1.-.5*step(.3,fract(u*.55+s*5.));
+// ray/box room behind an opening. p on the opening (x centred, y above the floor), d into the wall
+vec3 fxHit(vec2 p, vec3 d, vec3 sz, out int face){ vec3 q=vec3(p.x+sz.x*.5,p.y,0.), t=(step(0.,d)*sz-q)/(d+vec3(1e-4)); float m=min(t.x,min(t.y,t.z)); face=m==t.z?0:m==t.y?2:1; return clamp(q+d*m,vec3(0.),sz); }
+vec3 fxRoom(vec2 p, vec3 d, vec3 sz, float s, float far){ int f; vec3 h=fxHit(p,d,sz,f), wall=mix(vec3(.74,.70,.62),pal(fract(s*7.3)),.45), c; float z=h.z/sz.z, u=f==0?h.x:h.z+s*3.;
+  if(f==2) c=d.y<0.?vec3(.42,.38,.33):vec3(.72)+.4*step(length((h.xz-sz.xz*.5)/vec2(.5,.3)),1.); else { c=wall*(f==0?1.:.82); if(h.y<1.) c*=1.-.5*step(.3,fract(u*.55+s*5.)); }
+  return mix(c,wall*.6,far)*(1.08-.62*z); }
+float rc2(vec2 p, vec2 a, vec2 b){ vec2 q=step(a,p)*step(p,b); return q.x*q.y; }
+// shop interior by trade: walls + two furniture planes that slide against each other. a = brightness of the shop's own lighting
+vec4 fxShop(vec2 p, vec3 d, vec3 sz, float s, int th, float far){
+  int f; vec3 h=fxHit(p,d,sz,f); bool bk=f==0; float z=h.z/sz.z, u=bk?h.x:h.z+1.3, y=h.y, s2=fract(s*17.3), lum=.85; vec3 wall=vec3(.76,.75,.71), flo=mix(vec3(.50,.47,.42),vec3(.64,.62,.58),step(.5,fract((floor(h.x/.6)+floor(h.z/.6))*.5))), c;
+  if(th==2) wall=mix(vec3(.62,.70,.62),vec3(.74,.68,.52),s2),lum=.70; else if(th==4){ wall=mix(vec3(.30,.20,.13),vec3(.52,.42,.31),s2); flo=vec3(.26,.18,.12); lum=.55; } else if(th==8){ wall=vec3(.42,.43,.41)*(.7+.5*texture2D(uNoise,vec2(u,y)*.2).r); flo=vec3(.20,.19,.18); lum=.5; } else if(th==11){ wall=vec3(.10,.07,.14); flo=vec3(.07); lum=.55; } else if(th==9) wall=mix(vec3(.80,.72,.70),vec3(.66,.72,.74),s2); else if(th==5||th==6){ wall=vec3(.84,.86,.87); lum=1.05; }
+  if(f==2){ c=d.y<0.?flo:vec3(.66)*(wall+.25)+(th==4||th==11?0.:2.)*step(abs(fract(h.z/1.8+.2)-.5),.045)*step(abs(h.x-sz.x*.5),.6); }
+  else { c=wall*(bk?1.:.84);
+    if(th==1){ if(y<2.1){ if(bk&&h.x<sz.x*(.35+.3*s2)){ float dx=fract(h.x/.7); c=y>1.85?vec3(.10,.30,.62):mix(vec3(.55,.66,.70),vivid(h21(floor(vec2(h.x/.09,y/.3))+s*31.)),.65*step(fract(y/.3),.72))*1.25; c*=.35+.65*step(.05,dx); }  // drinks fridge
+      else { float row=floor(y/.36), fy=fract(y/.36), g=h21(vec2(floor(u/.5),row)+floor(s*99.)), i=h21(vec2(floor(u/.11),row)+s*31.); vec3 pc=mix(vivid(g),vec3(.66,.61,.50),.30+.35*i)*(.7+.4*i); c=mix(vec3(.12,.10,.09),pc,step(fy,.40+.42*g+.1*i)*step(.08,fract(u/.11))); c=mix(c,vec3(.55,.52,.48),step(.93,fy))*(.55+.45*fy); } } }
+    else if(th==2){ if(y<1.35) c=vec3(.76,.78,.75)*(.88+.12*step(.05,fract(u/.3))*step(.05,fract(y/.3))); if(bk){ vec2 b=vec2(h.x-sz.x*.5,y-1.95); if(abs(b.x)<.95&&abs(b.y)<.36) c=b.y>.14?vec3(.62,.08,.05):mix(vec3(.80,.72,.45),vec3(.25,.12,.08),step(.55,fract(b.y/.10))*step(abs(b.x),.8)); } }
+    else if(th==4){ c*=.85+.25*step(.06,fract(u/.22)); if(bk){ vec2 b=vec2(h.x-sz.x*.5,y-1.9); if(abs(b.x)<sz.x*.3&&abs(b.y)<.42) c=mix(vec3(.05,.06,.05),vec3(.75,.72,.60),step(.6,fract(b.y/.13))*step(abs(b.x),sz.x*.24)*step(.25,h21(floor(vec2(b.x/.12,b.y/.13))))); if(y<1.1) c=vec3(.36,.24,.15); } }
+    else if(th==5){ if(y>.9&&y<2.3){ vec2 g=vec2(u/.55,(y-.9)/.7), q=fract(g); float i=h21(floor(g)+s*9.); c=mix(vec3(.92),i<.4?vec3(.08,.28,.66):i<.6?vec3(.75,.12,.08):vec3(.86,.88,.90),.8); c*=.3+.7*step(.05,q.x)*step(.05,q.y); c=mix(c,vec3(.04),rc2(q,vec2(.36,.22),vec2(.62,.78))*step(.35,i)); } }
+    else if(th==6){ if(y<2.3){ float row=floor(y/.28), i=h21(vec2(floor(u/.10),row)+s*31.), hh=fract(y/.28); c=y<.84?vec3(.80,.82,.80)*(.75+.25*step(.05,fract(u/.4))*step(.07,hh)):mix(vec3(.55,.58,.57),mix(vec3(.88),i<.3?vec3(.15,.50,.32):i<.55?vec3(.20,.42,.70):vec3(.80,.55,.50),.42),step(hh,.45+.4*i)*step(.10,fract(u/.10))); } }
+    else if(th==7){ if(y>.6&&y<1.9){ float i=h21(vec2(floor(u/.13),7.)+s*13.); c=mix(c*.6,mix(vivid(i),vec3(.70,.66,.62),.5)*(.6+.4*sin(u*48.)*.5+.2),step(1.9-(.6+.6*i),y)); } c=mix(c,vec3(.3),step(abs(y-1.93),.02)); }
+    else if(th==8){ vec2 q=vec2(fract(u/.62)-.5,(y-1.95)/.62); float r=length(q); if(r<.46) c=vec3(.03)+.05*step(.34,r); if(r<.22) c=wall*.55; if(y>.8&&y<1.5&&bk) c=mix(c,vec3(.55,.56,.55),step(.45,h21(floor(vec2(u/.09,y/.16))+s*5.))*.55); if(y<.8) c=mix(c,vec3(.45,.06,.04),step(.4,fract(u/1.6+s2))); }
+    else if(th==9){ vec2 q=vec2(fract(u/1.15)-.5,(y-1.35)/1.15); float m=step(abs(q.x),.27)*step(abs(q.y),.5), e=step(abs(q.x),.31)*step(abs(q.y),.54); c=mix(c,vec3(1.6,1.45,1.2),e); c=mix(c,vec3(.42,.48,.52)+.15*q.y,m); if(y<.78) c=mix(c,vec3(.22,.16,.13),step(abs(q.x),.4)*step(.68,y)); }
+    else if(th==10){ if(y<1.7) c=mix(vec3(.10,.22,.07),mix(vivid(h21(floor(vec2(u/.13,y/.13))+s*7.)),vec3(.85,.55,.65),.45),step(.45,h21(floor(vec2(u/.13,y/.13))+s*3.)))*(.6+.4*fract(y/.55)); }
+    else if(th==11){ float ne=smoothstep(.05,.0,abs(y-2.2))+smoothstep(.05,.0,abs(y-.4)); c+=mix(vec3(1.6,.2,1.3),vec3(.2,.9,1.6),step(.5,s2))*ne; if(bk&&rc2(h.xy,vec2(sz.x*.3,1.),vec2(sz.x*.7,1.9))>.5) c=vec3(.25,.45,.8)*(.6+.6*h21(floor(h.xy*6.)+s)); }
+    else { if(bk&&abs(y-1.7)<.32&&abs(h.x-sz.x*.5)<sz.x*.22) c=mix(vivid(s2),vec3(.9),step(abs(y-1.7),.07)); if(y<.1) c*=.6; }
   }
-  c=mix(c,wall*.6,far); return c*(1.08-.62*z)*(theme==0?1.:mix(.75,1.,smoothstep(0.,2.4,h.y)));
-}
+  c*=1.05-.68*z; if(far>.6) return vec4(mix(c,wall*.6,far*.7),lum);
+  // furniture planes, far one first
+  for(int k=1;k>=0;k--){ float zp=k==1?3.0:1.35; if(d.z<.05) break; vec3 g=vec3(p.x+sz.x*.5,p.y,0.)+d*(zp/d.z); if(g.x<0.||g.x>sz.x||g.y<0.||g.y>2.6) continue; float e=h11(s*53.+float(k)), v=g.y, m=0.; vec3 o=vec3(.5); float P=1.55, x=fract(g.x/P+e*.7)*P-.775, sh=.62+.38*smoothstep(0.,.8,v);
+    if(th==2){ vec3 pl=e<.45?vec3(.62,.05,.04):e<.75?vec3(.05,.16,.48):vec3(.10,.36,.20); if(k==0&&g.x<1.25&&s2<.6){ if(v<1.5&&g.x>.12){ m=1.; o=v<.92?vec3(.58,.60,.61)*(.8+.3*step(.5,fract(g.x/.4))):v<1.42?mix(vec3(.55,.60,.60),vec3(.62,.36,.18),step(.45,h21(floor(vec2(g.x/.12,v/.14)))) ):vec3(.60,.08,.05); } }
+      else { m=rc2(vec2(abs(x),v),vec2(0.,.68),vec2(.45,.73)); o=vec3(.70,.71,.72); float leg=rc2(vec2(abs(x),v),vec2(.36,0.),vec2(.40,.68)); if(leg>.5){ m=1.; o=vec3(.35); } float st=rc2(vec2(abs(abs(x)-.60),v),vec2(0.),vec2(.10+.05*(1.-v/.44),.44)); if(st>.5){ m=1.; o=pl; } } }
+    else if(th==4){ if(rc2(vec2(abs(x),v),vec2(0.,.66),vec2(.32,.71))+rc2(vec2(abs(x),v),vec2(0.),vec2(.03,.66))>.5){ m=1.; o=vec3(.20,.12,.07); } float ch=rc2(vec2(abs(abs(x)-.52),v),vec2(0.,.0),vec2(.13,.46))+rc2(vec2(abs(x),v),vec2(.60,.4),vec2(.65,.88)); if(ch>.5){ m=1.; o=mix(vec3(.45,.27,.13),vec3(.13,.25,.18),e); } float L=length(vec2(x,v-2.05)); if(L<.10){ m=1.; o=vec3(3.2,2.2,1.1); sh=1.; } }
+    else if(th==5||th==6){ if(k==0&&v<.98&&g.x>.35&&g.x<sz.x-.9){ m=1.; o=v>.90?vec3(.9):v>.48?(th==5?mix(vec3(.75,.85,.92),vec3(.05),step(.62,h21(floor(vec2(g.x/.10,v/.14))+s))*.8):vec3(.85,.88,.86)):th==5?vec3(.06,.20,.50):vec3(.10,.42,.27); } }
+    else if(th==7){ if(v>.62&&v<1.5){ float i=h21(vec2(floor(g.x/.10),float(k))+s*29.); m=step(abs(x),.62)*step(1.5-(.5+.35*i),v); o=mix(vivid(i),vec3(.72,.68,.64),.45)*(.75+.35*fract(g.x/.10)); } else if(abs(abs(x)-.62)<.018&&v<1.55||abs(v-1.52)<.016&&abs(x)<.62){ m=1.; o=vec3(.5); } }
+    else if(th==8){ vec2 a=vec2(abs(x)-.58,v-.29); float r=length(a), w2=step(r,.29); if(w2>.5){ m=step(.22,r)+step(r,.05); o=vec3(.04); } if(v>.36&&v<.80+.12*sin(x*3.2)&&abs(x)<.52-.25*(v-.36)){ m=1.; o=mix(vivid(e),vec3(.08),step(.70,v)+step(v,.45)); } }
+    else if(th==9){ if(rc2(vec2(abs(x),v),vec2(0.,.42),vec2(.27,.58))+rc2(vec2(abs(x),v),vec2(0.,.58),vec2(.23,1.05))+rc2(vec2(abs(x),v),vec2(0.),vec2(.05,.42))>.5){ m=1.; o=mix(vec3(.05),vec3(.38,.10,.08),step(.6,e)); } }
+    else if(th==10){ float bw=abs(fract(g.x/.42)-.5)*.42; if(v<.34&&bw<.13){ m=1.; o=vec3(.30,.34,.36); } else if(v<.62+.35*h21(vec2(floor(g.x/.42),e*9.))){ float i=h21(floor(g.xy/.075)+s*3.); m=step(.25,i); o=i<.5?vec3(.10,.24,.07):mix(vivid(h21(vec2(floor(g.x/.42),s*7.))),vec3(.9,.7,.75),.4); } }
+    else if(th==1){ if(k==0&&s2<.65&&v<.85&&g.x>sz.x-1.7){ m=1.; o=v>.78?vec3(.55,.40,.26):mix(vec3(.42,.30,.20),vivid(h21(floor(vec2(g.x/.35,v/.4))+s)),.35); } else if(k==1&&v<1.4&&abs(x)<.42){ float i=h21(vec2(floor(g.x/.10),floor(v/.34))+s*41.); m=1.; o=mix(vivid(i),vec3(.7,.65,.5),.4)*(.35+.65*step(fract(v/.34),.8)); } }
+    else if(th==11){ if(v<.45+.35*step(.5,abs(x)*1.3)&&abs(x)<.7){ m=1.; o=vec3(.22,.03,.07); } }
+    else if(k==0&&v<.76&&abs(g.x-sz.x*(.35+.3*e))<.75){ m=1.; o=v>.71?vec3(.62,.50,.36):vec3(.78,.77,.74)*(.7+.3*step(.03,abs(x))); }
+    c=mix(c,o*sh*(k==1?.72:.95),clamp(m,0.,1.)*(1.-far)); }
+  return vec4(c,lum); }
 vec3 fxLamp(float r){ return r<.45?vec3(1.,.72,.42):r<.8?vec3(.86,.95,1.):r<.93?vec3(1.,.86,.66):vec3(.80,1.,.86); }
 // what fills an opening. lp from its centre, hs half size, rp in the room (x centred on the cell, y above floor)
 void fxPane(int kind, vec2 lp, vec2 hs, vec2 rp, vec2 rsz, vec3 dIn, float s, float curt, vec3 frame, float far, vec2 w){
-  float r1=h11(s*311.7+1.3), r2=h11(s*77.7+4.1), r3=h11(s*913.1+7.7); vec3 L=fxLamp(r2);
+  float r1=h11(s*311.7+1.3), r2=h11(s*77.7+4.1), r3=h11(s*913.1+7.7); vec3 L=fxLamp(r2); bool shut=(kind==1||kind==7)&&fxShut(s,curt); if(shut&&(kind==1||r1<.5)) { kind=2; frame=mix(vec3(.42,.44,.45),frame,.35); } // rolled down for the night
   if(kind==0||kind==6||kind==8){
     float th=kind==6?.60:.50; float lit=uNight*step(th,r1); bool lg=kind==8; float dr=lg?step(-hs.x*.92,lp.x)*step(lp.x,hs.x*.45)*step(lp.y,hs.y*.80):1.;
-    vec3 rm=fxRoom(rp,dIn,vec3(rsz,kind==6?6.:3.8),r3,0,far); if(kind==6) rm=mix(rm,vec3(.5,.52,.5),.4);
+    vec3 rm=fxRoom(rp,dIn,vec3(rsz,kind==6?6.:3.8),r3,far); if(kind==6) rm=mix(rm,vec3(.5,.52,.5),.4);
     float open=.18+.8*r2, cu=curt>.5?1.:step(r3,.45)*step(open*hs.x,abs(lp.x)); cu*=1.-step(hs.y*.92,abs(lp.y)); if(kind==6) cu=step(hs.y*(1.-1.6*r2*step(.45,r3)),lp.y);
     vec3 cc=(kind==6?vec3(.60,.60,.57):mix(vec3(.74,.70,.62),pal(h11(s*71.3)),.55))*(.62+.38*(kind==6?stripes(lp.y,.05,.6,w.y):mix(.5,.5+.5*sin(lp.x*52.+sin(lp.x*17.+s*40.)*1.6),.55*(1.-far))));
     vec3 inn=mix(rm*.55,cc,cu);
@@ -119,9 +153,9 @@ void fxPane(int kind, vec2 lp, vec2 hs, vec2 rp, vec2 rsz, vec3 dIn, float s, fl
     float mu=lg?max(bd(abs(lp.x+hs.x*.235),0.,.035,w.x),1.-bx(lp-vec2(-hs.x*.235,-hs.y*.10),vec2(hs.x*.685,hs.y*.9)-.05,w)):0.; // loggia: door in the back wall
     if(lg){ vec3 bw=mix(vec3(.70,.67,.60),frame,.12); fxAlb=mix(bw,mix(fxAlb,frame,mu),dr); fxMetal*=dr*(1.-mu); fxRough=mix(.85,fxRough,dr*(1.-mu)); fxEmit*=dr*(1.-mu); }
   } else if(kind==1||kind==7){
-    int th=r1<.42?1:r1<.74?2:3; float on=mix(.20,1.,uNight)*step(.10,r3); vec3 rm=fxRoom(rp,dIn,vec3(rsz.x,rsz.y,5.5),s,th,far); vec3 LL=mix(fxLamp(r2),vec3(.92,.97,1.),.35);
-    fxAlb=rm*(kind==1?.42:.16)+(kind==7?.04:0.); fxEmit=rm*LL*mix(.13,1.05,uNight)*step(.08,r3)*(th==1?1.:.72); fxRough=kind==7?.05:.85; fxMetal=kind==7?.32:0.;
-    if(kind==7){ vec2 b=vec2(lp.x-hs.x*(r2-.5),lp.y+hs.y*.18); if(r3>.55&&abs(b.x)<.42&&abs(b.y)<.21){ vec3 po=fxAtlas(rcP(floor(r1*9.99)),vec2(b.x/.84+.5,b.y/.42+.5),vec2(.84,.42)).rgb; fxAlb=po*.7; fxMetal=0.; fxEmit=po*.25*uNight; fxRough=.3; } }
+    int th=fxTrade(curt); vec4 rs=fxShop(rp,dIn,vec3(rsz.x,rsz.y,5.),s,th,far); vec3 rm=rs.rgb, LL=th==4?vec3(1.,.74,.46):th==11?vec3(1.):th==5||th==6?vec3(.90,.97,1.):mix(fxLamp(r2),vec3(.95,.97,1.),.5); float on=shut?.012:rs.a*(.75+.5*r3);
+    fxAlb=rm*(kind==1?.40:.15)+(kind==7?.04:0.); fxEmit=rm*LL*(shut?.012*uNight:mix(.12,.80,uNight)*on); fxRough=kind==7?.05:.85; fxMetal=kind==7?.32:0.;
+    if(kind==7){ vec2 b=vec2(lp.x-hs.x*(r2-.5),lp.y+hs.y*.18); if(r3>.55&&abs(b.x)<.42&&abs(b.y)<.21){ vec3 po=fxAtlas(rcP(floor(r1*9.99)),vec2(b.x/.84+.5,b.y/.42+.5),vec2(.84,.42)).rgb; fxAlb=po*.7; fxMetal=0.; fxEmit=shut?vec3(0.):po*.25*uNight; fxRough=.3; } }
   } else if(kind==2){ vec3 nr=fxNR(6.,rp,1.6); fxAlb=frame*fxC(6.,rp,1.6)*1.25; float gr=texture2D(uNoise,rp*vec2(.31,.13)+s).g; fxAlb*=.72+.4*gr; fxAlb*=1.-.4*bd(lp.y,-hs.y,-hs.y+.09,w.y); fxRough=.42+.2*gr; fxMetal=.25; fxN+=vec3(0.,(nr.y*2.-1.)*1.1,0.); fxEmit=vec3(0.); }
   else if(kind==3){ float sl=stripes(lp.y,.075,.62,w.y); fxAlb=frame*(.35+.75*sl)*(.8+.35*fxC(8.,rp.yx,1.5).r); fxAlb*=1.-.75*bd(abs(lp.x),0.,.012,w.x); fxAlb=mix(fxAlb,frame*1.05,max(1.-bx(vec2(abs(lp.x)-hs.x*.5,lp.y),hs*vec2(.5,1.)-.07,w),bd(abs(lp.y),0.,.04,w.y))); fxN+=vec3(0.,.35*(sl-.5),0.); fxRough=.6; fxMetal=0.; fxEmit=vec3(0.); }
   else if(kind==4){ fxAlb=fxC(10.,rp,1.)*mix(vec3(.95,.93,.88),frame,.25); vec3 nr=fxNR(10.,rp,1.); fxN+=vec3(nr.x*2.-1.,nr.y*2.-1.,0.)*.8; fxRough=.88; fxMetal=0.; fxEmit=vec3(1.,.8,.5)*uNight*.12*step(.6,r1)*step(fxAlb.g,.12); }
@@ -188,7 +222,7 @@ void lxFacade(vec3 wp, vec3 N, vec3 V, vec3 tint, bool hasTint){
     if(op>.001){
       vec4 ou=OU[t]; int kind=int(ou.w+.5); vec3 wa=fxAlb; float wr=fxRough; vec2 pr=p+par*dm.w, lp=pr-ce; float fw=t==7?.03:t>=10&&t<13?.05:.055; if(t==9) fw=0.;
       float ins=bx(lp,hs,w), pn=bx(lp,hs-fw,w); vec3 rv=base*.62*(.55+.45*smoothstep(0.,.3,ce.y+hs.y-p.y)); vec3 fr=t==12?frame:frame;
-      fxPane(kind,lp,hs,vec2(pr.x,pr.y),vec2(bay,fh),dIn,c.y,mod(floor(c.z*.25),2.),fr,far,w); vec3 pc=fxAlb, pe=fxEmit; float pro=fxRough, pm=fxMetal;
+      fxPane(kind,lp,hs,vec2(pr.x,pr.y),vec2(bay,fh),dIn,c.y,kind==1||kind==7?c.w:mod(floor(c.z*.25),2.),fr,far,w); vec3 pc=fxAlb, pe=fxEmit; float pro=fxRough, pm=fxMetal;
       float mu=0.; if(ou.y>.5){ float sp=2.*hs.x/(ou.y+1.); mu=stripes(lp.x+hs.x+(mod(ou.y,2.)>.5?0.:0.)-sp*.5,sp,.05/sp,w.x); } if(ou.z>.01) mu=max(mu,bd(lp.y,-hs.y+2.*hs.y*ou.z-.025,-hs.y+2.*hs.y*ou.z+.025,w.y));
       float gm=pn*(1.-mu); vec3 fcv=frame*(.85+.2*nB.r); vec3 oc=mix(rv,mix(fcv,pc,gm),ins);
       fxAlb=mix(wa,oc,op); fxRough=mix(wr,mix(.55,pro,gm*ins),op); fxMetal=mix(0.,pm,op*gm*ins); fxEmit=pe*op*gm*ins; fxN*=op*gm; nt*=1.-op; if(kind==0||kind==6){ vec2 ti=(vec2(h11(c.y*57.),h11(c.y*91.))-.5)*.035+(texture2D(uNoise,uv*.4).rg-.5)*.02; nt+=ti*op*gm; }
@@ -199,7 +233,7 @@ void lxFacade(vec3 wp, vec3 N, vec3 V, vec3 tint, bool hasTint){
     if(dm.y>.3&&cStyle!=2){ fxAlb*=1.-.35*bx(p-vec2(0.,dm.y-.14),vec2(dm.x+.1,.05),w); }
   }
   if(paint&&!blank){
-    if(sH>.05&&c.w>.5&&fy<.5){ float sw=min(bay-.12,sH*4.4)*.5; vec2 q=vec2(p.x,uv.y-sY); float sb=bx(q-vec2(0.,sH*.5),vec2(sw,sH*.5),w); if(sb>.001){ vec3 sg=fxAtlas(rcH(c.w-1.),vec2(q.x/(2.*sw)+.5,q.y/sH),vec2(2.*sw,sH)).rgb; fxAlb=mix(fxAlb,sg*.85,sb); fxRough=mix(fxRough,.4,sb); fxMetal*=1.-sb; fxEmit=mix(fxEmit,sg*uNight*(mod(floor(c.y*251.+.5),4.)>.5?1.25:.10),sb); } fxAO*=1.-.4*bd(uv.y,sY-.35,sY,w.y); }
+    if(sH>.05&&c.w>.5&&fy<.5){ float sw=min(bay-.12,sH*4.4)*.5; vec2 q=vec2(p.x,uv.y-sY); float sb=bx(q-vec2(0.,sH*.5),vec2(sw,sH*.5),w); if(sb>.001){ vec3 sg=fxAtlas(rcH(c.w-1.),vec2(q.x/(2.*sw)+.5,q.y/sH),vec2(2.*sw,sH)).rgb; fxAlb=mix(fxAlb,sg*.85,sb); fxRough=mix(fxRough,.4,sb); fxMetal*=1.-sb; fxEmit=mix(fxEmit,sg*uNight*(t!=12&&!fxShut(c.y,c.w)&&mod(floor(c.y*251.+.5),4.)>.5?1.25:.05),sb); } fxAO*=1.-.4*bd(uv.y,sY-.35,sY,w.y); }
     if(mod(floor(c.z/8.),2.)>.5&&fy>.5){ // balcony painted flat, pushed towards the viewer
       vec2 o=uv-par*rD*min(1.,1.4/length(vec2(1.,length(par)))); vec2 q=vec2(o.x-(cx+.5)*bay,o.y-y0); float inx=cCode?1.:clamp((bay*.5-abs(q.x))/w.x+.5,0.,1.); fxAO*=1.-.35*smoothstep(fh-1.4,fh-.1,p.y)*step(fy,floors-1.5);
       float so=step(1.5,rT)*step(rT,2.5), ra=max(bd(q.y,.98,1.05,w.y),bd(q.y,.05,1.,w.y)*mix(stripes(q.x,.12,.22,w.x),1.,so))*inx, sl=bd(q.y,-.15,.02,w.y)*inx, m=max(ra,sl); fxAlb=mix(fxAlb,mix(so>.5?trim:rail,trim*.9,sl),m); fxEmit*=1.-m*.9; fxRough=mix(fxRough,.6,m); fxMetal*=1.-m; }
@@ -254,8 +288,8 @@ void kitShade(vec3 wp, vec3 N, vec3 V){
     fxAO=mix(.45,1.,smoothstep(0.,.30,(1.-vQ.y)*vS.y))*mix(.7,1.,smoothstep(0.,.15,min(vQ.x,1.-vQ.x)*vS.x)); }
   else if(m==5){ vec3 nr=fxNR(6.,uv,1.6); fxAlb=B*fxC(6.,uv,1.6)*1.2; fxN=vec3(0.,nr.y*2.-1.,0.); fxRough=.45; fxMetal=.3; }
   else if(m==6){ vec2 q=vec2(uv.x,uv.y); vec3 a=fxC(7.,q,2.4),nr=fxNR(7.,q,2.4); fxAlb=a*B*1.35*(.75+.4*nz.r); fxN=T*(nr.x*2.-1.); fxRough=.5; fxMetal=.25; dirt=.35*nz.g; }
-  else if(m==7||m==8||m==15){ vec4 r=m==7?rcH(vD.x):m==8?rcV(vD.x):rcP(vD.x); vec2 sz=m==8?vec2(vS.z,vS.y):vS.xy; vec3 a=fxAtlas(r,vQ,sz).rgb; fxAlb=a*.85*(.9+.15*nz.r); fxRough=.38; float ed=.82+.18*smoothstep(0.,.18,min(min(vQ.x*sz.x,(1.-vQ.x)*sz.x),min(vQ.y*sz.y,(1.-vQ.y)*sz.y))); fxEmit=a*uNight*(vD.y>.5?1.25*ed:.08); }
-  else if(m==9){ vec4 a=fxAtlas(rcK(vD.x),vQ,vS.xy); if(a.a<mix(.5,.3,far)) discard; fxAlb=a.rgb*(vD.x<2.5?vec3(.62,.55,.50):vec3(.8))*(.7+.5*nz.r); fxRough=.85; if(vD.x<2.5) fxAO=mix(.45,1.,vD.x>1.5?1.:vQ.y); }
+  else if(m==7||m==8||m==15){ vec4 r=m==7?rcH(vD.x):m==8?rcV(vD.x):rcP(vD.x); vec2 sz=m==8?vec2(vS.z,vS.y):vS.xy; vec3 a=fxAtlas(r,vQ,sz).rgb; fxAlb=a*.85*(.9+.15*nz.r); fxRough=.38; float ed=.82+.18*smoothstep(0.,.18,min(min(vQ.x*sz.x,(1.-vQ.x)*sz.x),min(vQ.y*sz.y,(1.-vQ.y)*sz.y))); fxEmit=a*uNight*(vD.y>.5&&!(m==7&&fxShut(seed,vD.x+1.))?1.25*ed:.05); }
+  else if(m==9){ vec4 a=fxAtlas(rcK(vD.x),vQ,vS.xy); if(a.a<mix(.5,.3,far)) discard; fxAlb=a.rgb*(vD.x<2.5?vec3(.50,.46,.42):vec3(.8))*(.7+.5*nz.r); fxRough=.85; if(vD.x<2.5) fxAO=mix(.45,1.,vD.x>1.5?1.:vQ.y); }
   else if(m==10||m==11){ fxAlb=fxAtlas(rcK(m==10?4.:5.),vQ,vS.xy).rgb*.8*(.8+.25*nz.r); fxRough=.55; dirt=.4*nz.g; }
   else if(m==12){ float s=stripes(uv.x,.5,.5,w.x); fxAlb=mix(vec3(.72,.69,.62),B,s)*(.72+.35*nz.r); fxRough=.9; if(N.y<-.2){ fxEmit=fxAlb*.22*(1.-uNight); fxAlb*=.7; } }
   else if(m==14){ fxAlb=vec3(.20,.29,.28); fxMetal=.5; fxRough=.06; }

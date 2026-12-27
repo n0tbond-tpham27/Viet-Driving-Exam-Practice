@@ -32,7 +32,7 @@ const nU=L<3.3?1:L<6.4?w(G,1,4,2,6):Math.round(L/2.7),des=pmh?(zone==='shop'?w(G
 const bal=des!=='win'&&des!=='slim'&&!(des==='pic'&&G()<.45),railT=pmh?(zone==='shop'?w(G,0,3,1,4,2,2):w(G,2,4,0,3,4,3)):w(R,0,46,1,13,2,16,4,25),cage=!pmh&&bal&&R()<.17,railD=pmh?1:.7+Math.round(R()*8)*.05,rail=pmh?(railT===1?0xb8bcbe:pick([0x2b2d2f,0x3a3027,0xe6e4dd],G)):pick(RAIL,R);
 const row=f=>{const a=[];for(let i=0;i<nU;i++){const r=R();let t=des==='bal1'||des==='bal2'?(nU===1?3:(i&1)===(fl&1)?3:1):des==='pic'||des==='solid'?(nU===1?5:i?3:5):des==='vent'?(nU===1?(f&1?6:3):i?6:3):des==='slim'?2:nU===1?8:1;if(!pmh&&f===fl-1&&fl>3&&R()<.16)t=6;
 let k=0;if(bal)k|=CF.BALC;if(R()<(pmh?.18:.36)&&t!==6)k|=CF.AC|(R()<.5?CF.ACR:0);if(R()<.4)k|=CF.CURTAIN;if(bal&&R()<(pmh?.55:.42))k|=CF.PLANT;if(!bal&&t<=2&&!pmh&&R()<.55)k|=CF.GRILLE;if(!bal&&(pmh?G()<.5:R()<.5))k|=CF.HOOD;if(bal&&!pmh&&R()<.2)k|=CF.CLOTH;a.push([t,Math.floor(r*255),k,0])}return a};
-const cells=[],style=[];for(let i=0;i<nG;i++){const r=R();let t=13,s=0;if(shop){t=pmh?(r<.86?11:12):r<.46?10:r<.72?11:12;s=1+nextSign(pmh)}else if(nG>1&&i)t=1;cells.push([t,Math.floor(R()*255),0,s])}
+const cells=[],style=[];for(let i=0;i<nG;i++){const r=R();let t=13,s=0;if(shop){t=pmh?(r<.86?11:12):r<.52?10:r<.82?11:12;s=1+nextSign(pmh)}else if(nG>1&&i)t=1;cells.push([t,Math.floor(R()*255),0,s])}
 const rows=Math.max(1,fl-1);for(let f=1;f<=rows;f++)cells.push(...row(f));
 const sY=Math.min(gh-1.08,2.95)+.04,sH=pmh?Math.min(.80,gh-.2-sY):Math.min(L/nG/3.9,(bal?gh-.17-sY:gh+.25-sY));
 const gw=shop?(pmh?0xd9d4c8:R()<.5?wall:pick(TILES,R)):wall,gL=shop&&(pmh||R()<.45)?T.granite:!pmh&&R()<.3?T.tile:tiled?T.tile:0;

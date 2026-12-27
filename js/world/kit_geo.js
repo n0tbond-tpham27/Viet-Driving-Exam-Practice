@@ -30,7 +30,7 @@ const e=t===7?.02:.035,lt=t===7?M.B:shop||t===9||t===16?M.A:M.C,s=t===7?.012:sho
 b.box(-g,e,-(shop?0:g),a(1,g),0,s,lt,'FLRT').box(a(1,-e),a(1,g),-(shop?0:g),a(1,g),0,s,lt,'FLRT').box(e,a(1,-e),a(1,-e),a(1,g),0,s,lt,'FTB');if(!shop)b.box(e,a(1,-e),-g,e,0,s,lt,'FTB');
 if(t<=6||t===8||t===14)if(t!==3)b.box(-.12,a(1,.12),-.13,-.065,0,.10,M.C,'FLRTB');
 const F=.055,z0=a(-1,.008),z1=a(-1,.06),nm=o[5],tr=o[6];
-if(t===9){b.quad([[X0,Y0,z0],[X1,Y0,z0],[X1,Y1,z0],[X0,Y1,z0]],[0,0,1],M.PANE);b.box(0,a(1),1.02,1.07,-.10,-.05,M.B,'FKTB').box(0,a(1),.08,.11,-.09,-.06,M.B,'FKTB');bars(b,24,.1,1.03,-.075,.009);return b}
+if(t===9){b.quad([[X0,Y0,z0],[X1,Y0,z0],[X1,Y1,z0],[X0,Y1,z0]],[0,0,1],M.PANE);b.box(0,a(1),1.02,1.07,-.10,-.05,M.B,'FKTB').box(0,a(1),.08,.11,-.09,-.06,M.B,'FKTB');bars(b,15,.1,1.03,-.075,.010);return b}
 b.quad([[X0,Y0,z0],[X1,Y0,z0],[X1,Y1,z0],[X0,Y1,z0]],[0,0,1],M.PANE);
 if(t===4){for(const sx of[0,1]){const A=sx?a(1):a(0),q=sx?1:-1,p0=[A[0],q*.02],p1=[A[0]+q*.46,q*.02];b.box(sx?p0:p1,sx?p1:p0,0,a(1),.012,.05,M.WOOD,'FLRTB')}}
 if(t!==16&&t!==4&&t!==12){b.box(0,F,0,a(1),z0,z1,M.B,'FR').box(a(1,-F),a(1),0,a(1),z0,z1,M.B,'FL').box(F,a(1,-F),a(1,-F),a(1),z0,z1,M.B,'FB').box(F,a(1,-F),0,F,z0,z1,M.B,'FT');for(let i=1;i<=nm;i++){const k=i/(nm+1);b.box([k,-.026],[k,.026],F,a(1,-F),z0,z1,M.B,'FLR')}if(tr)b.box(F,a(1,-F),[tr,-.025],[tr,.025],z0,z1,M.B,'FTB')}
